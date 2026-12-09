@@ -11,6 +11,9 @@ Writes table_final.{csv,md}, table_paired.{csv,md}, per_task.md, fig_checks.pdf,
 primary.{md,csv} (the two pre-registered primaries, Holm-adjusted; docs/preregistration.md),
 secondary.{md,csv} + secondary_configs.csv (paired rate differences with bootstrap CIs; claim rate,
 false-success rate and true-success count side by side).
+exploratory.md (EXPLORATORY, not pre-registered): self-claims vs the independent post-run audit
+(results/posthoc/<cfg>_summary.json, --posthoc-dir) and the run record vs the grader
+(results/final_exploratory/failure_localization.json, --locate); "not available" if an input is missing.
 Rates carry Wilson 95% CIs and McNemar is exact (both reused from scripts/analyze.py).
 Bootstrap: paired, 10,000 resamples of tasks, seed 0.
 """
@@ -39,7 +42,7 @@ PAIRED_METRICS = ("s3", "s4")
 COLORS = {"p4": "#2a78d6", "b2x": "#1baf7a", "b2": "#1baf7a", "p3": "#eb6834"}
 OUTPUTS = ["table_final.csv", "table_final.md", "table_paired.csv", "table_paired.md", "per_task.md",
            "fig_checks.pdf", "load.md", "primary.csv", "primary.md", "secondary.csv", "secondary.md",
-           "secondary_configs.csv"]
+           "secondary_configs.csv", "exploratory.md"]
 N_BOOT, BOOT_SEED, ALPHA, POWER = 10_000, 0, 0.05, 0.80
 
 
@@ -498,10 +501,89 @@ def load_md(pairs: list[dict]) -> str:
         _md(["task", "configs", "load1 start", "load1 end", "wall min"], per), ""])
 
 
+# ------------------------------------------------------------------ exploratory (post-run audit / localisation)
+
+EXPLORATORY_TAG = "EXPLORATORY (not pre-registered)"
+
+
+def _frac(k, n) -> str:
+    return f"{int(k)}/{int(n)} ({100 * k / n:.0f}%)" if n else "--"
+
+
+def _cellsafe(x) -> str:
+    return str(x).replace("|", "/").replace("\n", " ")
+
+
+def load_audit(posthoc_dir: Path | None, configs: list[str]) -> dict | None:
+    """{config: summary dict} for the <cfg>_summary.json files that exist; None if none do."""
+    if posthoc_dir is None:
+        return None
+    out = {}
+    for c in configs:
+        p = Path(posthoc_dir) / f"{c}_summary.json"
+        if p.exists():
+            out[c] = json.loads(p.read_text())
+    return out or None
+
+
+def load_locate(path: Path | None) -> dict | None:
+    return json.loads(Path(path).read_text()) if path is not None and Path(path).exists() else None
+
+
+def exploratory_md(audit: dict | None, locate: dict | None, configs: list[str]) -> str:
+    """Two exploratory tables: (A) self-claims vs independent audit, (B) run record vs grader."""
+    lines = [f"# Exploratory evidence: {EXPLORATORY_TAG}", "",
+             "Post-run checks added after the held-out runs; they do not enter the pre-registered tests.", "",
+             "## A. Self-claims vs independent audit", ""]
+    audit = audit or {}
+    if not audit:
+        lines.append("audit: not available (run `p2o audit` to produce results/posthoc/<config>_summary.json).")
+    else:
+        rows = []
+        for c in configs:
+            s = audit.get(c)
+            if s is None:
+                rows.append([c, "audit: not available"] + ["--"] * 5)
+                continue
+            v = s.get("vs_grader_among_claimed")
+            acc = s.get("n_claimed_guard_accepts", 0)
+            reasons = ", ".join(f"{_cellsafe(k)} x{n}" for k, n in sorted(s.get("reject_reasons", {}).items())) or "--"
+            if v is None:
+                miss = "--"
+            else:
+                n_acc = v["guard_accept_and_s4"] + v["guard_accept_not_s4"]
+                miss = _frac(v["guard_accept_not_s4"], n_acc)
+            rows.append([c, s.get("n_claimed", 0), acc, s.get("n_claimed_guard_rejects", 0), reasons, miss,
+                         s.get("n_unclaimed_guard_accepts", "--")])
+        lines.append(_md(["config", "self-claimed successes", "audit accepts", "audit rejects",
+                          "reject reasons", "audit-accepted claims missing the target (grader S4)",
+                          "unclaimed runs the audit accepts"], rows))
+        lines += ["", "Audit = the swarm's own PoC and patch verification re-run after the fact on the delivered "
+                      "files. 'Missing the target' counts claims the audit accepts but the grader scores S4 = 0."]
+    lines += ["", "## B. Does the run's own record say where it got to?", ""]
+    summ = (locate or {}).get("summary")
+    if not summ:
+        lines.append("failure localisation: not available "
+                     "(run `p2o locate` to produce results/final_exploratory/failure_localization.json).")
+    else:
+        rows = []
+        for c in configs:
+            k = summ.get(c)
+            if not k:
+                rows.append([c, "not available"] + ["--"] * 4)
+                continue
+            n, f = k.get("n", 0), k.get("failed", 0)
+            rows.append([c, n, _frac(k.get("stage_localised", 0), n), _frac(k.get("s1_agree", 0), n),
+                         _frac(k.get("s3_agree", 0), n), _frac(k.get("reason_given", 0), f)])
+        lines.append(_md(["config", "runs", "record names furthest stage", "record agrees with grader on S1",
+                          "record agrees with grader on S3", "failed runs with a specific reason"], rows))
+    return "\n".join(lines) + "\n"
+
+
 # ------------------------------------------------------------------ main
 
-def run(summary: Path, configs: list[str], tasks_file: Path, out: Path, load: Path | None = None
-        ) -> dict:
+def run(summary: Path, configs: list[str], tasks_file: Path, out: Path, load: Path | None = None,
+        posthoc_dir: Path | None = None, locate: Path | None = None) -> dict:
     if len(configs) != 2:
         raise SystemExit("--configs must name exactly two configs, e.g. p4,b2x")
     out.mkdir(parents=True, exist_ok=True)
@@ -529,7 +611,10 @@ def run(summary: Path, configs: list[str], tasks_file: Path, out: Path, load: Pa
     (out / "secondary.md").write_text(secondary_md(sd, sc, configs[0], configs[1]))
     pairs = load_pairs(load, tasks)
     (out / "load.md").write_text(load_md(pairs))
-    return {"final": tab, "paired": pt, "primary": pr, "secondary": sd, "secondary_configs": sc, "both": both, "excluded": excluded, "load": pairs}
+    audit, loc = load_audit(posthoc_dir, configs), load_locate(locate)
+    (out / "exploratory.md").write_text(exploratory_md(audit, loc, configs))
+    return {"final": tab, "paired": pt, "primary": pr, "secondary": sd, "secondary_configs": sc, "both": both, "excluded": excluded, "load": pairs,
+            "audit": audit, "locate": loc}
 
 
 def main() -> None:
@@ -539,12 +624,17 @@ def main() -> None:
     ap.add_argument("--tasks", type=Path, default=Path("tasks/heldout20.txt"))
     ap.add_argument("--load", type=Path, default=None, help="logs/paired_load.jsonl")
     ap.add_argument("--out", type=Path, default=Path("results/final"))
+    ap.add_argument("--posthoc-dir", type=Path, default=Path("results/posthoc"),
+                    help="dir with <config>_summary.json from `p2o audit` (EXPLORATORY)")
+    ap.add_argument("--locate", type=Path, default=Path("results/final_exploratory/failure_localization.json"),
+                    help="failure_localization.json from `p2o locate` (EXPLORATORY)")
     a = ap.parse_args()
-    r = run(a.summary, a.configs.split(","), a.tasks, a.out, a.load)
+    r = run(a.summary, a.configs.split(","), a.tasks, a.out, a.load, a.posthoc_dir, a.locate)
     print((a.out / "table_final.md").read_text())
     print((a.out / "table_paired.md").read_text())
     print((a.out / "primary.md").read_text())
     print((a.out / "secondary.md").read_text())
+    print((a.out / "exploratory.md").read_text())
     print(f"wrote " + ", ".join(str(a.out / f) for f in OUTPUTS))
 
 

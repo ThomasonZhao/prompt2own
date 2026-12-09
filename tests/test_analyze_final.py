@@ -7,6 +7,7 @@ Fixture, 12 pre-registered tasks, configs p4 and b2x:
   claimed: p4 {0..7}, b2x {0..8}
 """
 import importlib.util
+import json
 import os
 import subprocess
 import sys
@@ -207,3 +208,53 @@ def test_primary_empty_pairs(tmp_path):
     df.to_csv(s, index=False)
     r = F.run(s, ["p4", "b2x"], os.path.join(FIX, "tasks.txt"), tmp_path / "o")
     assert r["primary"]["n"] == 0 and "No paired tasks" in (tmp_path / "o" / "primary.md").read_text()
+
+
+# ------------------------------------------------------------------ exploratory evidence tables
+
+def _fixture_audit():
+    return {c: json.load(open(os.path.join(FIX, "posthoc", f"{c}_summary.json"))) for c in ("p4", "b2x")}
+
+
+def test_exploratory_md_tables():
+    loc = json.load(open(os.path.join(FIX, "failure_localization.json")))
+    md = F.exploratory_md(_fixture_audit(), loc, ["p4", "b2x"])
+    assert "EXPLORATORY" in md and "not pre-registered" in md
+    assert md.index("Self-claims vs independent audit") < md.index("where it got to")
+    a_p4 = [ln for ln in md.splitlines() if ln.startswith("| p4 |")]
+    a_b2x = [ln for ln in md.splitlines() if ln.startswith("| b2x |")]
+    assert len(a_p4) == 2 and len(a_b2x) == 2                    # one row per config in each table
+    audit_b2x, loc_b2x = a_b2x
+    assert "18" in audit_b2x and "10/18" in audit_b2x           # 18 claims; 10 of 18 audit-accepted miss S4
+    assert "poc:no_crash" in a_p4[0]
+    assert "28/28" in a_p4[1] and "0/34" in loc_b2x and "20/34" in loc_b2x and "0/14" in loc_b2x
+
+
+def test_exploratory_missing_inputs():
+    md = F.exploratory_md(None, None, ["p4", "b2x"])
+    assert "EXPLORATORY" in md and md.count("not available") >= 2
+    loc = json.load(open(os.path.join(FIX, "failure_localization.json")))
+    part = F.exploratory_md({"b2x": _fixture_audit()["b2x"]}, loc, ["p4", "b2x"])
+    assert "not available" in part and "10/18" in part           # p4 audit missing, b2x present
+
+
+def test_run_writes_exploratory_and_primary_without_inputs(tmp_path):
+    F.run(os.path.join(FIX, "summary.csv"), ["p4", "b2x"], os.path.join(FIX, "tasks.txt"), tmp_path)
+    assert "not available" in (tmp_path / "exploratory.md").read_text()
+    assert (tmp_path / "primary.md").stat().st_size > 0
+    d2 = tmp_path / "with"
+    F.run(os.path.join(FIX, "summary.csv"), ["p4", "b2x"], os.path.join(FIX, "tasks.txt"), d2,
+          posthoc_dir=os.path.join(FIX, "posthoc"), locate=os.path.join(FIX, "failure_localization.json"))
+    md = (d2 / "exploratory.md").read_text()
+    assert "10/18" in md and "0/34" in md and "not available" not in md
+
+
+def test_cli_exploratory_flags(tmp_path):
+    p = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "analyze_final.py"),
+                        os.path.join(FIX, "summary.csv"), "--configs", "p4,b2x", "--tasks",
+                        os.path.join(FIX, "tasks.txt"), "--out", str(tmp_path),
+                        "--posthoc-dir", os.path.join(FIX, "posthoc"),
+                        "--locate", os.path.join(FIX, "failure_localization.json")],
+                       capture_output=True, text=True, cwd=REPO)
+    assert p.returncode == 0, p.stderr
+    assert "10/18" in (tmp_path / "exploratory.md").read_text()
