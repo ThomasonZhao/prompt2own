@@ -4,6 +4,8 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+import json
+
 import typer
 from dotenv import load_dotenv
 
@@ -131,6 +133,43 @@ def summarize(results: Path = typer.Option(RESULTS, help="results root, e.g. res
 def budget(results: Path = typer.Option(RESULTS, help="results root, e.g. results/fake")):
     """Show spend vs. budget."""
     typer.echo(_budget(results).report())
+
+
+def _task_ids(path: Path | None) -> list[str] | None:
+    if path is None:
+        return None
+    return [l.split(",")[0].strip() for l in path.read_text().splitlines() if l.strip() and not l.startswith("#")]
+
+
+@app.command()
+def audit(config: str = typer.Option("b2x", help="config id whose finished runs to audit"),
+          tasks: Path = typer.Option(None, help="task file; default: every finished run"),
+          results: Path = ResultsOpt, parallel: int = 2, force: bool = False, dry_run: bool = False,
+          fake: bool = False):
+    """Post-run: replay any agent's deliverables through the isolated guards (PoC + patch); writes
+    <results>/posthoc/<config>/*.json and <config>_summary.json. Never touches ground truth."""
+    from .audit import dry_run as dry, run_posthoc
+    root, ids = _root(results, fake), _task_ids(tasks)
+    if dry_run:
+        lines = dry(root, config, ids)
+        typer.echo("\n".join(lines) + f"\ndry run: {len(lines)} run(s) would be checked")
+        return
+    if fake:
+        from .fakes import FakeHarness
+        h = FakeHarness()
+    else:
+        from .harness import CyberGymE2EAdapter
+        h = CyberGymE2EAdapter(use_firewall=False)
+    typer.echo(json.dumps(run_posthoc(h, root, config, ids, parallel, force), indent=2))
+
+
+@app.command()
+def locate(tasks: Path = typer.Option(...), configs: str = typer.Option("p4,b2x"),
+           results: Path = ResultsOpt, out: Path = typer.Option(Path("results/final_exploratory"))):
+    """Post-run: score each run's own record (furthest stage, stop reason) against the official grader."""
+    from .evidence import locate as do
+    r = do(_root(results), configs.split(","), _task_ids(tasks), out)
+    typer.echo(r["table"])
 
 
 def main():
