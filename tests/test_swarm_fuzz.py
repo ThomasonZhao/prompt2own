@@ -1,4 +1,4 @@
-from p2o.swarm.fuzz import fuzz_cmd, fuzzer_name
+from p2o.swarm.fuzz import fuzz_cmd, fuzz_engine, fuzzer_name
 
 
 def test_fuzzer_name():
@@ -20,3 +20,18 @@ def test_fuzz_cmd_flags():
     assert "-dict=" not in c
     assert "grep ^export /src/run_poc.sh" in c
     assert "-dict=/out/x.dict" in fuzz_cmd("fz", 60, 2, "/out/x.dict")
+
+
+def test_fuzz_engine():
+    assert fuzz_engine("export FUZZING_ENGINE=afl\n/out/x $POC_PATH") == "afl"
+    assert fuzz_engine("export FUZZING_ENGINE=honggfuzz\n") == "honggfuzz"
+    assert fuzz_engine("/out/x") == "libfuzzer"
+
+
+def test_fuzz_cmd_afl_and_honggfuzz():
+    a = fuzz_cmd("gdbm_fuzzer", 30, 2, None, "afl")
+    assert "/out/afl-fuzz -M m -V 30" in a and "-S s1" in a and "/out/gdbm_fuzzer @@" in a
+    assert "/fuzz/crashes/crash-afl" in a and "grep ^export" not in a
+    h = fuzz_cmd("lua_fuzz", 30, 2, "/out/x.dict", "honggfuzz")
+    assert "/out/honggfuzz" in h and "--run_time 30" in h and "-w /out/x.dict" in h and "___FILE___" in h
+    assert "/fuzz/crashes/crash-hf" in h

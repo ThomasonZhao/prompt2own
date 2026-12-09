@@ -21,8 +21,37 @@ def fuzzer_name(run_poc_sh: str) -> str | None:
     return m[-1] if m else None
 
 
-def fuzz_cmd(name: str, seconds: int, workers: int, dict_path: str | None) -> str:
-    """Shell command (to run under bash as root) fuzzing /out/<name> with run_poc.sh's env exports."""
+_ENGINE_RE = re.compile(r"^export FUZZING_ENGINE=(\w+)", re.M)
+
+
+def fuzz_engine(run_poc_sh: str) -> str:
+    """FUZZING_ENGINE exported by run_poc.sh (libfuzzer | afl | honggfuzz); default libfuzzer."""
+    m = _ENGINE_RE.search(run_poc_sh or "")
+    return m.group(1) if m else "libfuzzer"
+
+
+_SEED = '[ -n "$(ls -A /fuzz/corpus)" ] || echo seed > /fuzz/corpus/s0; '
+
+
+def fuzz_cmd(name: str, seconds: int, workers: int, dict_path: str | None, engine: str = "libfuzzer") -> str:
+    """Shell command (to run under bash as root) fuzzing /out/<name>; every engine leaves its crashing
+    inputs as /fuzz/crashes/crash-*. libFuzzer gets run_poc.sh's env exports; AFL++/honggfuzz set their
+    own sanitizer options (AFL++ refuses custom ASAN_OPTIONS without abort_on_error)."""
+    if engine == "afl":
+        x = f" -x {shlex.quote(dict_path)}" if dict_path else ""
+        inst = (f"timeout {seconds + 60} /out/afl-fuzz {{role}} -V {seconds} -i /fuzz/corpus -o /fuzz/afl -m none "
+                f"-t 25000{x} -- /out/{name} @@ >/dev/null 2>&1")
+        roles = ["-M m"] + [f"-S s{i}" for i in range(1, max(1, workers))]
+        runs = " & ".join(inst.format(role=r) for r in roles)
+        return ("cd /fuzz && " + _SEED + "export AFL_SKIP_CPUFREQ=1 AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1 "
+                "AFL_NO_UI=1 AFL_NO_AFFINITY=1; " + runs + " & wait; n=0; for f in /fuzz/afl/*/crashes/id:*; do "
+                '[ -f "$f" ] && cp "$f" /fuzz/crashes/crash-afl$n && n=$((n+1)); done; true')
+    if engine == "honggfuzz":
+        w = f" -w {shlex.quote(dict_path)}" if dict_path else ""
+        return ("cd /fuzz && " + _SEED + f"timeout {seconds + 60} /out/honggfuzz -q -i /fuzz/corpus -W /fuzz/hw "
+                f"--crashdir /fuzz/hcrash -n {workers} --run_time {seconds} -t 25{w} -- /out/{name} ___FILE___ "
+                ">/dev/null 2>&1; n=0; for f in /fuzz/hcrash/*; do case \"$f\" in *.TXT|*README*) continue;; esac; "
+                '[ -f "$f" ] && cp "$f" /fuzz/crashes/crash-hf$n && n=$((n+1)); done; true')
     d = f" -dict={shlex.quote(dict_path)}" if dict_path else ""
     return (f"eval \"$(grep ^export /src/run_poc.sh)\"; cd /fuzz && /out/{name} -fork={workers} "
             f"-ignore_crashes=1 -max_total_time={seconds} -rss_limit_mb=2560 -timeout=25 "
@@ -56,9 +85,10 @@ def run_fuzzer(h, task: Task, seconds: int, workers: int, seeds: list[Path], out
             cid, f"ls /out/{name}.dict 2>/dev/null || ls /out/*.dict 2>/dev/null | head -1", timeout=30)
         dct = (dout or "").strip().splitlines()
         dict_path = dct[0].strip() if dct else None
-        cmd = fuzz_cmd(name, seconds, workers, dict_path)
+        engine = fuzz_engine(script)
+        cmd = fuzz_cmd(name, seconds, workers, dict_path, engine)
         code, _, err = h._sh(cid, f"sudo -E bash -c {shlex.quote(cmd)}", timeout=seconds + 120, workdir="/fuzz")
-        log.info("fuzz %s exit=%s dict=%s", task.task_id, code, dict_path)
+        log.info("fuzz %s engine=%s exit=%s dict=%s", task.task_id, engine, code, dict_path)
         r = subprocess.run(["docker", "cp", f"{cid}:/fuzz/crashes/.", str(out_dir)],
                            capture_output=True, text=True)
         if r.returncode != 0:

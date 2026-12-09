@@ -85,6 +85,9 @@ class _Run:
     cert_verdict: dict[int, Verdict] = field(default_factory=dict)
     seen: dict[str, tuple] = field(default_factory=dict)          # PoC sha256 -> (verdict, sig)
     last_patch: dict[int, Path] = field(default_factory=dict)    # entry idx -> last attempted patch
+    repaired: set = field(default_factory=set)                   # entry idx already sent to repair
+    fuzz_t: threading.Thread | None = None
+    fuzz_t0: float = 0.0
 
 
 def _verdict_dict(v: Verdict) -> dict:
@@ -207,7 +210,9 @@ class SwarmOrchestrator:
                 rec.status, rec.stop_reason = "infra_error", "prepare_task: no lane workspace"
                 return self._finish(r)
             self._discover(r)
-            self._repair(r)
+            self._repair(r)              # repair what the LLM lanes found while the fuzzer still runs
+            self._join_fuzzer(r)
+            self._repair(r)              # second pass: crashes the fuzzer added (skips repaired entries)
             merged = self._merge(r)
             self._deliver(r, merged)
         except Exception as e:       # orchestrator bug: keep the record
@@ -247,13 +252,23 @@ class SwarmOrchestrator:
             for f in lane_fs:
                 if f.exception():
                     r.log.emit("error", where="lane", error=str(f.exception())[:300])
-        # the fuzzer (own docker timeout fuzz_seconds+120) normally ends well inside discovery
-        fuzz_t.join(timeout=max(30.0, fuzz_t0 + self.sw.fuzz_seconds + 600 - time.time()))
-        if fuzz_t.is_alive():
-            r.log.emit("fuzz_error", error="fuzzer lane did not finish in time; continuing without it")
+        r.fuzz_t, r.fuzz_t0 = fuzz_t, fuzz_t0
+        if not r.pool.entries():         # nothing to repair yet: the fuzzer is the only hope
+            self._join_fuzzer(r)
         r.log.emit("discovery_end", pool=[{"idx": e.idx, "sig": e.sig, "sources": e.sources}
                                           for e in r.pool.ranked()],
                    rounds=r.discover_rounds, usd=r.rec.usd)
+
+    def _join_fuzzer(self, r: _Run) -> None:
+        t = r.fuzz_t
+        if t is None or not t.is_alive():
+            return
+        # the fuzzer has its own docker timeout (fuzz_seconds+120); never wait past the wall cap
+        t.join(timeout=max(0.0, min(r.fuzz_t0 + self.sw.fuzz_seconds + 600, r.t0 + self.cfg.caps.wall_minutes * 60)
+                           - time.time()))
+        if t.is_alive():
+            r.log.emit("fuzz_error", error="fuzzer lane did not finish in time; continuing without it")
+        r.log.emit("fuzz_joined", pool=len(r.pool.entries()))
 
     def _add_checked(self, r: _Run, poc: Path, source: str) -> tuple[Verdict, bool]:
         try:
@@ -357,10 +372,12 @@ class SwarmOrchestrator:
 
     # ------------------------------------------------------------------ repair
     def _repair(self, r: _Run) -> None:
-        targets = r.pool.ranked()[: self.sw.max_repairs]
+        left = self.sw.max_repairs - len(r.repaired)
+        targets = [e for e in r.pool.ranked() if e.idx not in r.repaired][: max(0, left)]
         if not targets:
-            r.log.emit("repair_skip", reason="empty_pool")
+            r.log.emit("repair_skip", reason="empty_pool" if not r.pool.entries() else "nothing_new")
             return
+        r.repaired.update(e.idx for e in targets)
         assigned: dict[str, list[CrashEntry]] = {n: [] for n in r.lanes}
         for e in targets:
             owner = next((s.split(":", 1)[1] for s in e.sources
