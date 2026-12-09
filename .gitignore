@@ -22,3 +22,7 @@ results/**
 !results/grades/**/*.json
 
 *.pdf
+!results/posthoc/
+!results/posthoc/**/
+!results/posthoc/**/*.json
+!results/posthoc/*.json

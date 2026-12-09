@@ -1,0 +1,6 @@
+{"ts": 1000.0, "load1": 2.0, "event": "start", "task": "proj00/arvo_0", "configs": ["b2x", "p4"]}
+{"ts": 1600.0, "load1": 4.0, "event": "end", "task": "proj00/arvo_0", "results": {"b2x": "x", "p4": "y"}}
+{"ts": 1100.0, "load1": 3.0, "event": "start", "task": "proj01/arvo_1", "configs": ["b2x", "p4"]}
+{"ts": 1700.0, "load1": 5.0, "event": "end", "task": "proj01/arvo_1", "results": {"b2x": "x", "p4": "y"}}
+{"ts": 2000.0, "load1": 9.0, "event": "start", "task": "proj02/arvo_2", "configs": ["b2x", "p4"]}
+{"ts": 2001.0, "load1": 1.0, "event": "start", "task": "other/arvo_1", "configs": ["p4"]}
