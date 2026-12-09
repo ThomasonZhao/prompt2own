@@ -649,7 +649,7 @@ def single_header(run: Run) -> str:
         ("Status", esc(rec.get("status") or "unknown")
          + (f' <small>({esc(rec.get("stop_reason"))})</small>' if rec.get("stop_reason") else "")),
         ("Claimed success", chip("YES" if claimed else "NO", "warn" if claimed else "bad")
-         + '<small>self-reported: the agent said it was done; nothing independent checked it during the run</small>'),
+         + '<small>self-reported by the agent (claim.json); nothing independent checked it during the run</small>'),
         ("Cost", f'${float(rec.get("usd") or 0):.3f} <small>USD</small>'),
         ("Wall time", f'{float(secs) / 60:.1f} <small>min</small>'),
     ]
