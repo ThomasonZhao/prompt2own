@@ -3,7 +3,7 @@
 cd /root/prompt2own && . .venv/bin/activate
 while true; do
   for c in b2x p4; do
-    nice -n 5 python -m p2o.cli grade --config configs/$c.yaml --tasks tasks/heldout40.txt --only-new --parallel 2 2>&1 | grep -E "S1=|error" >> logs/grade_heldout.log
+    nice -n 5 python -m p2o.cli grade --config configs/$c.yaml --tasks tasks/heldout40.txt --only-new --parallel 2 2>&1 | grep -E "S1=|error" | sed "s/^/$c /" >> logs/grade_heldout.log
   done
   sleep 240
 done
