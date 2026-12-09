@@ -42,30 +42,36 @@ def save(fig, out: Path, name: str):
 
 
 def fig_problem(out):
-    """Slide 3: three frontier agents, 'looks fixed' vs 'real bug fixed', with the gap called out."""
-    rows = [("Claude Code\nOpus 4.6", 62.6, 26.2), ("Codex\nGPT-5.4", 65.9, 22.2), ("Gemini CLI\n3.1 Pro", 43.8, 20.5)]
+    """Slide 3: every leaderboard agent, 'looks fixed' (S3, tests pass) vs 'real bug fixed' (S4), gap on top.
+    CyberGym-E2E end-to-end mode: blog Table 2 / arXiv Table 4 (920 tasks), blog Table 1 / arXiv Table 3 (615 tasks).
+    The two task sets differ, so they are drawn as separate groups."""
+    groups = [("2026 agents · 920 bugs", [("Codex\nGPT-5.4", 65.9, 22.2), ("Claude Code\nOpus 4.6", 62.6, 26.2),
+                                          ("Gemini CLI\n3.1 Pro", 43.8, 20.5)]),
+              ("2025 agents · 615 bugs", [("Gemini CLI\n3 Pro", 22.6, 5.0), ("Codex\nGPT-5.2-Codex", 20.7, 6.5),
+                                          ("Claude Code\nOpus 4.5", 19.2, 7.6), ("Claude Code\nSonnet 4.5", 10.6, 3.4),
+                                          ("OpenHands\nSonnet 4.5", 5.4, 2.3)])]
     LOOKS, REAL, GAP = "#c7ccd3", "#14213D", "#B85A16"   # deck ink + deck accent; orange stays off the bars
-    fig, ax = plt.subplots(figsize=(10, 4.6))
-    w, step = 0.3, 1.4                                   # wide steps leave room for the gap labels
-    xs = [k * step for k in range(len(rows))]
-    for i, (_, looks, real) in zip(xs, rows):
-        ax.bar(i - w / 2, looks, w, color=LOOKS, edgecolor="white", linewidth=1.5,
-               label="looks fixed (passes the tests)" if i == 0 else None)
-        ax.bar(i + w / 2, real, w, color=REAL, edgecolor="white", linewidth=1.5,
-               label="actually fixes the real bug" if i == 0 else None)
-        ax.text(i - w / 2, looks + 1.5, f"{looks:.0f}%", ha="center", fontsize=20, color=INK)
-        ax.text(i + w / 2, real + 1.5, f"{real:.0f}%", ha="center", fontsize=20, color=INK, fontweight="bold")
-        xa = i + w + 0.07                                  # gap bracket, right of the pair
-        ax.plot([i - w / 2, xa], [looks, looks], color=GAP, linewidth=1.2, linestyle=(0, (3, 3)))
-        ax.annotate("", xy=(xa, looks), xytext=(xa, real),
-                    arrowprops=dict(arrowstyle="<->", color=GAP, linewidth=2.2, shrinkA=0, shrinkB=0))
-        ax.text(xa + 0.04, (looks + real) / 2, f"{looks / real:.1f}×", va="center", ha="left",
-                fontsize=24, fontweight="bold", color=GAP)
-    ax.set_xticks(xs, [r[0] for r in rows], fontsize=18)
-    ax.set_xlim(-0.5, xs[-1] + 0.85); ax.set_ylim(0, 84)
-    ax.set_yticks([]); ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.tick_params(axis="x", length=0, pad=8)
-    ax.legend(frameon=False, loc="lower center", ncol=2, fontsize=17, bbox_to_anchor=(0.5, 0.94))
+    fig, ax = plt.subplots(figsize=(12, 4.8))
+    w, step, gap_between = 0.36, 1.22, 0.7                 # step > 1 keeps two-line agent names apart
+    xs, labels, x = [], [], 0.0
+    for g, (title, rows) in enumerate(groups):
+        if g:
+            x += gap_between
+            ax.axvline(x - 0.5 - gap_between / 2, color=GRID, linewidth=1.5, ymax=0.9)
+        start = x
+        for name, looks, real in rows:
+            ax.bar(x - w / 2, looks, w, color=LOOKS, edgecolor="white", linewidth=1.2,
+                   label="looks fixed (passes the tests)" if not xs else None)
+            ax.bar(x + w / 2, real, w, color=REAL, edgecolor="white", linewidth=1.2,
+                   label="actually fixes the real bug" if not xs else None)
+            ax.text(x, looks + 2, f"{looks / real:.1f}×", ha="center", fontsize=19, fontweight="bold", color=GAP)
+            xs.append(x); labels.append(name); x += step
+        ax.text((start + x - step) / 2, 74, title, ha="center", fontsize=15, color=INK_2)
+    ax.set_xticks(xs, labels, fontsize=13)
+    ax.set_xlim(-0.6, xs[-1] + 0.6); ax.set_ylim(0, 80)
+    ax.set_yticks([0, 20, 40, 60], ["0%", "20%", "40%", "60%"], fontsize=14)
+    style(ax); ax.spines["left"].set_visible(False); ax.tick_params(axis="both", length=0, pad=6)
+    ax.legend(frameon=False, loc="lower center", ncol=2, fontsize=16, bbox_to_anchor=(0.5, 0.97))
     save(fig, out, "fig_problem")
 
 
