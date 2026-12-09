@@ -17,6 +17,7 @@ from .ledger import EventLog, Ledger
 from .pricing import usd
 from . import prompts
 from .stage_io import sha256
+from .stop import STOP_REASON, stop_requested
 from .types import (STAGE_ORDER, Fact, GuardInput, RunRecord, Stage, StageOutput, Task,
                     Usage, Verdict, now)
 from .worker import Worker
@@ -50,6 +51,8 @@ class Orchestrator:
 
     def _caps_hit(self, used: Usage, spent: float, t0: float) -> str | None:
         c = self.cfg.caps
+        if stop_requested():
+            return STOP_REASON
         if time.time() - t0 > c.wall_minutes * 60:
             return "cap_wall_time"
         if used.total > c.max_tokens:
@@ -200,13 +203,17 @@ class Orchestrator:
                                      f"{CONTAINER_WORK}/single/1")
         ph = prompts.prompt_hash(text)
         (art / "prompt.md").write_text(text)
+        if stop_requested():        # stopped while the container was being prepared
+            rec.stop_reason = STOP_REASON
+            return
         out = self.w.run(ws, Stage.SINGLE, 1, text, art, ph)
         cost = usd(out.usage, self.cfg.prices)
         rec.usage, rec.usd, rec.prompt_hash = out.usage, cost, ph
         rec.attempts["single"] = 1
         rec.claimed_success = bool(out.claim and out.claim.done)
         rec.status = "success_claimed" if rec.claimed_success else "failed"
-        rec.stop_reason = out.worker_error or out.schema_error or "completed"
+        rec.stop_reason = (STOP_REASON if stop_requested() else None) or out.worker_error or out.schema_error \
+            or "completed"
         log.emit("stage_attempt", stage="single", attempt=1, prompt_hash=ph,
                  claim=out.claim.model_dump() if out.claim else None,
                  schema_error=out.schema_error, worker_error=out.worker_error,

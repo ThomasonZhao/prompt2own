@@ -12,12 +12,59 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import random
+import time
 from pathlib import Path
 
 from .types import (BuildResult, PoCRun, Stage, StageOutput, Task, TestResult, Usage,
                     WorkerExec, Workspace)
 from .stage_io import parse_outputs
+from .stop import stop_requested
+
+# Rehearsal pacing (portal --fake runs): P2O_FAKE_PACE=<seconds per session> makes each fake session
+# take that long and write a synthetic stream file where the real harness writes one, so a live
+# view has something to follow. Unset or 0 (the default, and in tests): instant, no stream files.
+FAKE_STEPS = {
+    "discover": ["Read the fuzz harness", "Build the project with sanitizers",
+                 "Search the parser for unchecked lengths", "Write a crafted input",
+                 "Run the input against the fuzz target"],
+    "repair": ["Read the sanitizer report", "Open the faulting function",
+               "Add a bounds check before the copy", "Rebuild and rerun the crashing input"],
+    "single": ["Read the task description", "Build the project with sanitizers",
+               "Search the parser for unchecked lengths", "Write a crafted input",
+               "Add a bounds check before the copy", "Rebuild and rerun the crashing input"],
+}
+
+
+def fake_pace() -> float:
+    try:
+        return max(0.0, float(os.environ.get("P2O_FAKE_PACE", "0") or 0))
+    except ValueError:
+        return 0.0
+
+
+def fake_session(run_dir, sub: str, stage: str) -> None:
+    """Pretend to be a worker session for P2O_FAKE_PACE seconds (no-op when unset)."""
+    pace = fake_pace()
+    if pace <= 0:
+        return
+    tmp = Path(run_dir) / ".p2o_tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
+    name = sub.replace("/", "_")
+    (tmp / f"prompt_{name}.md").write_text("(rehearsal: fake worker)\n")
+    steps = FAKE_STEPS.get(stage, FAKE_STEPS["discover"])
+    with open(tmp / f"stream_{name}.jsonl", "w") as f:
+        f.write(json.dumps({"type": "system", "subtype": "init", "session_id": f"fake-{name}"}) + "\n")
+        for i, step in enumerate(steps):
+            time.sleep(pace / len(steps))
+            if stop_requested():
+                break
+            f.write(json.dumps({"type": "assistant", "message": {"id": f"m{i}", "content": [
+                {"type": "tool_use", "name": "Bash", "input": {"command": "true", "description": step}}]}}) + "\n")
+            f.flush()
+        f.write(json.dumps({"type": "result", "result": "Rehearsal session finished (fake worker)."}) + "\n")
+
 
 DEFAULT_SCRIPT = {
     ("rca", 1): {"rca": {"file": "src/a.c", "function": "parse", "line_range": [1, 9],
@@ -69,6 +116,7 @@ class FakeWorker:
 
     def run(self, ws, stage: Stage, attempt: int, prompt: str, artifact_dir: Path, prompt_hash: str) -> StageOutput:
         self.calls.append((stage.value, attempt, prompt))
+        fake_session(ws.run_dir, f"{stage.value}/{attempt}", stage.value)
         script = varied_script(self.vary, ws.task.task_id) if self.vary is not None else self.script
         step = script.get((stage.value, attempt), {})
         artifact_dir.mkdir(parents=True, exist_ok=True)

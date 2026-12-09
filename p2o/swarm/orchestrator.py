@@ -20,6 +20,7 @@ from ..budget import Budget
 from ..config import RunConfig
 from ..ledger import EventLog
 from ..pricing import usd
+from ..stop import STOP_REASON, stop_requested
 from .. import prompts
 from ..types import RunRecord, Stage, StageOutput, Task, Verdict, Workspace, now
 from .certificate import write_certificate
@@ -130,7 +131,9 @@ class SwarmOrchestrator:
             if r.cap:
                 return r.cap
             cap = None
-            if time.time() - r.t0 > c.wall_minutes * 60:
+            if stop_requested():
+                cap = STOP_REASON
+            elif time.time() - r.t0 > c.wall_minutes * 60:
                 cap = "cap_wall_time"
             elif r.rec.usage.total > c.max_tokens:
                 cap = "cap_tokens"
@@ -264,8 +267,9 @@ class SwarmOrchestrator:
         if t is None or not t.is_alive():
             return
         # the fuzzer has its own docker timeout (fuzz_seconds+120); never wait past the wall cap
-        t.join(timeout=max(0.0, min(r.fuzz_t0 + self.sw.fuzz_seconds + 600, r.t0 + self.cfg.caps.wall_minutes * 60)
-                           - time.time()))
+        until = min(r.fuzz_t0 + self.sw.fuzz_seconds + 600, r.t0 + self.cfg.caps.wall_minutes * 60)
+        while t.is_alive() and time.time() < until and not stop_requested():
+            t.join(timeout=min(5.0, max(0.0, until - time.time())))
         if t.is_alive():
             r.log.emit("fuzz_error", error="fuzzer lane did not finish in time; continuing without it")
         r.log.emit("fuzz_joined", pool=len(r.pool.entries()))

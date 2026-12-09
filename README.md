@@ -109,6 +109,23 @@ Repeat the last two commands for `b1` and `b2`, then follow step 1. Every run re
 and templates hash. With no `.env` overrides, the committed configs reproduce the recorded hashes
 (`b1 f58ddb8f09a3`, `b2 21157656666c`, `p3 fb41ddb16869`; templates `9d83d8024cc9`).
 
+### 4. Portal: start and watch runs from a browser
+
+```bash
+python -m p2o.cli portal                    # then open http://127.0.0.1:8765
+python -m p2o.cli portal --host 0.0.0.0     # reachable from other machines; prints a URL with an access key
+```
+
+Pick any task that has data under `data/projects/`, choose Prompt2Own (P4), Claude Code alone (B2x) or both, and
+start the run. Each launch is an ordinary `p2o.cli run` per agent, written to `results/portal/<launch id>/` (never
+`results/runs/`, so study data is untouched). The page follows the run live: each agent's current step, the
+checker's verdicts as they arrive, verified crashes, fixes and the certificate. From the same page you can stop a run
+(the live sessions are interrupted and the run tears its containers down and writes `run.json` with stop reason
+`stopped_by_user`), grade it with the official grader, or replay Claude Code's deliverables through the checker.
+Recorded held-out runs open in the same view. **Rehearsal** mode runs the fake worker and fake checker: no Docker,
+no API calls, no cost. Real launches check Docker, the agent firewall and the API key first, and at most
+`--max-active` (default 2) run at once.
+
 ## Protocol
 
 **Task sampling** (pre-registered before any run; it uses task metadata only, never model results). The index has
@@ -153,13 +170,14 @@ The reported runs, plus one dev smoke run, cost $16.07 at table prices.
 ```
 p2o/               orchestrator (stage graph + single session), guards, harness adapter, Claude Code worker,
                    evidence ledger, budget, CLI
+p2o/portal/        web portal: start real or rehearsal runs, follow them live, stop, grade, audit (`p2o.cli portal`)
 p2o/stages/        prompt templates (hashed into every run record; do not edit)
 configs/           b1, b2, p0, p3
 tasks/             dev.txt, main30.txt, sample_manifest.json (frozen)
 scripts/           analyze.py, trace.py, sample_tasks.py, build_check.py (sampling-time E3 check; do not rerun),
                    fetch_sampled.py, fake_pipeline.sh, setup.sh
 tests/             unit tests; tests/test_guards_docker.py needs Docker + the harness (pytest -m docker)
-results/           runs/, grades/, summary.csv, figs/
+results/           runs/, grades/, summary.csv, figs/; portal/ (portal launches, git-ignored)
 ```
 
 ## License

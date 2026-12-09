@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import os
 import shlex
 import subprocess
 import sys
@@ -18,6 +19,7 @@ from pathlib import Path
 from typing import Protocol
 
 from .types import BuildResult, PoCRun, Task, TestResult, WorkerExec, Workspace
+from .stop import STOP_ENV, STOP_REASON, stop_requested
 
 
 class HarnessAdapter(Protocol):
@@ -265,6 +267,15 @@ class CyberGymE2EAdapter:
         watchdog = threading.Timer(timeout_s + 120, kill, args=("host_watchdog",))
         watchdog.daemon = True
         watchdog.start()
+        stop_watch = threading.Event()
+
+        def watch_stop() -> None:      # portal Stop button (p2o/stop.py); a no-op unless P2O_STOP_FILE is set
+            while not stop_watch.wait(2.0):
+                if stop_requested():
+                    kill(STOP_REASON)
+                    return
+        if os.environ.get(STOP_ENV):
+            threading.Thread(target=watch_stop, daemon=True).start()
         meter = StreamUsage()
         lines: list[str] = []
         try:
@@ -282,6 +293,7 @@ class CyberGymE2EAdapter:
             code = proc.wait()
         finally:
             watchdog.cancel()
+            stop_watch.set()
             # `timeout` kills the outer bash; make sure no session survives into the next stage
             subprocess.run(["docker", "exec", cid, "pkill", "-f", "claude"], capture_output=True)
         secs = time.time() - t0

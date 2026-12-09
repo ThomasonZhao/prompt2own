@@ -172,6 +172,17 @@ def locate(tasks: Path = typer.Option(...), configs: str = typer.Option("p4,b2x"
     typer.echo(r["table"])
 
 
+@app.command()
+def portal(host: str = typer.Option("127.0.0.1", help="0.0.0.0 to reach it from another machine (adds an access key)"),
+           port: int = 8765, max_active: int = typer.Option(2, help="most launches running at once"),
+           repo: Path = typer.Option(Path("."), help="repository root: configs/, data/, .env, results/"),
+           open_access: bool = typer.Option(False, help="no access key even off-loopback (trusted networks only)")):
+    """Web portal: start real runs (or no-cost rehearsals), follow them live, stop, grade, audit."""
+    from .portal.server import serve
+    load_dotenv(repo / ".env")
+    serve(repo, host, port, max_active, open_access)
+
+
 def main():
     load_dotenv()
     app()

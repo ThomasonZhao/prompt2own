@@ -11,7 +11,7 @@ dev = ["pytest>=8", "pandas>=2.2", "matplotlib>=3.8", "scipy>=1.12", "statsmodel
 include = ["p2o*"]
 
 [tool.setuptools.package-data]
-p2o = ["stages/*.md"]
+p2o = ["stages/*.md", "portal/static/*"]
 
 [tool.pytest.ini_options]
 markers = ["docker: needs Docker + harness (run on the VM only)"]

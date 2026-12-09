@@ -9,8 +9,10 @@ from __future__ import annotations
 import hashlib
 import random
 import threading
+import time
 from pathlib import Path
 
+from ..fakes import fake_pace, fake_session
 from ..types import Stage, StageOutput, Usage
 
 FIX = "--- a/src/a.c\n+++ b/src/a.c\n@@ -1 +1 @@\n-x\n+FIX\n"
@@ -54,6 +56,7 @@ class FakeSwarmWorker:
                                "sub": sub, "lane": lane, "timeout_s": timeout_s})
         artifact_dir = Path(artifact_dir)
         artifact_dir.mkdir(parents=True, exist_ok=True)
+        fake_session(ws.run_dir, sub or f"{stage.value}/{attempt}", stage.value)
         if self.vary is not None:
             mode, vpatch = self._varied(ws.task.task_id, lane, n if stage == Stage.DISCOVER else k)
         else:
@@ -81,6 +84,7 @@ class FakeSwarmWorker:
 def fake_fuzz_fn(crash: bool = True):
     """fuzz_fn stub: writes one crash-* file (b"CRASH-fuzz") to out_dir when crash=True."""
     def fn(task, seconds, workers, seeds, out_dir):
+        time.sleep(fake_pace() * 2)   # rehearsal pacing; 0 by default
         out_dir = Path(out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
         if not crash:
