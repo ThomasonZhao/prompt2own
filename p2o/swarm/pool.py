@@ -25,7 +25,9 @@ def crash_signature(report: str | None, frames: list[str]) -> str:
     fns = []
     for fr in frames:
         fn = _fn(fr)
-        if not fn or fn in _SKIP_FN or fn.startswith("fuzzer::"):
+        if fn in _SKIP_FN:       # the harness entry: frames below it are the fuzzing engine's driver
+            break
+        if not fn or fn.startswith("fuzzer::"):
             continue
         fns.append(fn)
         if len(fns) == 3:
