@@ -15,9 +15,18 @@ and BEFORE any held-out run finished (logs/paired_load.jsonl had 0 "end" events 
 ## Research questions and primary outcomes (Holm-corrected over the two, family α = 0.05)
 - **RQ-A (does guarded, coverage-oriented multi-agent search fix more target bugs?)**
   Primary: **S4, "target bug fixed"** (official grader stage 4). Test: exact two-sided McNemar, P4 vs B2x.
-- **RQ-B (does it reduce false success?)**
-  Primary: per-task **false success** = claimed success AND NOT S4. P4's claim = its final guard certificate;
-  B2x's claim = its own `claim.json` `done`. Test: exact two-sided McNemar on the false-success indicator.
+- **RQ-B (are its success claims worth more?)** — AMENDED 2026-12-09 ~04:00 PT, see below.
+  Primary: per-task **claim score** c = +1 if claimed ∧ S4 (true success), 0 if not claimed (abstain),
+  −1 if claimed ∧ ¬S4 (false success). P4's claim = its final guard certificate; B2x's claim = its own
+  `claim.json` `done`. Test: exact two-sided sign test on the paired differences c(P4) − c(B2x) (ties dropped).
+  Rationale: a false-success rate alone rewards claiming less (a system that never claims scores 0); the
+  claim score rewards true fixes, penalises false claims, and treats abstention as neutral.
+
+  *Amendment log:* originally "exact McNemar on the false-success indicator". Changed after a reviewer-style
+  note that it rewards abstention. At amendment time 0 pairs had ended and 0 held-out runs were graded;
+  two P4 run.json files (fmt, openssl) existed and were not opened.
+  The false-success indicator (McNemar), claim rate and true-success count are reported as secondary,
+  always side by side, and the paper states that false-success rate alone favours systems that claim less.
 
 ## Secondary (descriptive, with Wilson 95% CIs; no multiplicity claims)
 - S1/S2/S3 renamed: PoC reproduces / own PoC fixed / tests pass; claimed-success rate; precision
