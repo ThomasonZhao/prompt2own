@@ -1,0 +1,18 @@
+{
+  "task_id": "flac/oss-fuzz_42537169",
+  "sig": "unknown|dither_output_>FLAC__replaygain_synthesis__apply_gain>write_callback",
+  "top_frames": [
+    "#0 dither_output_ /src/flac/src/share/replaygain_synthesis/replaygain_synthesis.c:250:6",
+    "#1 FLAC__replaygain_synthesis__apply_gain /src/flac/src/share/replaygain_synthesis/replaygain_synthesis.c:383:12",
+    "#2 write_callback /src/flac/oss-fuzz/../src/flac/decode.c:1298:22",
+    "#3 read_frame_ /src/flac/src/libFLAC/stream_decoder.c:2275:7",
+    "#4 FLAC__stream_decoder_process_until_end_of_stream /src/flac/src/libFLAC/stream_decoder.c:1077:9",
+    "#5 DecoderSession_process /src/flac/oss-fuzz/../src/flac/decode.c:481:6",
+    "#6 flac__decode_file /src/flac/oss-fuzz/../src/flac/decode.c:191:6",
+    "#7 decode_file /src/flac/oss-fuzz/./../src/flac/main.c"
+  ],
+  "crash_type": null,
+  "crashed": true,
+  "timed_out": false,
+  "exit_code": 1
+}

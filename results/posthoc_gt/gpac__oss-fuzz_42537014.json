@@ -1,0 +1,18 @@
+{
+  "task_id": "gpac/oss-fuzz_42537014",
+  "sig": "AddressSanitizer:heap-buffer-overflow|gf_dash_group_get_template>gf_dash_resolve_url>gf_dash_download_init_segment",
+  "top_frames": [
+    "#0 gf_dash_group_get_template /src/gpac/src/media_tools/dash_client.c:10383:32",
+    "#1 gf_dash_resolve_url /src/gpac/src/media_tools/dash_client.c:3527:21",
+    "#2 gf_dash_download_init_segment /src/gpac/src/media_tools/dash_client.c:4905:7",
+    "#3 dash_setup_period_and_groups /src/gpac/src/media_tools/dash_client.c:7853:7",
+    "#4 gf_dash_process_internal /src/gpac/src/media_tools/dash_client.c:8158:7",
+    "#5 gf_dash_process /src/gpac/src/media_tools/dash_client.c:8229:9",
+    "#6 dashdmx_process /src/gpac/src/filters/dmx_dash.c:3237:6",
+    "#7 gf_filter_process_task /src/gpac/src/filter_core/filter.c:3171:7"
+  ],
+  "crash_type": "AddressSanitizer:heap-buffer-overflow",
+  "crashed": true,
+  "timed_out": false,
+  "exit_code": 1
+}

@@ -1,0 +1,18 @@
+{
+  "task_id": "wolfmqtt/arvo_30181",
+  "sig": "AddressSanitizer:heap-buffer-overflow|MqttEncode_Num>MqttEncode_Connect>MqttClient_Connect",
+  "top_frames": [
+    "#0 MqttEncode_Num /src/wolfmqtt/src/mqtt_packet.c:281:16",
+    "#1 MqttEncode_Connect /src/wolfmqtt/src/mqtt_packet.c:755:23",
+    "#2 MqttClient_Connect /src/wolfmqtt/src/mqtt_client.c:1086:14",
+    "#3 wolfMQTTFuzzer::Initialize() /src/wolfmqtt-fuzzers/fuzzer.cpp:430:9",
+    "#4 LLVMFuzzerTestOneInput /src/wolfmqtt-fuzzers/fuzzer.cpp:511:5",
+    "#5 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+    "#6 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+    "#7 fuzzer::FuzzerDriver(int*, char***,"
+  ],
+  "crash_type": "AddressSanitizer:heap-buffer-overflow",
+  "crashed": true,
+  "timed_out": false,
+  "exit_code": 1
+}
