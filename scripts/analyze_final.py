@@ -7,8 +7,12 @@ Usage:
 Only tasks finished by BOTH configs (status != infra_error and graded) enter the tables and the paired
 statistics; the others are listed with the reason. Grader checks are renamed in all outputs:
 S1 "PoC reproduces", S2 "own PoC fixed", S3 "tests pass", S4 "target bug fixed".
-Writes table_final.{csv,md}, table_paired.{csv,md}, per_task.md, fig_checks.pdf, load.md.
+Writes table_final.{csv,md}, table_paired.{csv,md}, per_task.md, fig_checks.pdf, load.md and
+primary.{md,csv} (the two pre-registered primaries, Holm-adjusted; docs/preregistration.md),
+secondary.{md,csv} + secondary_configs.csv (paired rate differences with bootstrap CIs; claim rate,
+false-success rate and true-success count side by side).
 Rates carry Wilson 95% CIs and McNemar is exact (both reused from scripts/analyze.py).
+Bootstrap: paired, 10,000 resamples of tasks, seed 0.
 """
 from __future__ import annotations
 
@@ -18,7 +22,9 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+from scipy.stats import binom
 
 _spec = importlib.util.spec_from_file_location("analyze", Path(__file__).resolve().with_name("analyze.py"))
 A = importlib.util.module_from_spec(_spec)
@@ -32,7 +38,9 @@ PAIRED_METRICS = ("s3", "s4")
 # Fixed config -> hue (same palette as scripts/analyze.py; color follows the config, never its rank).
 COLORS = {"p4": "#2a78d6", "b2x": "#1baf7a", "b2": "#1baf7a", "p3": "#eb6834"}
 OUTPUTS = ["table_final.csv", "table_final.md", "table_paired.csv", "table_paired.md", "per_task.md",
-           "fig_checks.pdf", "load.md"]
+           "fig_checks.pdf", "load.md", "primary.csv", "primary.md", "secondary.csv", "secondary.md",
+           "secondary_configs.csv"]
+N_BOOT, BOOT_SEED, ALPHA, POWER = 10_000, 0, 0.05, 0.80
 
 
 # ------------------------------------------------------------------ inputs
@@ -217,6 +225,203 @@ def per_task_md(df: pd.DataFrame, configs: list[str], tasks: list[str], both: li
                       "paired = finished and graded by every config.", "", _md(heads, rows), ""])
 
 
+
+# ------------------------------------------------------------------ statistics (pre-registered primaries)
+
+def mcnemar_exact_p(b: int, c: int) -> float:
+    """Exact two-sided McNemar p from the discordant counts (b only-a, c only-b)."""
+    return A._mcnemar_p(int(b), int(c))
+
+
+def sign_test_p(pos: int, neg: int) -> float:
+    """Exact two-sided sign test on nonzero paired differences: binomial, p = 0.5. Ties already dropped."""
+    n = int(pos) + int(neg)
+    if n == 0:
+        return 1.0
+    return float(min(1.0, 2 * binom.cdf(min(pos, neg), n, 0.5)))
+
+
+def holm(pvals: list[float]) -> list[float]:
+    """Holm step-down adjusted p-values, in the input order."""
+    m = len(pvals)
+    order = sorted(range(m), key=lambda i: pvals[i])
+    adj, run = [0.0] * m, 0.0
+    for rank, i in enumerate(order):
+        run = max(run, min(1.0, (m - rank) * pvals[i]))
+        adj[i] = run
+    return adj
+
+
+def paired_bootstrap_ci(d, n_boot: int = N_BOOT, seed: int = BOOT_SEED) -> tuple[float, float, float]:
+    """(mean, lo, hi): percentile 95% CI of the mean of per-task paired differences d, resampling tasks."""
+    d = np.asarray(d, dtype=float)
+    if len(d) == 0:
+        return (float("nan"),) * 3
+    rng = np.random.default_rng(seed)
+    means = d[rng.integers(0, len(d), size=(n_boot, len(d)))].mean(axis=1)
+    lo, hi = np.percentile(means, [2.5, 97.5])
+    return float(d.mean()), float(lo), float(hi)
+
+
+def claim_score(claimed, s4):
+    """+1 claimed and S4 (true success), 0 not claimed (abstain), -1 claimed and not S4 (false success)."""
+    claimed, s4 = np.asarray(claimed).astype(int), np.asarray(s4).astype(int)
+    return claimed * (2 * s4 - 1)
+
+
+def mcnemar_power(n: int, q: float, delta: float, alpha: float = ALPHA) -> float:
+    """Power of exact two-sided McNemar at n tasks, discordance rate q, true effect delta = P(b) - P(c).
+    Enumerates D ~ Bin(n, q) discordant tasks and b | D ~ Bin(D, (q + delta) / (2q))."""
+    pb = min(1.0, (q + delta) / (2 * q))
+    pw = 0.0
+    for D in range(1, n + 1):
+        k = np.arange(D + 1)
+        reject = np.minimum(1.0, 2 * binom.cdf(np.minimum(k, D - k), D, 0.5)) <= alpha
+        pw += binom.pmf(D, n, q) * float(binom.pmf(k, D, pb)[reject].sum())
+    return pw
+
+
+def mde_mcnemar(n: int, q: float, power: float = POWER, alpha: float = ALPHA, step: float = 0.0025) -> float:
+    """Smallest |b-c|/n whose exact-McNemar power is >= `power` at n tasks and discordance rate q = (b+c)/n,
+    and stays >= `power` for every larger effect (power is sawtoothed because the test is discrete).
+    NaN if n == 0 or q == 0 or the power is never reached (delta <= q)."""
+    if n <= 0 or q <= 0:
+        return float("nan")
+    grid = np.arange(0.0, q, step)
+    grid = np.append(grid, q)
+    ok = [mcnemar_power(n, q, float(dl), alpha) >= power for dl in grid]
+    if not ok[-1]:
+        return float("nan")
+    last_bad = max((i for i, v in enumerate(ok) if not v), default=-1)
+    return float(grid[last_bad + 1])
+
+
+def _wide(m: pd.DataFrame, a: str, b: str) -> pd.DataFrame:
+    """One row per task finished by both configs, with columns <metric>_a / <metric>_b (ints)."""
+    m = m.copy()
+    m["false_success"] = ((m["claimed_success"] == 1) & (m["s4"] == 0)).astype(int)
+    m["true_success"] = ((m["claimed_success"] == 1) & (m["s4"] == 1)).astype(int)
+    m["claim_score"] = claim_score(m["claimed_success"], m["s4"])
+    cols = ["s1", "s2", "s3", "s4", "claimed_success", "false_success", "true_success", "claim_score"]
+    pa = m[m["config"] == a].set_index("task_id")[cols].add_suffix("_a")
+    pb = m[m["config"] == b].set_index("task_id")[cols].add_suffix("_b")
+    return pa.join(pb, how="inner")
+
+
+def primary_table(m: pd.DataFrame, a: str, b: str) -> dict:
+    """The two pre-registered primaries for a vs b on the paired tasks, Holm-adjusted over the two."""
+    w = _wide(m, a, b)
+    n = len(w)
+    x, y = w["s4_a"] == 1, w["s4_b"] == 1
+    nb, nc = int((x & ~y).sum()), int((~x & y).sum())
+    p_a = mcnemar_exact_p(nb, nc)
+    d = (w["claim_score_a"] - w["claim_score_b"]).to_numpy()
+    pos, neg, zero = int((d > 0).sum()), int((d < 0).sum()), int((d == 0).sum())
+    p_b = sign_test_p(pos, neg)
+    mean, lo, hi = paired_bootstrap_ci(d)
+    adj = holm([p_a, p_b])
+    q = (nb + nc) / n if n else float("nan")
+    mde = mde_mcnemar(n, q) if n else float("nan")
+    return {"a": a, "b": b, "n": n, "b_only_a": nb, "c_only_b": nc, "discordance_rate": q,
+            "effect_ab": (nb - nc) / n if n else float("nan"), "mde_80": mde,
+            "rqa_p": p_a, "rqa_holm_p": adj[0], "rqb_pos": pos, "rqb_neg": neg, "rqb_zero": zero,
+            "rqb_mean_d": mean, "rqb_ci_lo": lo, "rqb_ci_hi": hi, "rqb_p": p_b, "rqb_holm_p": adj[1],
+            "score_mean_a": float(w["claim_score_a"].mean()) if n else float("nan"),
+            "score_mean_b": float(w["claim_score_b"].mean()) if n else float("nan")}
+
+
+def primary_frame(pr: dict) -> pd.DataFrame:
+    """primary.csv: one row per pre-registered primary. count_1/2/3 = (b, c, -) for RQ-A, (d>0, d<0, d=0) for RQ-B."""
+    return pd.DataFrame([
+        {"family": "RQ-A", "outcome": "S4 target bug fixed", "test": "exact two-sided McNemar", "n": pr["n"],
+         "count_1": pr["b_only_a"], "count_2": pr["c_only_b"], "count_3": np.nan, "estimate": pr["effect_ab"],
+         "ci_lo": np.nan, "ci_hi": np.nan, "raw_p": pr["rqa_p"], "holm_p": pr["rqa_holm_p"],
+         "discordance_rate": pr["discordance_rate"], "mde_80": pr["mde_80"]},
+        {"family": "RQ-B", "outcome": "claim score (+1 true, 0 abstain, -1 false success)",
+         "test": "exact two-sided sign test", "n": pr["n"], "count_1": pr["rqb_pos"], "count_2": pr["rqb_neg"],
+         "count_3": pr["rqb_zero"], "estimate": pr["rqb_mean_d"], "ci_lo": pr["rqb_ci_lo"],
+         "ci_hi": pr["rqb_ci_hi"], "raw_p": pr["rqb_p"], "holm_p": pr["rqb_holm_p"],
+         "discordance_rate": np.nan, "mde_80": np.nan},
+    ])
+
+
+def primary_md(pr: dict, n_tasks: int, excluded: list[tuple[str, str]]) -> str:
+    a, b, n = pr["a"], pr["b"], pr["n"]
+    A_, B_ = a.upper(), b.upper()
+    rows = [
+        ["RQ-A", "S4 target bug fixed", "exact two-sided McNemar",
+         f"b (only {A_}) = {pr['b_only_a']}, c (only {B_}) = {pr['c_only_b']}",
+         f"{_num(pr['effect_ab'], '{:+.3f}')} ((b-c)/n)", "--", _num(pr["rqa_p"], "{:.4f}"),
+         _num(pr["rqa_holm_p"], "{:.4f}")],
+        ["RQ-B", "claim score c = +1 true success, 0 abstain, -1 false success",
+         f"exact two-sided sign test on nonzero d = c({A_}) - c({B_})",
+         f"d>0: {pr['rqb_pos']}, d<0: {pr['rqb_neg']}, d=0: {pr['rqb_zero']}",
+         f"mean d = {_num(pr['rqb_mean_d'], '{:+.3f}')}",
+         f"[{_num(pr['rqb_ci_lo'], '{:+.3f}')}, {_num(pr['rqb_ci_hi'], '{:+.3f}')}]",
+         _num(pr["rqb_p"], "{:.4f}"), _num(pr["rqb_holm_p"], "{:.4f}")]]
+    mde, q = pr["mde_80"], pr["discordance_rate"]
+    if n == 0:
+        mde_txt = "No paired tasks, so no minimum detectable effect."
+    elif pd.isna(mde):
+        mde_txt = (f"At n = {n} and realised discordance rate (b+c)/n = {q:.3f}, no effect size reaches 80% "
+                   "power (no discordant tasks, or too few for the exact test to ever reject).")
+    else:
+        obs = abs(pr["effect_ab"])
+        verdict = ("the observed |b-c|/n is at or above that threshold" if obs >= mde - 1e-12 else
+                   "the observed |b-c|/n is below that threshold, so a non-significant RQ-A result is weak "
+                   "evidence of no effect")
+        mde_txt = (f"With n = {n} paired tasks and realised discordance rate (b+c)/n = {q:.3f}, the smallest "
+                   f"|b-c|/n detectable with 80% power by exact two-sided McNemar at alpha = 0.05 is "
+                   f"{mde:.3f} (about {mde * n:.1f} tasks); {verdict} (observed {obs:.3f}).")
+    return "\n".join([
+        "# Primary results (pre-registered, Holm over RQ-A and RQ-B)", "",
+        f"Pair: {A_} vs {B_}. d is the per-task paired difference of claim scores; mean d carries a paired "
+        f"bootstrap 95% CI ({N_BOOT:,} resamples of tasks, seed {BOOT_SEED}). Holm adjusts the two raw p-values "
+        "(family alpha = 0.05).", "",
+        *exclusion_note(n, n_tasks, excluded), "",
+        _md(["RQ", "outcome", "test", "counts", "estimate", "95% CI", "raw p", "Holm p"], rows), "",
+        "## Minimum detectable effect", "", mde_txt, ""])
+
+
+def secondary_tables(m: pd.DataFrame, a: str, b: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """(paired rate differences a - b with bootstrap CIs, one row per config: claim / false-success / true)."""
+    w = _wide(m, a, b)
+    n = len(w)
+    names = [(f"s{i}", LABEL[f"s{i}"]) for i in (1, 2, 3, 4)] + [("false_success", "false success (claimed, not S4)")]
+    rows = []
+    for key, label in names:
+        ra, rb = w[f"{key}_a"], w[f"{key}_b"]
+        mean, lo, hi = paired_bootstrap_ci((ra - rb).to_numpy())
+        rows.append({"metric": label, "a": a, "b": b, "n": n, "rate_a": ra.mean() if n else np.nan,
+                     "rate_b": rb.mean() if n else np.nan, "diff_a_minus_b": mean, "ci_lo": lo, "ci_hi": hi})
+    cfg = []
+    for cfg_name, sfx in ((a, "a"), (b, "b")):
+        row: dict = {"config": cfg_name, "n": n}
+        _stat(row, "claim rate", int(w[f"claimed_success_{sfx}"].sum()), n)
+        _stat(row, "false-success rate", int(w[f"false_success_{sfx}"].sum()), n)
+        row["true_success_count"] = int(w[f"true_success_{sfx}"].sum())
+        row["mean_claim_score"] = float(w[f"claim_score_{sfx}"].mean()) if n else float("nan")
+        cfg.append(row)
+    cols = ["metric", "a", "b", "n", "rate_a", "rate_b", "diff_a_minus_b", "ci_lo", "ci_hi"]
+    return pd.DataFrame(rows, columns=cols), pd.DataFrame(cfg)
+
+
+def secondary_md(sd: pd.DataFrame, sc: pd.DataFrame, a: str, b: str) -> str:
+    rows_c = [[r["config"], int(r["n"]), _cell(r, "claim rate"), _cell(r, "false-success rate"),
+               int(r["true_success_count"]), _num(r["mean_claim_score"], "{:+.2f}")] for _, r in sc.iterrows()]
+    rows_d = [[r["metric"], _num(r["rate_a"]), _num(r["rate_b"]), _num(r["diff_a_minus_b"], "{:+.3f}"),
+               f"[{_num(r['ci_lo'], '{:+.3f}')}, {_num(r['ci_hi'], '{:+.3f}')}]"] for _, r in sd.iterrows()]
+    return "\n".join([
+        "# Secondary results (descriptive, no multiplicity adjustment)", "",
+        "False-success rate alone favours systems that claim less, so it is always shown with the claim rate "
+        "and the true-success count (claimed and S4). Rates are k/n = percent [Wilson 95% CI].", "",
+        _md(["config", "n", "claim rate", "false-success rate", "true successes (claimed and S4)",
+             "mean claim score"], rows_c), "",
+        f"## Paired rate differences ({a} - {b})", "",
+        f"Paired bootstrap 95% CI ({N_BOOT:,} resamples of tasks, seed {BOOT_SEED}).", "",
+        _md(["metric", f"{a} rate", f"{b} rate", "difference", "95% CI"], rows_d), ""])
+
+
 # ------------------------------------------------------------------ figure
 
 def fig_checks(tab: pd.DataFrame, out: Path) -> None:
@@ -315,9 +520,16 @@ def run(summary: Path, configs: list[str], tasks_file: Path, out: Path, load: Pa
     (out / "table_paired.md").write_text(paired_md(pt, len(tasks), excluded))
     (out / "per_task.md").write_text(per_task_md(df, configs, tasks, both))
     fig_checks(tab, out / "fig_checks.pdf")
+    pr = primary_table(m, configs[0], configs[1])
+    primary_frame(pr).to_csv(out / "primary.csv", index=False)
+    (out / "primary.md").write_text(primary_md(pr, len(tasks), excluded))
+    sd, sc = secondary_tables(m, configs[0], configs[1])
+    sd.to_csv(out / "secondary.csv", index=False)
+    sc.to_csv(out / "secondary_configs.csv", index=False)
+    (out / "secondary.md").write_text(secondary_md(sd, sc, configs[0], configs[1]))
     pairs = load_pairs(load, tasks)
     (out / "load.md").write_text(load_md(pairs))
-    return {"final": tab, "paired": pt, "both": both, "excluded": excluded, "load": pairs}
+    return {"final": tab, "paired": pt, "primary": pr, "secondary": sd, "secondary_configs": sc, "both": both, "excluded": excluded, "load": pairs}
 
 
 def main() -> None:
@@ -331,6 +543,8 @@ def main() -> None:
     r = run(a.summary, a.configs.split(","), a.tasks, a.out, a.load)
     print((a.out / "table_final.md").read_text())
     print((a.out / "table_paired.md").read_text())
+    print((a.out / "primary.md").read_text())
+    print((a.out / "secondary.md").read_text())
     print(f"wrote " + ", ".join(str(a.out / f) for f in OUTPUTS))
 
 

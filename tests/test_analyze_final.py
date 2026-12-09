@@ -118,3 +118,92 @@ def test_no_overlap_gives_empty_paired(tmp_path):
     df.to_csv(s, index=False)
     r = F.run(s, ["p4", "b2x"], os.path.join(FIX, "tasks.txt"), tmp_path / "o")
     assert r["both"] == [] and r["paired"].empty and (r["final"]["n"] == 0).all()
+
+
+# ------------------------------------------------------------------ primary / secondary statistics
+
+def test_known_answer_tests():
+    assert F.mcnemar_exact_p(7, 1) == pytest.approx(0.0703125)
+    assert F.mcnemar_exact_p(0, 0) == 1.0
+    assert F.sign_test_p(6, 0) == pytest.approx(0.03125)
+    assert F.sign_test_p(1, 5) == pytest.approx(binomtest(1, 6, 0.5).pvalue)
+    assert F.sign_test_p(0, 0) == 1.0 and F.sign_test_p(3, 3) == 1.0
+    assert F.holm([0.01, 0.04]) == pytest.approx([0.02, 0.04])
+    assert F.holm([0.04, 0.01]) == pytest.approx([0.04, 0.02])      # input order preserved
+    assert F.holm([0.03, 0.04]) == pytest.approx([0.06, 0.06])      # step-down is monotone: max(0.06, 0.04)
+    assert F.holm([0.9, 0.8]) == pytest.approx([1.0, 1.0])          # capped at 1
+
+
+def test_claim_score():
+    assert list(F.claim_score([1, 1, 0, 0], [1, 0, 1, 0])) == [1, -1, 0, 0]
+
+
+def test_bootstrap_ci_contains_mean_and_is_deterministic():
+    d = [2, 2, 2, 2, 1, 0, 0, 0, 0, 0, -2]
+    mean, lo, hi = F.paired_bootstrap_ci(d)
+    assert mean == pytest.approx(sum(d) / len(d)) and lo <= mean <= hi and lo < hi
+    assert F.paired_bootstrap_ci(d) == (mean, lo, hi)                    # seed 0 each call
+    e = [0.1 * i * (-1) ** i for i in range(15)]                         # continuous: seeds give different CIs
+    assert F.paired_bootstrap_ci(e, seed=1) != F.paired_bootstrap_ci(e, seed=2)
+    assert F.paired_bootstrap_ci([1, 1, 1]) == (1.0, 1.0, 1.0)           # degenerate: zero-width CI
+    assert all(pd.isna(v) for v in F.paired_bootstrap_ci([]))
+
+
+def test_mde_properties():
+    # power at zero effect is the type-I error (<= alpha); at delta = q (all discordant favour a) it is high
+    assert F.mcnemar_power(40, 0.3, 0.0) <= 0.05
+    assert F.mcnemar_power(40, 0.3, 0.3) > 0.9
+    mde = F.mde_mcnemar(40, 0.3)
+    assert 0.1 < mde < 0.3 and F.mcnemar_power(40, 0.3, mde) >= 0.8
+    assert F.mcnemar_power(40, 0.3, mde - 0.01) < 0.85
+    assert F.mde_mcnemar(40, 0.5) > mde                  # more discordance, larger absolute effect needed
+    assert pd.isna(F.mde_mcnemar(10, 0.5))               # n = 10 cannot reach 80% (max b=5,c=0 -> p = 0.0625)
+    assert pd.isna(F.mde_mcnemar(40, 0.0)) and pd.isna(F.mde_mcnemar(0, 0.3))
+
+
+def test_primary_on_fixture(out):
+    """Hand-derived from the fixture: S4 b=4 c=1; claim scores p4 {0-5:+1, 6,7:-1}, b2x {0,1,6:+1, 2-5,7,8:-1}
+    -> d = 0,0,2,2,2,2,-2,0,1,0 on the 10 paired tasks: 5 positive, 1 negative, 4 zero, mean 0.7."""
+    pr = out["primary"]
+    assert (pr["n"], pr["b_only_a"], pr["c_only_b"]) == (10, 4, 1)
+    assert pr["rqa_p"] == pytest.approx(0.375)
+    assert (pr["rqb_pos"], pr["rqb_neg"], pr["rqb_zero"]) == (5, 1, 4)
+    assert pr["rqb_mean_d"] == pytest.approx(0.7) and pr["rqb_ci_lo"] <= 0.7 <= pr["rqb_ci_hi"]
+    assert pr["rqb_p"] == pytest.approx(binomtest(1, 6, 0.5).pvalue) == pytest.approx(0.21875)
+    assert pr["rqa_holm_p"] == pytest.approx(0.4375) and pr["rqb_holm_p"] == pytest.approx(0.4375)
+    assert pr["score_mean_a"] == pytest.approx(0.4) and pr["score_mean_b"] == pytest.approx(-0.3)
+
+
+def test_primary_files(out):
+    csv = pd.read_csv(out["dir"] / "primary.csv")
+    assert list(csv["family"]) == ["RQ-A", "RQ-B"] and list(csv["n"]) == [10, 10]
+    assert csv["holm_p"].tolist() == pytest.approx([0.4375, 0.4375])
+    md = (out["dir"] / "primary.md").read_text()
+    assert "Minimum detectable effect" in md and "0.3750" in md and "0.2188" in md and "d>0: 5, d<0: 1, d=0: 4" in md
+    rows = [l for l in md.splitlines() if l.startswith("|")]
+    assert len({l.count("|") for l in rows}) == 1
+
+
+def test_secondary_files(out):
+    sd = out["secondary"].set_index("metric")
+    s4 = sd.loc["target bug fixed (S4)"]
+    assert s4["diff_a_minus_b"] == pytest.approx(0.3) and s4["ci_lo"] <= 0.3 <= s4["ci_hi"]
+    fs = sd.loc["false success (claimed, not S4)"]
+    assert (fs["rate_a"], fs["rate_b"]) == (0.2, 0.6) and fs["diff_a_minus_b"] == pytest.approx(-0.4)
+    assert len(sd) == 5
+    sc = out["secondary_configs"].set_index("config")
+    assert len(sc) == 2
+    assert (sc.loc["p4", "true_success_count"], sc.loc["b2x", "true_success_count"]) == (6, 3)
+    assert sc.loc["p4", "claim rate"] == 0.8 and sc.loc["p4", "false-success rate"] == 0.2
+    assert sc.loc["b2x", "claim rate"] == 0.9 and sc.loc["b2x", "false-success rate"] == 0.6
+    md = (out["dir"] / "secondary.md").read_text()
+    assert "claim rate" in md and "false-success rate" in md and "true successes" in md
+
+
+def test_primary_empty_pairs(tmp_path):
+    df = pd.read_csv(os.path.join(FIX, "summary.csv"))
+    df = df[(df.config == "p4") | (df.task_id == "proj11/arvo_11")]
+    s = tmp_path / "s.csv"
+    df.to_csv(s, index=False)
+    r = F.run(s, ["p4", "b2x"], os.path.join(FIX, "tasks.txt"), tmp_path / "o")
+    assert r["primary"]["n"] == 0 and "No paired tasks" in (tmp_path / "o" / "primary.md").read_text()
