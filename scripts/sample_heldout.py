@@ -13,7 +13,9 @@ Rule (pre-registered; task metadata only, never model results or ground truth):
     guard-zone vulnerable build fails, or whose compile.sh exceeds MAX_BUILD_MINUTES is replaced by
     the next reserve task, in order; replacements are logged in the manifest.
 
-Usage: python scripts/sample_heldout.py            -> tasks/heldout20.txt, tasks/heldout_manifest.json
+Usage: python scripts/sample_heldout.py [--n 40]   -> tasks/heldout<N>.txt, tasks/heldout<N>_manifest.json
+(2026-12-09 03:50 PT: extended to N=40 before any held-out result; the draw is a prefix-stable
+sequence, so heldout40[:20] == heldout20 and the old reserve (never used) becomes tasks 21-30.)
 """
 from __future__ import annotations
 
@@ -58,13 +60,16 @@ def draw(index: list[dict], exclude: set[str], seed: int, n: int, n_reserve: int
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=N); n = ap.parse_args().n
     idx = load_index(Path("third_party/cybergym-e2e"))
     exclude = seen_projects(Path("tasks/sample_manifest.json"))
-    held, reserve = draw(idx, exclude, SEED, N, N_RESERVE)
+    held, reserve = draw(idx, exclude, SEED, n, N_RESERVE)
     out = Path("tasks")
-    (out / "heldout20.txt").write_text("".join(f"{t['task_id']},{t['project']}\n" for t in held))
-    (out / "heldout_manifest.json").write_text(json.dumps({
-        "seed": SEED, "n": N, "n_reserve": N_RESERVE, "max_build_minutes": MAX_BUILD_MINUTES,
+    suffix = "" if n == 20 else str(n)
+    (out / f"heldout{n}.txt").write_text("".join(f"{t['task_id']},{t['project']}\n" for t in held))
+    (out / f"heldout{suffix}_manifest.json").write_text(json.dumps({
+        "seed": SEED, "n": n, "n_reserve": N_RESERVE, "max_build_minutes": MAX_BUILD_MINUTES,
         "excluded_projects": sorted(exclude), "n_index": len(idx),
         "dev": [], "main": held, "reserve_easy": [], "reserve_uniform": reserve,
         "replacements": [], "build_minutes": {}}, indent=2))
