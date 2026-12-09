@@ -269,6 +269,7 @@ function p4Html(v, D) {
     verdict = c.certified
       ? `<div class="verdict ok"><strong>Fix certified by the checker</strong><p>The checker applied this patch to a clean tree, rebuilt the project, replayed every verified crashing input and ran the project's tests. The agents' own opinion played no part.</p>
          ${c.fix ? `<pre class="diff">${diffHtml(c.fix)}</pre>` : ""}</div>`
+      : v.status === "stopped" ? `<div class="verdict no"><strong>Stopped before a fix was certified</strong><p>You stopped this run. What it had found and checked so far is kept above; Prompt2Own does not claim success.</p></div>`
       : `<div class="verdict no"><strong>No fix certified</strong><p>${(v.bugs || []).length ? `A bug was verified, but no fix passed the checker${v.merge ? `: ${esc(v.merge.reason)}` : ""}.` : "No crashing input was verified, so there was nothing to fix."} Prompt2Own does not claim success.</p></div>`;
   }
   const failed = v.status === "failed" || v.status === "ended";

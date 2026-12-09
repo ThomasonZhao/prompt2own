@@ -227,6 +227,9 @@ class SwarmOrchestrator:
                     self.h.teardown(lane.ws)
                 except Exception as e:
                     log.emit("error", where="teardown", lane=lane.name, error=str(e)[:200])
+            # stopped early: the fuzz thread ends its fuzzer itself; let it remove its container before we exit
+            if stop_requested() and r.fuzz_t is not None:
+                r.fuzz_t.join(timeout=90)
         return self._finish(r)
 
     def _prepare_lanes(self, r: _Run) -> None:

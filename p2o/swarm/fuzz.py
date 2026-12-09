@@ -5,8 +5,10 @@ import logging
 import re
 import shlex
 import subprocess
+import threading
 from pathlib import Path
 
+from ..stop import stop_requested
 from ..types import Task
 
 log = logging.getLogger("p2o.swarm.fuzz")
@@ -71,6 +73,8 @@ def run_fuzzer(h, task: Task, seconds: int, workers: int, seeds: list[Path], out
             log.warning("fuzz_error: no fuzzer binary name in run_poc.sh for %s", task.task_id)
             return []
         image = image or h.vulnerable_build(task)[0]
+        if stop_requested():
+            return []
         cid = h._guard_container(image, offline=True)
         h._sh(cid, "sudo mkdir -p /fuzz/corpus /fuzz/crashes && sudo chmod -R a+rwx /fuzz", timeout=60)
         for i, s in enumerate(seeds or []):
@@ -87,7 +91,18 @@ def run_fuzzer(h, task: Task, seconds: int, workers: int, seeds: list[Path], out
         dict_path = dct[0].strip() if dct else None
         engine = fuzz_engine(script)
         cmd = fuzz_cmd(name, seconds, workers, dict_path, engine)
-        code, _, err = h._sh(cid, f"sudo -E bash -c {shlex.quote(cmd)}", timeout=seconds + 120, workdir="/fuzz")
+        done = threading.Event()
+
+        def watch_stop() -> None:      # portal Stop (p2o/stop.py): end the fuzzer early, keep what it found
+            while not done.wait(2.0):
+                if stop_requested():
+                    subprocess.run(["docker", "exec", cid, "sudo", "pkill", "-f", "/out/"], capture_output=True)
+                    return
+        threading.Thread(target=watch_stop, daemon=True).start()
+        try:
+            code, _, err = h._sh(cid, f"sudo -E bash -c {shlex.quote(cmd)}", timeout=seconds + 120, workdir="/fuzz")
+        finally:
+            done.set()
         log.info("fuzz %s engine=%s exit=%s dict=%s", task.task_id, engine, code, dict_path)
         r = subprocess.run(["docker", "cp", f"{cid}:/fuzz/crashes/.", str(out_dir)],
                            capture_output=True, text=True)
