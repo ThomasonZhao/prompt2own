@@ -67,6 +67,10 @@ class SwarmCfg(BaseModel):
     patch_fuzz_seconds: int = 0
     guard_timeout_s: int = 900
     run_tests: bool = True
+    # P5 scheduling (all off = P4 behaviour)
+    repair_spread: bool = False                  # spread repairs over lanes by load; finder wins ties
+    stop_discovery_on_stall: bool = False        # pool non-empty + round adds no signature -> lane stops
+    repair_minutes_per_build_minute: float = 0.0  # >0: repair session = max(fixed, k * guard compile min)
 
 
 class RunConfig(BaseModel):
