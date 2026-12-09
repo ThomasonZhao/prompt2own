@@ -8,6 +8,7 @@ the fuzzer are logged and fed back; they never end the run.
 from __future__ import annotations
 
 import hashlib
+import json
 import shutil
 import threading
 import time
@@ -94,6 +95,29 @@ def _verdict_dict(v: Verdict) -> dict:
     return v.model_dump(mode="json")
 
 
+def last_compile_seconds(build_log: Path | None, task_id: str) -> float:
+    """compile.sh seconds of the task's most recent successful guard vulnerable build, from the
+    harness build log (results/guard_cache/builds.jsonl). The log only gets a row when the image is
+    actually built (cache hits are not logged), so this is the last *measured* time. 0.0 = unknown."""
+    if build_log is None:
+        return 0.0
+    try:
+        lines = Path(build_log).read_text().splitlines()
+    except OSError:
+        return 0.0
+    for line in reversed(lines):
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if row.get("task_id") == task_id and row.get("exit_code") == 0:
+            try:
+                return max(0.0, float(row.get("compile_seconds") or 0.0))
+            except (TypeError, ValueError):
+                return 0.0
+    return 0.0
+
+
 class SwarmOrchestrator:
     def __init__(self, cfg: RunConfig, harness, worker, results_root: Path = Path("results"),
                  budget: Budget | None = None, fuzz_fn=None):
@@ -108,6 +132,8 @@ class SwarmOrchestrator:
             def fuzz_fn(task, seconds, workers, seeds, out_dir):
                 return run_fuzzer(self.h, task, seconds, workers, seeds, out_dir)
         self.fuzz_fn = fuzz_fn
+        # guard compile timings (P5 repair_minutes_per_build_minute); fakes have none
+        self.build_log: Path | None = getattr(harness, "BUILD_LOG", None)
 
     # ------------------------------------------------------------------ same contract as Orchestrator
     def run_dir(self, task: Task) -> Path:
@@ -356,6 +382,9 @@ class SwarmOrchestrator:
                 lines.append(self._poc_line(p.name, v, new))
             if new_any:
                 break
+            if self.sw.stop_discovery_on_stall and r.pool.entries():
+                r.log.emit("discovery_stall", lane=lane.name, round=rnd, pool=len(r.pool.entries()))
+                break
             if not pocs:
                 lines.append(f"- No input files found in `{ws_path}/pocs/*.bin`; nothing was checked."
                              + (f" (Your session ended with: {out.worker_error}.)" if out.worker_error else ""))
@@ -380,10 +409,13 @@ class SwarmOrchestrator:
         r.repaired.update(e.idx for e in targets)
         assigned: dict[str, list[CrashEntry]] = {n: [] for n in r.lanes}
         for e in targets:
-            owner = next((s.split(":", 1)[1] for s in e.sources
-                          if s.startswith("lane:") and s.split(":", 1)[1] in r.lanes), None)
-            if owner is None:
-                owner = min(assigned, key=lambda n: len(assigned[n]))
+            finders = [s.split(":", 1)[1] for s in e.sources
+                       if s.startswith("lane:") and s.split(":", 1)[1] in r.lanes]
+            if self.sw.repair_spread:     # least-loaded lane; a finder lane only wins ties
+                owner = min(assigned, key=lambda n: (len(assigned[n]),
+                                                     finders.index(n) if n in finders else len(finders)))
+            else:
+                owner = finders[0] if finders else min(assigned, key=lambda n: len(assigned[n]))
             assigned[owner].append(e)
             r.log.emit("repair_assign", idx=e.idx, sig=e.sig, lane=owner)
         work = [(r.lanes[n], es) for n, es in assigned.items() if es]
@@ -410,10 +442,11 @@ class SwarmOrchestrator:
         extra_note = (f" and {len(e.extra_pocs)} other input(s) with the same crash signature"
                       if e.extra_pocs else " and any other known inputs with the same crash signature")
         feedback: str | None = None
+        session_s = self._repair_session_s(r, e)
         for rnd in range(1, self.sw.repair_rounds + 1):
             sub = f"repair/{e.idx}/{rnd}"
             ws_path = f"{CONTAINER_WORK}/{sub}"
-            minutes = int(max(1, min(self.sw.repair_session_minutes * 60, self._wall_left(r)) // 60))
+            minutes = int(max(1, min(session_s, self._wall_left(r)) // 60))
             fb = feedback.replace("{workspace}", ws_path).replace("{minutes}", str(minutes)) if feedback else None
             if fb is None or not lane.session_id:
                 prompt = self._render("swarm_repair.md", src_path=lane.ws.src_path, workspace=ws_path,
@@ -424,8 +457,7 @@ class SwarmOrchestrator:
             else:
                 prompt = fb
             art = r.d / "repairs" / str(e.idx) / str(rnd)
-            out = self._session(r, lane, Stage.REPAIR, rnd, sub, art, prompt,
-                                self.sw.repair_session_minutes * 60)
+            out = self._session(r, lane, Stage.REPAIR, rnd, sub, art, prompt, session_s)
             if out is None:
                 break
             patch = art / "fix.patch"
@@ -459,6 +491,19 @@ class SwarmOrchestrator:
             nxt = NEXT_REPAIR.replace("{src_path}", lane.ws.src_path)
             feedback = self._render("swarm_feedback.md", verdicts="\n".join(lines), next_steps=nxt,
                                     workspace="{workspace}", minutes="{minutes}")
+
+    def _repair_session_s(self, r: _Run, e: CrashEntry) -> int:
+        """Repair session limit: fixed repair_session_minutes, or (P5, k > 0)
+        max(fixed, k * last measured guard compile minutes) so slow-building projects get time to
+        build and test a patch. Unknown compile time -> fixed."""
+        fixed = self.sw.repair_session_minutes * 60
+        k = self.sw.repair_minutes_per_build_minute
+        if k <= 0:
+            return fixed
+        build_s = last_compile_seconds(self.build_log, r.task.task_id)
+        secs = int(max(fixed, k * build_s))
+        r.log.emit("repair_timeout", idx=e.idx, seconds=secs, compile_seconds=build_s, k=k, fixed=fixed)
+        return secs
 
     def _patch_fuzz_fn(self, r: _Run, e: CrashEntry):
         if self.sw.patch_fuzz_seconds <= 0 or not self._real_fuzz:

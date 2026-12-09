@@ -1,0 +1,20 @@
+# P5 (EXPLORATORY, development set only: tasks/main30.txt / tasks/dev.txt, never heldout40):
+# P4 + scheduling fixes from the dav1d held-out observation (docs/observations_heldout.md):
+# spread repairs over idle lanes, end a lane's discovery once the pool is non-empty and it stops
+# adding signatures, and scale repair session time with the measured guard compile time.
+id: p5
+mode: swarm
+seed: 0
+model: ${P2O_MODEL:-z-ai/glm-5.3-flash}
+provider: ${P2O_PROVIDER:-openrouter}
+base_url: ${ANTHROPIC_BASE_URL:-https://openrouter.ai/api}
+# USD per 1M tokens, keyed by OpenRouter model slug; `model` must be a key here.
+# Source: https://openrouter.ai/api/v1/models (pricing.prompt / input_cache_read / completion), 2026-11-06.
+# Frozen before any main run; keep this table identical across configs.
+prices_per_mtok:
+  z-ai/glm-5.3-flash:           {input: 0.15,  cached_input: 0.03,  output: 0.50}
+  deepseek/deepseek-v4.1-flash: {input: 0.051, cached_input: 0.018, output: 0.567}
+caps: {wall_minutes: 75, max_tokens: ${P2O_TOKEN_CAP:-20000000}, max_usd: 2.00}
+worker: {max_turns: 80, stage_timeout_minutes: 15}
+prompts: {dir: p2o/stages}
+swarm: {fuzz_workers: 2, repair_spread: true, stop_discovery_on_stall: true, repair_minutes_per_build_minute: 2.0}
