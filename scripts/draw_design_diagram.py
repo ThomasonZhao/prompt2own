@@ -142,6 +142,33 @@ def mark(cx, cy, ok=True):
     text(cx, cy + 7, "✓" if ok else "✗", 20, "bold", c, "middle")
 
 
+def ic_robot(cx, cy, sc=1.0, c=AG_HEAD, face="#FFFFFF"):
+    k = sc
+    out.append(f'<path d="M{cx} {cy - 9 * k} V{cy - 15 * k}" stroke="{c}" stroke-width="{2.6 * k}" stroke-linecap="round"/>')
+    out.append(f'<circle cx="{cx}" cy="{cy - 16.5 * k}" r="{2.8 * k}" fill="{c}"/>')
+    rect(cx - 17 * k, cy - 3 * k, 4 * k, 9 * k, c, rx=1.5 * k)
+    rect(cx + 13 * k, cy - 3 * k, 4 * k, 9 * k, c, rx=1.5 * k)
+    rect(cx - 13 * k, cy - 9 * k, 26 * k, 21 * k, face, c, 2.6 * k, 5 * k)
+    out.append(f'<circle cx="{cx - 5.5 * k}" cy="{cy}" r="{2.8 * k}" fill="{c}"/>')
+    out.append(f'<circle cx="{cx + 5.5 * k}" cy="{cy}" r="{2.8 * k}" fill="{c}"/>')
+    out.append(f'<path d="M{cx - 5 * k} {cy + 6.5 * k} H{cx + 5 * k}" stroke="{c}" stroke-width="{2.4 * k}" stroke-linecap="round"/>')
+
+
+def agent_badge(cx, cy, r=27):
+    """solid robot: this component is an LLM agent."""
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{AG_LINE}" stroke="#FFFFFF" stroke-width="3"/>')
+    ic_robot(cx, cy + 2, r / 27 * 1.05, "#FFFFFF", AG_LINE)
+
+
+def noagent_badge(cx, cy, r=27):
+    """crossed-out robot: this component is a plain program, no AI."""
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#FFFFFF" stroke="#C0392B" stroke-width="3"/>')
+    ic_robot(cx, cy + 2, r / 27 * 0.95, GREY, "#FFFFFF")
+    d = r * 0.7
+    out.append(f'<path d="M{cx - d} {cy + d} L{cx + d} {cy - d}" stroke="#C0392B" stroke-width="4" '
+               f'stroke-linecap="round"/>')
+
+
 def check_box(x, y, w, h, title, question, steps):
     rect(x, y, w, h, GD_FILL, GD_LINE, 3)
     ic_shield(x + 44, y + 48, 52)
@@ -181,10 +208,12 @@ def draw():
 
     text(40, 72, "Prompt2Own", 48, "bold", INK)
     text(40, 115, "Agents find and fix. Checkers decide.", 25, "normal", SOFT)
+    agent_badge(1200, 80, 24); text(1236, 89, "AI agent (LLM)", 22, "bold", AG_HEAD)
+    noagent_badge(1500, 80, 24); text(1536, 89, "no AI: plain program", 22, "bold", "#8A2D22")
 
     # zones
-    rect(290, 150, 1170, 300, ZONE_AG, ZONE_AG_LINE, 2, 18)
-    rich(314, 184, [("AGENTS", "bold", AG_LINE), ("   LLM (Claude Code) · explores, reasons, can be wrong", "normal", AG_LINE)], 18)
+    rect(290, 138, 1170, 312, ZONE_AG, ZONE_AG_LINE, 2, 18)
+    rich(314, 168, [("AGENTS", "bold", AG_LINE), ("   LLM (Claude Code) · explores, reasons, can be wrong", "normal", AG_LINE)], 18)
     rect(290, 490, 1600, 570, ZONE_TR, ZONE_TR_LINE, 2, 18)
     text(314, 840, "CHECKERS", 19, "bold", GD_HEAD)
     lines(314, 868, ["plain programs,", "verdict from", "evidence"], 17, GD_HEAD, 23)
@@ -269,7 +298,7 @@ def draw():
     mark(1552, 740)
 
     # result
-    rect(1530, 150, 350, 300, INK, rx=18)
+    rect(1530, 138, 350, 312, INK, rx=18)
     text(1560, 192, "VERIFIED RESULT", 19, "bold", "#F0A060")
     rows = [("input", "crash input"), ("patch", "fix"), ("cert", "certificate")]
     for i, (kind, name) in enumerate(rows):
@@ -286,11 +315,17 @@ def draw():
     arrow([(1705, 610), (1705, 454)], GREEN, 3.5)
     mark(1705, 532)
 
+    # agent / no-agent badges on every component
+    for x, y in [(530, 205), (770, 205), (1440, 205)]:
+        agent_badge(x, y)
+    for x, y in [(470, 600), (860, 580), (1105, 612), (1500, 580), (1805, 610)]:
+        noagent_badge(x, y)
+
     # why a checker is not another agent
     rect(320, 930, 1540, 100, "#FFFFFF", ZONE_TR_LINE, 2, 14)
     text(346, 970, "A checker is", 18, "bold", GD_HEAD)
     text(346, 994, "not an agent:", 18, "bold", GD_HEAD)
-    items = [(ic_noai, "no AI: a fixed script"), (ic_box, "fresh container each time"),
+    items = [(lambda x, y: noagent_badge(x, y, 21), "no AI: a fixed script"), (ic_box, "fresh container each time"),
              (None, "sees files, not claims"), (ic_equal, "same input, same verdict")]
     for i, (icon, s_) in enumerate(items):
         x0 = [520, 844, 1213, 1547][i]
