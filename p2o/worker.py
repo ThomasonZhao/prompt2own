@@ -16,9 +16,12 @@ from .types import Stage, StageOutput, Usage, Workspace
 
 class Worker(Protocol):
     def run(self, ws: Workspace, stage: Stage, attempt: int, prompt: str,
-            artifact_dir: Path, prompt_hash: str) -> StageOutput:
+            artifact_dir: Path, prompt_hash: str, *, resume: str | None = None,
+            sub: str | None = None, timeout_s: int | None = None) -> StageOutput:
         """Run one session. Must copy the worker's stage workspace to artifact_dir and
-        return parsed outputs. Never raises for agent-side failures: set worker_error."""
+        return parsed outputs. Never raises for agent-side failures: set worker_error.
+        resume: Claude Code session id to continue; sub: /p2o/work/<sub> (default
+        "<stage>/<attempt>"); timeout_s: overrides the stage/run timeout."""
 
 
 def _to_usage(u: dict) -> Usage:
@@ -90,6 +93,21 @@ def parse_usage(stdout: str) -> Usage:
     return parse_stream(stdout)[0]
 
 
+def session_id_of(stdout: str) -> str | None:
+    """`session_id` of the first stream-json event carrying one (the `system`/`init` event)."""
+    for line in stdout.splitlines():
+        line = line.strip()
+        if not line.startswith("{") or '"session_id"' not in line:
+            continue
+        try:
+            sid = json.loads(line).get("session_id")
+        except (json.JSONDecodeError, AttributeError):
+            continue
+        if sid:
+            return str(sid)
+    return None
+
+
 API_KEY_ENV = "OPENROUTER_API_KEY"
 
 # Every model alias Claude Code may resolve on its own (background/small-fast calls, subagents,
@@ -120,15 +138,20 @@ class ClaudeCodeWorker:
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",   # model endpoint only (firewall rule)
         }
 
-    def run(self, ws, stage, attempt, prompt, artifact_dir, prompt_hash) -> StageOutput:
-        sub = f"{stage.value}/{attempt}"
+    def run(self, ws, stage, attempt, prompt, artifact_dir, prompt_hash, *, resume: str | None = None,
+            sub: str | None = None, timeout_s: int | None = None) -> StageOutput:
+        sub = sub or f"{stage.value}/{attempt}"
         t0 = time.time()
         out = StageOutput(stage=stage, attempt=attempt, artifact_dir=artifact_dir, prompt_hash=prompt_hash)
         # single-session runs (B1/B2) get the whole run's wall clock; stages get the stage timeout
-        timeout_s = (self.cfg.caps.wall_minutes if stage == Stage.SINGLE
-                     else self.cfg.worker.stage_timeout_minutes) * 60
+        if timeout_s is None:
+            timeout_s = (self.cfg.caps.wall_minutes if stage == Stage.SINGLE
+                         else self.cfg.worker.stage_timeout_minutes) * 60
         try:
-            ex = self.h.exec_worker(ws, prompt, sub, self._env(), timeout_s)
+            # resume=None keeps the exact legacy call (fakes/adapters without the kwarg still work)
+            ex = (self.h.exec_worker(ws, prompt, sub, self._env(), timeout_s, resume=resume) if resume
+                  else self.h.exec_worker(ws, prompt, sub, self._env(), timeout_s))
+            out.session_id = session_id_of(ex.stdout)
             self.h.copy_out(ws, f"/p2o/work/{sub}", artifact_dir)
             (artifact_dir / "worker_stdout.json").write_text(ex.stdout)
             usage, result, cap = parse_stream(ex.stdout)

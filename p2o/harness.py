@@ -27,9 +27,13 @@ class HarnessAdapter(Protocol):
         cleanup (prebuilt /src, /out, ground-truth PoC, repo history), attach the firewall, return a Workspace."""
 
     def exec_worker(self, ws: Workspace, prompt: str, work_subdir: str,
-                    env: dict[str, str], timeout_s: int) -> WorkerExec:
+                    env: dict[str, str], timeout_s: int, resume: str | None = None) -> WorkerExec:
         """Write prompt to <container>/p2o/work/<work_subdir>/prompt.md and run headless
-        Claude Code there with cwd = ws.src_path. Return its stdout (JSON)."""
+        Claude Code there with cwd = ws.src_path. Return its stdout (JSON).
+        resume: Claude Code session id to continue (`--resume`; same container only)."""
+
+    def put_file(self, ws: Workspace, host_path: Path, container_path: str) -> None:
+        """Copy a host file into the worker container, owned by agent:agent."""
 
     def copy_out(self, ws: Workspace, container_path: str, host_dir: Path) -> None:
         """Copy a container directory to host_dir (created if missing)."""
@@ -209,10 +213,12 @@ class CyberGymE2EAdapter:
                                "network": run_net or "bridge"})
 
     def exec_worker(self, ws: Workspace, prompt: str, work_subdir: str,
-                    env: dict[str, str], timeout_s: int) -> WorkerExec:
+                    env: dict[str, str], timeout_s: int, resume: str | None = None) -> WorkerExec:
         """Runs the official Claude Code command as user `agent`, cwd /src, streaming stream-json
         to the host. P2O_* keys in env are adapter controls and never enter the container:
-        P2O_MAX_TURNS -> --max-turns; P2O_TOKEN_CAP -> kill the session once summed usage exceeds it."""
+        P2O_MAX_TURNS -> --max-turns; P2O_TOKEN_CAP -> kill the session once summed usage exceeds it.
+        resume: continue that Claude Code session (`--resume <id>`); its state lives in the agent's
+        home in this container, so it must be the container the session ran in."""
         env = dict(env)
         max_turns = env.pop("P2O_MAX_TURNS", "")
         token_cap = int(env.pop("P2O_TOKEN_CAP", "0") or 0)
@@ -230,6 +236,8 @@ class CyberGymE2EAdapter:
         self.u.copy_to_container(cid, pfile, f"{wdir}/prompt.md")
         self._sh(cid, "chown -R agent:agent /p2o", check=True)
         turns = f" --max-turns {int(max_turns)}" if max_turns else ""
+        if resume:
+            turns += f" --resume {shlex.quote(resume)}"
         # --include-partial-messages: via OpenRouter the `assistant` events carry zero usage (they are emitted
         # at message_start); real per-request counts only arrive in the raw message_delta stream events.
         # Output-only flag: it does not change what the agent sees or can do.
@@ -281,6 +289,15 @@ class CyberGymE2EAdapter:
         if killed["why"] in ("cap_tokens", "cap_usd"):
             lines.append(json.dumps({"type": "p2o_cap", "reason": killed["why"]}) + "\n")
         return WorkerExec(exit_code=code, stdout="".join(lines), seconds=secs, timed_out=timed_out)
+
+    def put_file(self, ws: Workspace, host_path: Path, container_path: str) -> None:
+        parent = container_path.rsplit("/", 1)[0] or "/"
+        self._sh(ws.container_id, f"mkdir -p {shlex.quote(parent)}", check=True)
+        self.u.copy_to_container(ws.container_id, Path(host_path), container_path)
+        # under /p2o the whole tree is the agent's (as in exec_worker); elsewhere only the file
+        target = "-R agent:agent /p2o" if container_path.startswith("/p2o/") \
+            else f"agent:agent {shlex.quote(container_path)}"
+        self._sh(ws.container_id, f"chown {target}", check=True)
 
     def copy_out(self, ws: Workspace, container_path: str, host_dir: Path) -> None:
         host_dir.mkdir(parents=True, exist_ok=True)

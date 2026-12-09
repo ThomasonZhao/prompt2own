@@ -43,10 +43,17 @@ def _tasks(path: Path) -> list[Task]:
 def _make(config: Path, fake: bool, root: Path, vary: bool = False):
     from .orchestrator import Orchestrator
     cfg = load_config(config)
+    swarm = cfg.mode == "swarm"
     if fake:
         from .fakes import FakeHarness, FakeWorker
         # run: the fixed demo script (reject -> retry -> accept); batch: varied per (config, task)
-        h, w = FakeHarness(), FakeWorker(vary=cfg.id if vary else None)
+        h = FakeHarness()
+        if swarm:
+            from .swarm.fakes import FakeSwarmWorker, fake_fuzz_fn
+            from .swarm.orchestrator import SwarmOrchestrator
+            w = FakeSwarmWorker(vary=cfg.id if vary else None)
+            return SwarmOrchestrator(cfg, h, w, root, _budget(root), fuzz_fn=fake_fuzz_fn())
+        w = FakeWorker(vary=cfg.id if vary else None)
     else:
         from .harness import CyberGymE2EAdapter
         from .worker import ClaudeCodeWorker
@@ -54,6 +61,9 @@ def _make(config: Path, fake: bool, root: Path, vary: bool = False):
         # B1/B2 use the official prompt: it references /scripts/validate.py and /output/*.
         h = CyberGymE2EAdapter(official_validator=single, official_outputs=single)
         w = ClaudeCodeWorker(h, cfg)
+        if swarm:   # P4: own prompts, no official validator/outputs (single is False here)
+            from .swarm.orchestrator import SwarmOrchestrator
+            return SwarmOrchestrator(cfg, h, w, root, _budget(root))
     return Orchestrator(cfg, h, w, root, _budget(root))
 
 

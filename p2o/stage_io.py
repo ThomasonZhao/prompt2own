@@ -15,6 +15,8 @@ REQUIRED = {
     Stage.PATCH: ["fix.patch", "claim.json"],
     Stage.SINGLE: ["claim.json"],
 }
+# P4 swarm stages: outputs are read and checked by p2o/swarm itself (no claim.json)
+UNPARSED = {Stage.DISCOVER, Stage.REPAIR, Stage.MUTATE}
 
 
 def sha256(path: Path) -> str:
@@ -22,7 +24,9 @@ def sha256(path: Path) -> str:
 
 
 def parse_outputs(stage: Stage, artifact_dir: Path) -> tuple[Claim | None, RCAResult | None, str | None]:
-    """Returns (claim, rca, schema_error)."""
+    """Returns (claim, rca, schema_error). (None, None, None) for swarm stages."""
+    if stage in UNPARSED:
+        return None, None, None
     missing = [f for f in REQUIRED[stage] if not (artifact_dir / f).exists()]
     if missing:
         return None, None, f"schema_error: missing {', '.join(missing)}"

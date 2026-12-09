@@ -93,12 +93,17 @@ class FakeWorker:
 class FakeHarness:
     def __init__(self):
         self.delivered: dict = {}
+        self.put_files: dict[str, bytes] = {}
 
     def prepare_task(self, task: Task, run_dir: Path) -> Workspace:
         return Workspace(task=task, run_dir=run_dir, container_id="fake", src_path="/src")
 
-    def exec_worker(self, ws, prompt, work_subdir, env, timeout_s) -> WorkerExec:
+    def exec_worker(self, ws, prompt, work_subdir, env, timeout_s, resume=None) -> WorkerExec:
         raise NotImplementedError("FakeWorker does not use exec_worker")
+
+    def put_file(self, ws, host_path, container_path) -> None:
+        """Records the copy (the fake container is a dict container_path -> bytes)."""
+        self.put_files[container_path] = Path(host_path).read_bytes()
 
     def copy_out(self, ws, container_path, host_dir) -> None:
         pass

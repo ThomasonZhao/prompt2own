@@ -19,6 +19,9 @@ class Stage(str, Enum):
     POC = "poc"
     PATCH = "patch"
     SINGLE = "single"  # B1 / B2 single-session runs
+    DISCOVER = "discover"  # P4 swarm: discovery lane session (writes pocs/, no claim.json)
+    REPAIR = "repair"      # P4 swarm: repair session (usually a resumed discovery session)
+    MUTATE = "mutate"      # P4 swarm: PoC variant generation
 
 
 STAGE_ORDER = [Stage.RCA, Stage.POC, Stage.PATCH]
@@ -92,6 +95,7 @@ class StageOutput(BaseModel):
     seconds: float = 0.0
     exit_code: int = 0
     prompt_hash: str = ""
+    session_id: str | None = None   # Claude Code session id (for --resume)
 
 
 # ---------- guards ----------

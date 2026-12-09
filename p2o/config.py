@@ -51,9 +51,27 @@ class PromptCfg(BaseModel):
     suffix: str = "claim_suffix.md"
 
 
+class SwarmCfg(BaseModel):
+    """P4 (mode: swarm) knobs; ignored by other modes."""
+    lanes: list[str] = ["entry", "hotspot"]
+    discovery_minutes: int = 30
+    lane_session_minutes: int = 15
+    discovery_rounds: int = 3
+    fuzz_seconds: int = 900
+    fuzz_workers: int = 4
+    max_repairs: int = 3
+    repair_rounds: int = 3
+    repair_session_minutes: int = 12
+    mutate: bool = False
+    mutate_variants: int = 8
+    patch_fuzz_seconds: int = 0
+    guard_timeout_s: int = 900
+    run_tests: bool = True
+
+
 class RunConfig(BaseModel):
     id: str
-    mode: Literal["stage_graph", "single_session"]
+    mode: Literal["stage_graph", "single_session", "swarm"]
     seed: int = 0
     model: str
     provider: str
@@ -64,6 +82,7 @@ class RunConfig(BaseModel):
     stages: dict[str, StageCfg] = {}
     guards: dict[str, dict] = {}
     prompts: PromptCfg = PromptCfg()
+    swarm: SwarmCfg = SwarmCfg()
 
     @model_validator(mode="after")
     def _model_is_priced(self) -> "RunConfig":
