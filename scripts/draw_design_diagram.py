@@ -142,105 +142,138 @@ def mark(cx, cy, ok=True):
     text(cx, cy + 7, "✓" if ok else "✗", 20, "bold", c, "middle")
 
 
+def check_box(x, y, w, h, title, question, steps):
+    rect(x, y, w, h, GD_FILL, GD_LINE, 3)
+    ic_shield(x + 44, y + 48, 52)
+    text(x + 82, y + 46, title, 24, "bold", GD_HEAD)
+    text(x + 82, y + 72, question, 16, "normal", GD_HEAD, italic=True)
+    for i, st in enumerate(steps):
+        yy = y + 122 + i * 46
+        out.append(f'<circle cx="{x + 34}" cy="{yy - 6}" r="13" fill="#FFFFFF" stroke="{GD_LINE}" stroke-width="2.5"/>')
+        text(x + 34, yy, str(i + 1), 15, "bold", GD_HEAD, "middle")
+        text(x + 58, yy, st, 17, "normal", INK)
+
+
+def ic_noai(cx, cy):
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="20" fill="#FFFFFF" stroke="{GD_HEAD}" stroke-width="3"/>')
+    text(cx, cy + 6, "AI", 16, "bold", GD_HEAD, "middle")
+    out.append(f'<path d="M{cx - 14} {cy + 14} L{cx + 14} {cy - 14}" stroke="#C0392B" stroke-width="4" '
+               f'stroke-linecap="round"/>')
+
+
+def ic_box(cx, cy):
+    out.append(f'<path d="M{cx} {cy - 20} L{cx + 20} {cy - 10} V{cy + 12} L{cx} {cy + 22} L{cx - 20} {cy + 12} '
+               f'V{cy - 10} Z M{cx - 20} {cy - 10} L{cx} {cy} L{cx + 20} {cy - 10} M{cx} {cy} V{cy + 22}" '
+               f'fill="#FFFFFF" stroke="{GD_HEAD}" stroke-width="3" stroke-linejoin="round"/>')
+
+
+def ic_equal(cx, cy):
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="20" fill="#FFFFFF" stroke="{GD_HEAD}" stroke-width="3"/>')
+    out.append(f'<path d="M{cx - 9} {cy - 5} H{cx + 9} M{cx - 9} {cy + 5} H{cx + 9}" stroke="{GD_HEAD}" '
+               f'stroke-width="3.5" stroke-linecap="round"/>')
+
+
 def draw():
     out.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
                f'font-family="{FONT}">')
     defs()
     rect(0, 0, W, H, PAPER, rx=0)
 
-    text(40, 76, "Prompt2Own", 50, "bold", INK)
-    text(40, 122, "Agents find and fix. Checkers decide.", 26, "normal", SOFT)
+    text(40, 72, "Prompt2Own", 48, "bold", INK)
+    text(40, 115, "Agents find and fix. Checkers decide.", 25, "normal", SOFT)
 
-    out.append('<g transform="translate(0,45)">')
     # zones
-    rect(290, 175, 1170, 315, ZONE_AG, ZONE_AG_LINE, 2, 18)
-    text(314, 209, "AGENTS", 19, "bold", AG_LINE)
-    rect(290, 545, 1600, 330, ZONE_TR, ZONE_TR_LINE, 2, 18)
-    text(314, 579, "CHECKERS", 19, "bold", GD_HEAD)
+    rect(290, 150, 1170, 300, ZONE_AG, ZONE_AG_LINE, 2, 18)
+    rich(314, 184, [("AGENTS", "bold", AG_LINE), ("   LLM (Claude Code) · explores, reasons, can be wrong", "normal", AG_LINE)], 18)
+    rect(290, 490, 1600, 570, ZONE_TR, ZONE_TR_LINE, 2, 18)
+    text(314, 840, "CHECKERS", 19, "bold", GD_HEAD)
+    lines(314, 868, ["plain programs,", "verdict from", "evidence"], 17, GD_HEAD, 23)
 
     # target
-    rect(50, 420, 190, 260, "#FFFFFF", INK, 2.5)
-    ic_code(145, 505)
-    text(145, 600, "Target", 24, "bold", INK, "middle")
-    text(145, 630, "program", 24, "bold", INK, "middle")
-    arrow([(240, 440), (326, 440)], INK)
-    arrow([(240, 665), (326, 665)], INK)
+    rect(50, 400, 190, 250, "#FFFFFF", INK, 2.5)
+    ic_code(145, 482)
+    text(145, 575, "Target", 24, "bold", INK, "middle")
+    text(145, 605, "program", 24, "bold", INK, "middle")
+    arrow([(240, 420), (326, 420)], INK)
+    arrow([(240, 690), (326, 690)], INK)
 
     # hunters
-    for x, name in [(330, "Hunter A"), (580, "Hunter B")]:
-        rect(x, 230, 210, 220, AG_FILL, AG_LINE, 2.5)
-        ic_magnifier(x + 105, 312)
-        text(x + 105, 405, name, 25, "bold", AG_HEAD, "middle")
+    for x, name in [(330, "Hunter A"), (570, "Hunter B")]:
+        rect(x, 205, 200, 210, AG_FILL, AG_LINE, 2.5)
+        ic_magnifier(x + 100, 280)
+        text(x + 100, 375, name, 25, "bold", AG_HEAD, "middle")
 
     # fixer
-    rect(1150, 230, 280, 220, AG_FILL, AG_LINE, 2.5)
-    ic_bandage(1290, 312)
-    text(1290, 405, "Fixer", 27, "bold", AG_HEAD, "middle")
-    arrow([(790, 280), (1146, 280)], AG_LINE, 3, "2 7")
-    text(968, 266, "same session", 19, "normal", AG_LINE, "middle")
+    rect(1150, 205, 290, 210, AG_FILL, AG_LINE, 2.5)
+    ic_bandage(1295, 280)
+    text(1295, 375, "Fixer", 27, "bold", AG_HEAD, "middle")
+    arrow([(770, 255), (1146, 255)], AG_LINE, 3, "2 7")
+    text(958, 241, "same session", 19, "normal", AG_LINE, "middle")
 
     # fuzzer
-    rect(330, 650, 170, 180, TL_FILL, TL_LINE, 2.5)
-    ic_dice(415, 720)
-    text(415, 800, "Fuzzer", 24, "bold", INK, "middle")
+    rect(320, 600, 150, 180, TL_FILL, TL_LINE, 2.5)
+    ic_dice(395, 670)
+    text(395, 750, "Fuzzer", 23, "bold", INK, "middle")
 
     # crash check
-    rect(590, 640, 210, 200, GD_FILL, GD_LINE, 3)
-    ic_shield(695, 712)
-    text(695, 805, "Crash check", 23, "bold", GD_HEAD, "middle")
-    arrow([(435, 450), (435, 505), (655, 505), (655, 636)], INK)
-    arrow([(715, 450), (715, 636)], INK)
-    chip(545, 505); chip(715, 545)
-    arrow([(500, 740), (586, 740)], INK)
-    chip(543, 740)
-    arrow([(770, 640), (770, 454)], GD_LINE, 3, "7 5")
-    mark(770, 590, ok=False)
+    CY, CH = 580, 295
+    check_box(510, CY, 350, CH, "Crash check", "is it a real crash?",
+              ["fresh container, original build", "run the crash input",
+               "sanitizer must report a bug", "fingerprint: bug type + stack"])
+    arrow([(430, 415), (430, 470), (615, 470), (615, 576)], INK)
+    arrow([(680, 415), (680, 576)], INK)
+    chip(520, 470); chip(680, 530)
+    arrow([(470, 690), (506, 690)], INK)
+    arrow([(780, 580), (780, 419)], GD_LINE, 3, "7 5")
+    mark(780, 535, ok=False)
 
     # verified bug pool
-    cx, top, cw, ch, ry = 890, 660, 220, 165, 20
+    cx, top, cw, ch, ry = 915, 620, 180, 200, 18
     out.append(f'<path d="M{cx} {top} v{ch} a{cw / 2} {ry} 0 0 0 {cw} 0 v-{ch}" fill="#FFFFFF" '
                f'stroke="{INK}" stroke-width="2.5"/>')
     out.append(f'<ellipse cx="{cx + cw / 2}" cy="{top}" rx="{cw / 2}" ry="{ry}" fill="#F1EFE9" '
                f'stroke="{INK}" stroke-width="2.5"/>')
     for i, c in enumerate(["#C0392B", "#B85A16", "#7A4BA8"]):
-        x = cx + 55 + i * 55
-        out.append(f'<circle cx="{x}" cy="{top + 62}" r="15" fill="{c}"/>')
+        x = cx + 45 + i * 45
         for dy in (-7, 0, 7):
-            out.append(f'<path d="M{x - 21} {top + 62 + dy} H{x + 21}" stroke="{c}" stroke-width="2.5"/>')
-        out.append(f'<circle cx="{x}" cy="{top + 62}" r="15" fill="{c}"/>')
-    text(cx + cw / 2, top + 140, "Verified bugs", 23, "bold", INK, "middle")
-    arrow([(800, 740), (886, 740)], GREEN, 3.5)
-    mark(843, 740)
+            out.append(f'<path d="M{x - 19} {top + 62 + dy} H{x + 19}" stroke="{c}" stroke-width="2.5"/>')
+        out.append(f'<circle cx="{x}" cy="{top + 62}" r="13" fill="{c}"/>')
+    text(cx + cw / 2, top + 125, "Verified", 23, "bold", INK, "middle")
+    text(cx + cw / 2, top + 153, "bugs", 23, "bold", INK, "middle")
+    text(cx + cw / 2, top + 184, "one per fingerprint", 14, "normal", SOFT, "middle")
+    arrow([(860, 740), (911, 740)], GREEN, 3.5)
+    mark(886, 708)
 
     # pool -> fixer
-    arrow([(1060, 648), (1060, 400), (1146, 400)], INK)
-    chip(1060, 540)
+    arrow([(1070, 604), (1070, 380), (1146, 380)], INK)
+    chip(1070, 480)
 
     # fix check
-    rect(1200, 640, 230, 200, GD_FILL, GD_LINE, 3)
-    ic_shield(1315, 712)
-    text(1315, 805, "Fix check", 23, "bold", GD_HEAD, "middle")
-    arrow([(1250, 450), (1250, 636)], INK)
-    chip(1250, 545, "patch")
-    arrow([(1390, 640), (1390, 454)], GD_LINE, 3, "7 5")
-    mark(1390, 590, ok=False)
+    check_box(1150, CY, 350, CH, "Fix check", "does the patch fix it?",
+              ["fresh container, clean source", "apply the patch, rebuild",
+               "replay every crash input", "run the project's tests"])
+    arrow([(1220, 415), (1220, 576)], INK)
+    chip(1220, 500, "patch")
+    arrow([(1410, 580), (1410, 419)], GD_LINE, 3, "7 5")
+    mark(1410, 535, ok=False)
 
-    # combine: many certified patches -> one
-    rect(1600, 650, 200, 180, "#FFFFFF", INK, 2.5)
-    for i, y in enumerate((688, 720, 752)):
-        chip(1640, y, "patch", 0.8)
-        out.append(f'<path d="M1654 {y} C1690 {y} 1700 720 1730 720" fill="none" stroke="{SOFT}" stroke-width="2.5"/>')
-    chip(1752, 720, "patch", 1.15)
-    text(1700, 805, "Combine", 23, "bold", INK, "middle")
-    arrow([(1430, 740), (1596, 740)], GREEN, 3.5)
-    mark(1513, 740)
+    # combine
+    rect(1605, 610, 200, 180, "#FFFFFF", INK, 2.5)
+    for y in (648, 680, 712):
+        chip(1645, y, "patch", 0.8)
+        out.append(f'<path d="M1659 {y} C1695 {y} 1705 680 1735 680" fill="none" stroke="{SOFT}" stroke-width="2.5"/>')
+    chip(1757, 680, "patch", 1.15)
+    text(1705, 760, "Combine", 23, "bold", INK, "middle")
+    text(1705, 782, "and check again", 14, "normal", SOFT, "middle")
+    arrow([(1500, 740), (1601, 740)], GREEN, 3.5)
+    mark(1552, 740)
 
     # result
-    rect(1530, 175, 350, 315, INK, rx=18)
-    text(1560, 218, "VERIFIED RESULT", 19, "bold", "#F0A060")
+    rect(1530, 150, 350, 300, INK, rx=18)
+    text(1560, 192, "VERIFIED RESULT", 19, "bold", "#F0A060")
     rows = [("input", "crash input"), ("patch", "fix"), ("cert", "certificate")]
     for i, (kind, name) in enumerate(rows):
-        y = 278 + i * 70
+        y = 250 + i * 66
         if kind == "cert":
             rect(1570, y - 17, 34, 28, "#FFFFFF", None, rx=3)
             for j in range(2):
@@ -250,10 +283,23 @@ def draw():
             chip(1587, y, kind, 1.05)
         text(1630, y + 9, name, 25, "normal", "#E9E6DD")
         text(1842, y + 10, "✓", 28, "bold", "#7FD19B", "middle")
-    arrow([(1700, 650), (1700, 494)], GREEN, 3.5)
-    mark(1700, 572)
+    arrow([(1705, 610), (1705, 454)], GREEN, 3.5)
+    mark(1705, 532)
 
-    out.append("</g>")
+    # why a checker is not another agent
+    rect(320, 930, 1540, 100, "#FFFFFF", ZONE_TR_LINE, 2, 14)
+    text(346, 970, "A checker is", 18, "bold", GD_HEAD)
+    text(346, 994, "not an agent:", 18, "bold", GD_HEAD)
+    items = [(ic_noai, "no AI: a fixed script"), (ic_box, "fresh container each time"),
+             (None, "sees files, not claims"), (ic_equal, "same input, same verdict")]
+    for i, (icon, s_) in enumerate(items):
+        x0 = [520, 844, 1213, 1547][i]
+        if icon is None:
+            chip(x0 - 8, 980, "input", 0.9); chip(x0 + 12, 980, "patch", 0.9)
+        else:
+            icon(x0, 980)
+        text(x0 + 34, 987, s_, 19, "normal", INK)
+
     out.append("</svg>")
     return "\n".join(out)
 
