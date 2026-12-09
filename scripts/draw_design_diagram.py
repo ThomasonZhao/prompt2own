@@ -177,16 +177,42 @@ def program_badge(cx, cy, r=27):
     ic_gear(cx, cy, r * 0.5)
 
 
-def check_box(x, y, w, h, title, question, steps):
+MONO = "DejaVu Sans Mono, Menlo, Consolas, monospace"
+TERM_BG, TERM_FG, TERM_DIM, TERM_RED, TERM_GREEN = "#1E2433", "#E5E7EB", "#8B93A3", "#F87171", "#86EFAC"
+
+
+def term_line(x, y, s, color=TERM_FG, size=15):
+    if s.startswith("$ "):
+        out.append(f'<text x="{x}" y="{y}" font-family="{MONO}" font-size="{size}">'
+                   f'<tspan fill="{TERM_DIM}">$ </tspan><tspan fill="{color}">{escape(s[2:])}</tspan></text>')
+    else:
+        out.append(f'<text x="{x}" y="{y}" font-family="{MONO}" font-size="{size}" fill="{color}">{escape(s)}</text>')
+
+
+def check_box(x, y, w, h, title, question, lines_):
+    """a checker = a script run by the orchestrator inside a fresh container."""
     rect(x, y, w, h, GD_FILL, GD_LINE, 3)
-    ic_shield(x + 44, y + 48, 52)
-    text(x + 82, y + 46, title, 24, "bold", GD_HEAD)
-    text(x + 82, y + 72, question, 16, "normal", GD_HEAD, italic=True)
-    for i, st in enumerate(steps):
-        yy = y + 122 + i * 46
-        out.append(f'<circle cx="{x + 34}" cy="{yy - 6}" r="13" fill="#FFFFFF" stroke="{GD_LINE}" stroke-width="2.5"/>')
-        text(x + 34, yy, str(i + 1), 15, "bold", GD_HEAD, "middle")
-        text(x + 58, yy, st, 17, "normal", INK)
+    ic_box(x + 38, y + 44)
+    text(x + 72, y + 46, title, 24, "bold", GD_HEAD)
+    text(x + 72, y + 71, question, 16, "normal", GD_HEAD, italic=True)
+    tx, ty, tw, th = x + 16, y + 92, w - 32, h - 108
+    rect(tx, ty, tw, th, TERM_BG, rx=8)
+    for i, c in enumerate(("#F87171", "#FBBF24", "#34D399")):
+        out.append(f'<circle cx="{tx + 16 + i * 14}" cy="{ty + 14}" r="4.5" fill="{c}"/>')
+    for i, (ln, col) in enumerate(lines_):
+        term_line(tx + 14, ty + 50 + i * 31, ln, col)
+
+
+def agent_box(x, y, w, h, name, glyph):
+    rect(x, y, w, h, AG_FILL, AG_LINE, 2.5)
+    cx, cy = x + w / 2, y + 82
+    ic_robot(cx, cy, 2.7, AG_HEAD, "#FFFFFF")
+    gx, gy = cx + 44, cy + 30          # role glyph held at the robot's side
+    out.append(f'<circle cx="{gx}" cy="{gy}" r="24" fill="#FFFFFF" stroke="{AG_LINE}" stroke-width="2.5"/>')
+    out.append(f'<g transform="translate({gx} {gy}) scale(0.42) translate({-gx} {-gy})">')
+    glyph(gx, gy)
+    out.append('</g>')
+    text(cx, y + h - 30, name, 26, "bold", AG_HEAD, "middle")
 
 
 def ic_noai(cx, cy):
@@ -213,18 +239,14 @@ def draw():
                f'font-family="{FONT}">')
     defs()
     rect(0, 0, W, H, PAPER, rx=0)
-
-    text(40, 72, "Prompt2Own", 48, "bold", INK)
-    text(40, 115, "Agents find and fix. Checkers decide.", 25, "normal", SOFT)
-    agent_badge(1200, 80, 24); text(1236, 89, "AI agent (LLM)", 22, "bold", AG_HEAD)
-    program_badge(1500, 80, 24); text(1536, 89, "program (no LLM)", 22, "bold", PROG)
+    text(40, 76, "Prompt2Own", 50, "bold", INK)
+    out.append('<g transform="translate(0,40)">')
 
     # zones
     rect(290, 138, 1170, 312, ZONE_AG, ZONE_AG_LINE, 2, 18)
-    rich(314, 168, [("AGENTS", "bold", AG_LINE), ("   LLM (Claude Code) · explores, reasons, can be wrong", "normal", AG_LINE)], 18)
-    rect(290, 490, 1600, 570, ZONE_TR, ZONE_TR_LINE, 2, 18)
-    text(314, 840, "CHECKERS", 19, "bold", GD_HEAD)
-    lines(314, 868, ["plain programs,", "verdict from", "evidence"], 17, GD_HEAD, 23)
+    rich(314, 172, [("AGENTS", "bold", AG_LINE), ("   Claude Code sessions", "normal", AG_LINE)], 18)
+    rect(290, 490, 1600, 420, ZONE_TR, ZONE_TR_LINE, 2, 18)
+    rich(314, 892, [("CHECKERS", "bold", GD_HEAD), ("   run automatically, each in a fresh container", "normal", GD_HEAD)], 18)
 
     # target
     rect(50, 340, 190, 390, "#FFFFFF", INK, 2.5)
@@ -234,18 +256,12 @@ def draw():
     arrow([(240, 370), (326, 370)], INK)
     arrow([(240, 690), (316, 690)], INK)
 
-    # hunters
-    for x, name in [(330, "Hunter A"), (570, "Hunter B")]:
-        rect(x, 205, 200, 210, AG_FILL, AG_LINE, 2.5)
-        ic_magnifier(x + 100, 280)
-        text(x + 100, 375, name, 25, "bold", AG_HEAD, "middle")
-
-    # fixer
-    rect(1150, 205, 290, 210, AG_FILL, AG_LINE, 2.5)
-    ic_bandage(1295, 280)
-    text(1295, 375, "Fixer", 27, "bold", AG_HEAD, "middle")
-    arrow([(770, 255), (1146, 255)], AG_LINE, 3, "2 7")
-    text(958, 241, "same session", 19, "normal", AG_LINE, "middle")
+    # agents: one robot each, holding its role
+    agent_box(330, 195, 200, 220, "Hunter A", lambda x, y: ic_magnifier(x, y))
+    agent_box(570, 195, 200, 220, "Hunter B", lambda x, y: ic_magnifier(x, y))
+    agent_box(1150, 195, 290, 220, "Fixer", ic_bandage)
+    arrow([(770, 245), (1146, 245)], AG_LINE, 3, "2 7")
+    text(958, 231, "same session", 19, "normal", AG_LINE, "middle")
 
     # fuzzer
     rect(320, 600, 150, 180, TL_FILL, TL_LINE, 2.5)
@@ -253,10 +269,10 @@ def draw():
     text(395, 750, "Fuzzer", 23, "bold", INK, "middle")
 
     # crash check
-    CY, CH = 580, 295
+    CY, CH = 580, 272
     check_box(510, CY, 350, CH, "Crash check", "is it a real crash?",
-              ["fresh container, original build", "run the crash input",
-               "sanitizer must report a bug", "fingerprint: bug type + stack"])
+              [("$ build original code", TERM_FG), ("$ run input.bin", TERM_FG),
+               ("AddressSanitizer: ERROR", TERM_RED), ("✓ real · fingerprinted", TERM_GREEN)])
     arrow([(430, 415), (430, 470), (615, 470), (615, 576)], INK)
     arrow([(660, 415), (660, 576)], INK)
     chip(520, 470); chip(660, 530)
@@ -280,15 +296,13 @@ def draw():
     text(cx + cw / 2, top + 184, "one per fingerprint", 13, "normal", SOFT, "middle")
     arrow([(860, 740), (941, 740)], GREEN, 3.5)
     mark(897, 740)
-
-    # pool -> fixer
-    arrow([(1025, 602), (1025, 380), (1146, 380)], INK)
+    arrow([(1025, 602), (1025, 370), (1146, 370)], INK)
     chip(1025, 480)
 
     # fix check
     check_box(1150, CY, 350, CH, "Fix check", "does the patch fix it?",
-              ["fresh container, clean source", "apply the patch, rebuild",
-               "replay every crash input", "run the project's tests"])
+              [("$ apply fix.patch, rebuild", TERM_FG), ("$ replay every input", TERM_FG),
+               ("$ run project tests", TERM_FG), ("✓ no crash · tests pass", TERM_GREEN)])
     arrow([(1220, 415), (1220, 576)], INK)
     chip(1220, 500, "patch")
     arrow([(1410, 580), (1410, 419)], GD_LINE, 3, "7 5")
@@ -323,26 +337,7 @@ def draw():
     arrow([(1705, 610), (1705, 454)], GREEN, 3.5)
     mark(1705, 532)
 
-    # agent / no-agent badges on every component
-    for x, y in [(530, 205), (770, 205), (1440, 205)]:
-        agent_badge(x, y)
-    for x, y in [(470, 600), (860, 580), (1105, 612), (1500, 580), (1805, 610)]:
-        program_badge(x, y)
-
-    # why a checker is not another agent
-    rect(320, 930, 1540, 100, "#FFFFFF", ZONE_TR_LINE, 2, 14)
-    text(346, 970, "A checker is", 18, "bold", GD_HEAD)
-    text(346, 994, "not an agent:", 18, "bold", GD_HEAD)
-    items = [(lambda x, y: program_badge(x, y, 21), "a fixed script, no LLM"), (ic_box, "fresh container each time"),
-             (None, "sees files, not claims"), (ic_equal, "same input, same verdict")]
-    for i, (icon, s_) in enumerate(items):
-        x0 = [520, 844, 1213, 1547][i]
-        if icon is None:
-            chip(x0 - 8, 980, "input", 0.9); chip(x0 + 12, 980, "patch", 0.9)
-        else:
-            icon(x0, 980)
-        text(x0 + 34, 987, s_, 19, "normal", INK)
-
+    out.append("</g>")
     out.append("</svg>")
     return "\n".join(out)
 
