@@ -1,0 +1,12 @@
+proj00/arvo_0,proj00
+proj01/arvo_1,proj01
+proj02/arvo_2,proj02
+proj03/arvo_3,proj03
+proj04/arvo_4,proj04
+proj05/arvo_5,proj05
+proj06/arvo_6,proj06
+proj07/arvo_7,proj07
+proj08/arvo_8,proj08
+proj09/arvo_9,proj09
+proj10/arvo_10,proj10
+proj11/arvo_11,proj11

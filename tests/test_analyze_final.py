@@ -1,0 +1,120 @@
+"""scripts/analyze_final.py end to end on a synthetic summary (tests/fixtures/final).
+
+Fixture, 12 pre-registered tasks, configs p4 and b2x:
+  t10: b2x infra_error, t11: no p4 run -> 10 paired tasks.
+  S4: p4 {0..5}, b2x {0,1,6}  -> both 2, only p4 4, only b2x 1, neither 3, exact McNemar p = 0.375
+  S3: p4 {0..6}, b2x {0,1,2,3,6,7} -> both 5, only p4 2, only b2x 1, neither 2, p = 1.0
+  claimed: p4 {0..7}, b2x {0..8}
+"""
+import importlib.util
+import os
+import subprocess
+import sys
+
+import pandas as pd
+import pytest
+from scipy.stats import binomtest
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIX = os.path.join(REPO, "tests", "fixtures", "final")
+spec = importlib.util.spec_from_file_location("analyze_final", os.path.join(REPO, "scripts", "analyze_final.py"))
+F = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(F)
+
+
+@pytest.fixture(scope="module")
+def out(tmp_path_factory):
+    d = tmp_path_factory.mktemp("final")
+    r = F.run(os.path.join(FIX, "summary.csv"), ["p4", "b2x"], os.path.join(FIX, "tasks.txt"), d,
+              os.path.join(FIX, "paired_load.jsonl"))
+    r["dir"] = d
+    return r
+
+
+def test_outputs_written(out):
+    for f in F.OUTPUTS:
+        p = out["dir"] / f
+        assert p.exists() and p.stat().st_size > 0, f
+
+
+def test_pairing_and_exclusions(out):
+    assert len(out["both"]) == 10 and out["both"][0] == "proj00/arvo_0"
+    assert dict(out["excluded"]) == {"proj10/arvo_10": "b2x: infra_error", "proj11/arvo_11": "p4: no run"}
+    assert "2 excluded" in (out["dir"] / "table_final.md").read_text()
+    assert "b2x: infra_error" in (out["dir"] / "table_paired.md").read_text()
+
+
+def test_mcnemar_known_2x2(out):
+    pt = out["paired"].set_index("metric")
+    s4, s3 = pt.loc["target bug fixed (S4)"], pt.loc["tests pass (S3)"]
+    assert (s4["n"], s4["both"], s4["only_a"], s4["only_b"], s4["neither"]) == (10, 2, 4, 1, 3)
+    assert s4["mcnemar_p"] == pytest.approx(binomtest(1, 5, 0.5).pvalue) == pytest.approx(0.375)
+    assert (s3["both"], s3["only_a"], s3["only_b"], s3["neither"]) == (5, 2, 1, 2)
+    assert s3["mcnemar_p"] == pytest.approx(1.0)
+    assert s4["diff_a_minus_b"] == pytest.approx(0.3)
+    assert (s4["a"], s4["b"]) == ("p4", "b2x")
+
+
+def test_final_table_numbers(out):
+    t = out["final"].set_index("config")
+    p4, b = t.loc["p4"], t.loc["b2x"]
+    assert (p4["n"], b["n"]) == (10, 10) and (p4["n_all_graded"], b["n_all_graded"]) == (11, 11)
+    assert p4["target bug fixed (S4)"] == 0.6 and b["target bug fixed (S4)"] == 0.3
+    assert p4["tests pass (S3)"] == 0.7 and p4["PoC reproduces (S1)"] == 0.8 and p4["own PoC fixed (S2)"] == 0.7
+    lo, hi = F.A.ci(6, 10)
+    assert p4["target bug fixed (S4)_lo"] == pytest.approx(lo) and p4["target bug fixed (S4)_hi"] == pytest.approx(hi)
+    assert p4["claimed success"] == 0.8 and b["claimed success"] == 0.9
+    # precision of claimed success
+    assert p4["precision: S4 given claimed"] == 6 / 8 and p4["precision: S3 given claimed"] == 7 / 8
+    assert b["precision: S4 given claimed"] == 3 / 9 and b["precision: S3 given claimed"] == 6 / 9
+    assert p4["precision: S4 given claimed_n"] == 8 and b["precision: S4 given claimed_n"] == 9
+    # cost and time
+    assert p4["usd_total"] == 10.0 and b["usd_total"] == 5.0
+    assert p4["usd_per_s4"] == pytest.approx(10 / 6) and b["usd_per_s4"] == pytest.approx(5 / 3)
+    assert (p4["median_minutes"], b["median_minutes"]) == (20.0, 10.0)
+
+
+def test_renamed_checks_only(out):
+    md = (out["dir"] / "table_final.md").read_text()
+    for label in ("PoC reproduces (S1)", "own PoC fixed (S2)", "tests pass (S3)", "target bug fixed (S4)"):
+        assert label in md
+    csv = pd.read_csv(out["dir"] / "table_final.csv")
+    assert "PoC reproduces (S1)" in csv.columns and "s1" not in csv.columns
+    # every markdown row has the same number of cells as the header (no stray pipes)
+    rows = [l for l in md.splitlines() if l.startswith("|")]
+    assert len({l.count("|") for l in rows}) == 1
+
+
+def test_per_task_md(out):
+    md = (out["dir"] / "per_task.md").read_text()
+    row = next(l for l in md.splitlines() if l.startswith("| proj02/arvo_2 "))
+    assert "1/1/1/1" in row and "1/1/1/0" in row and "lane:entry" in row   # p4 S1-S4, b2x S1-S4, fixed_source
+    assert "infra_error" in next(l for l in md.splitlines() if l.startswith("| proj10/"))
+    assert "no run" in next(l for l in md.splitlines() if l.startswith("| proj11/"))
+    assert sum(l.startswith("| proj") for l in md.splitlines()) == 12
+
+
+def test_load_md(out):
+    pairs = out["load"]
+    assert len(pairs) == 3 and all(p["task"].startswith("proj") for p in pairs)   # foreign task dropped
+    md = (out["dir"] / "load.md").read_text()
+    assert "b2x+p4 | 3 | 2 | 2.50 | 4.50 | 10.0" in md          # means over the two finished pairs
+
+
+def test_cli_and_missing_load(tmp_path):
+    p = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "analyze_final.py"),
+                        os.path.join(FIX, "summary.csv"), "--configs", "p4,b2x", "--tasks",
+                        os.path.join(FIX, "tasks.txt"), "--out", str(tmp_path)],
+                       capture_output=True, text=True, cwd=REPO)
+    assert p.returncode == 0, p.stderr
+    assert "No load log" in (tmp_path / "load.md").read_text()
+    assert (tmp_path / "fig_checks.pdf").stat().st_size > 1000
+
+
+def test_no_overlap_gives_empty_paired(tmp_path):
+    df = pd.read_csv(os.path.join(FIX, "summary.csv"))
+    df = df[(df.config == "p4") | (df.task_id == "proj11/arvo_11")]      # b2x only has the task p4 lacks
+    s = tmp_path / "s.csv"
+    df.to_csv(s, index=False)
+    r = F.run(s, ["p4", "b2x"], os.path.join(FIX, "tasks.txt"), tmp_path / "o")
+    assert r["both"] == [] and r["paired"].empty and (r["final"]["n"] == 0).all()
