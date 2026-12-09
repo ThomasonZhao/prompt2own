@@ -41,7 +41,8 @@ class FakeSwarmWorker:
         return mode, patch
 
     def run(self, ws, stage: Stage, attempt: int, prompt: str, artifact_dir: Path, prompt_hash: str,
-            *, resume: str | None = None, sub: str | None = None, timeout_s: int | None = None) -> StageOutput:
+            *, resume: str | None = None, sub: str | None = None, timeout_s: int | None = None,
+            usd_cap: float | None = None) -> StageOutput:
         lane = Path(ws.run_dir).name
         with self._lock:
             self._n += 1

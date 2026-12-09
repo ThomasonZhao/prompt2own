@@ -20,3 +20,5 @@ results/**
 !results/grades/
 !results/grades/**/
 !results/grades/**/*.json
+
+*.pdf

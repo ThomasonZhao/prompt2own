@@ -164,8 +164,10 @@ class SwarmOrchestrator:
         with lane.lock:
             resume = lane.session_id
             try:
+                with r.lock:      # parallel lanes share what is left of the run's USD cap
+                    usd_cap = (self.cfg.caps.max_usd - r.rec.usd) / max(1, len(self.cfg.swarm.lanes))
                 out = self.w.run(lane.ws, stage, attempt, prompt, art, ph, resume=resume, sub=sub,
-                                 timeout_s=timeout_s)
+                                 timeout_s=timeout_s, usd_cap=usd_cap)
             except Exception as e:     # workers should not raise; never let one kill the run
                 out = StageOutput(stage=stage, attempt=attempt, artifact_dir=art,
                                   worker_error=f"worker_error: {type(e).__name__}: {str(e)[:150]}")

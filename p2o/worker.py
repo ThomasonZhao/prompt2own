@@ -139,7 +139,8 @@ class ClaudeCodeWorker:
         }
 
     def run(self, ws, stage, attempt, prompt, artifact_dir, prompt_hash, *, resume: str | None = None,
-            sub: str | None = None, timeout_s: int | None = None) -> StageOutput:
+            sub: str | None = None, timeout_s: int | None = None,
+            usd_cap: float | None = None) -> StageOutput:
         sub = sub or f"{stage.value}/{attempt}"
         t0 = time.time()
         out = StageOutput(stage=stage, attempt=attempt, artifact_dir=artifact_dir, prompt_hash=prompt_hash)
@@ -149,8 +150,11 @@ class ClaudeCodeWorker:
                          else self.cfg.worker.stage_timeout_minutes) * 60
         try:
             # resume=None keeps the exact legacy call (fakes/adapters without the kwarg still work)
-            ex = (self.h.exec_worker(ws, prompt, sub, self._env(), timeout_s, resume=resume) if resume
-                  else self.h.exec_worker(ws, prompt, sub, self._env(), timeout_s))
+            env = self._env()
+            if usd_cap is not None:          # per-session cap (swarm: share of the run's remaining USD)
+                env["P2O_USD_CAP"] = f"{max(usd_cap, 0.01):.4f}"
+            ex = (self.h.exec_worker(ws, prompt, sub, env, timeout_s, resume=resume) if resume
+                  else self.h.exec_worker(ws, prompt, sub, env, timeout_s))
             out.session_id = session_id_of(ex.stdout)
             self.h.copy_out(ws, f"/p2o/work/{sub}", artifact_dir)
             (artifact_dir / "worker_stdout.json").write_text(ex.stdout)
