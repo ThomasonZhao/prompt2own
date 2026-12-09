@@ -175,6 +175,16 @@ def test_render_single_session_audit_accepts(tmp_path):
     assert "ACCEPT" in page and "poc_still_crashes" not in page
 
 
+def test_render_single_session_multiple_result_events(tmp_path):
+    m = _load()
+    d = _single_run(tmp_path)
+    out = d / "work" / "single" / "1" / "worker_stdout.json"
+    out.write_text(out.read_text() + json.dumps({"type": "result", "num_turns": 1, "result": "stale <b>note</b>"}) + "\n")
+    page = m.render(d)
+    assert page.index("All fixed") < page.index("stale")              # substantive message first, short one folded
+    assert "other final message(s)" in page and "stale &lt;b&gt;note&lt;/b&gt;" in page
+
+
 def test_p4_page_ignores_audit(run_dir, tmp_path):
     m = _load()
     aud = _audit(tmp_path)

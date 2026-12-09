@@ -663,14 +663,17 @@ def single_header(run: Run) -> str:
 def single_handed_over(run: Run) -> str:
     art = run.d / "work" / "single" / "1"
     results = worker_results(art)
-    if results and results[-1].get("result"):
-        last = results[-1]
-        said = (f'<blockquote>{esc(last["result"])}</blockquote>'
-                f'<small class="muted">{esc(last.get("num_turns"))} turns in the final invocation</small>')
-        if len(results) > 1:
-            earlier = "".join(f'<blockquote>{esc(r.get("result"))}</blockquote>' for r in results[:-1] if r.get("result"))
-            if earlier:
-                said += details(f"{len(results) - 1} earlier final message(s) from the same session", earlier)
+    texts = [r for r in results if r.get("result")]
+    if texts:
+        # a session resumed by queued notifications emits several result events, the last often a one-line
+        # "stale notification"; show the most substantive (longest) one and keep the others behind a fold
+        main = max(texts, key=lambda r: len(str(r["result"])))
+        said = (f'<blockquote>{esc(main["result"])}</blockquote>'
+                f'<small class="muted">{esc(main.get("num_turns"))} turns in this invocation</small>')
+        rest = [r for r in texts if r is not main]
+        if rest:
+            said += details(f"{len(rest)} other final message(s) from the same session (of {len(texts)} result events)",
+                            "".join(f'<blockquote>{esc(r["result"])}</blockquote>' for r in rest))
     else:
         said = '<p class="muted">(no final message captured in worker_stdout.json)</p>'
     claim = read_json(art / "claim.json")
