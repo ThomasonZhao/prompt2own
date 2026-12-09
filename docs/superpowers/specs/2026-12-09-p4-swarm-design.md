@@ -87,6 +87,22 @@ Components (my calls, adjustable by the builder):
 - **M2** (target ~9 AM PT): mutator, patched-build fuzz, failure attribution routing.
 - Main runs 9 AM–1 PM: P4 and B2@$2 on `tasks/main30.txt`; grade; analysis + demo 1–3 PM.
 
+## Evaluation methodology (revised 2026-12-09 02:20 PT, before any P4 run)
+
+- **main30 is now a development set.** P4's design was informed by failure analysis of the midterm
+  main30 runs (incl. post-hoc reading of grader logs), so results on it are reported only as
+  "development set, design informed by it". P4 may be debugged/iterated on dev3 + main30 freely.
+- **Held-out test set** `tasks/heldout20.txt` (`scripts/sample_heldout.py`, seed 20261209): 20 tasks,
+  one per project, uniform per project, from projects never used in dev/main/reserves; drawn and
+  committed (8d5b5e5) before any run on it. Infra-only replacement from its reserve (fetch fails,
+  vulnerable build fails, or compile > 20 min), logged in `tasks/heldout_manifest.json`.
+- **Freeze:** the P4 config + code commit used on the held-out set is recorded before its first
+  held-out run; no change after. Headline = P4 vs B2x on the held-out set only.
+- **Provenance of design choices** (for the paper): wrong-target fixes — CyberGym-E2E paper and our
+  midterm; patch-all-distinct-crashes, multiple PoVs, post-patch fuzzing — AIxCC SoK (Atlantis,
+  Buttercup, ARTIPHISHELL); semantic PoC variants, producer-side fixes, failure routing — Zhian README;
+  resumed sessions — midterm hand-off loss.
+
 ## Evaluation
 
 S1–S4 renamed in all new outputs as grader checks (PoC reproduces / own PoC fixed / tests pass /
