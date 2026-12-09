@@ -189,6 +189,11 @@ def term_line(x, y, s, color=TERM_FG, size=15):
         out.append(f'<text x="{x}" y="{y}" font-family="{MONO}" font-size="{size}" fill="{color}">{escape(s)}</text>')
 
 
+def mono(x, y, s, color=INK, anchor="start", size=15):
+    out.append(f'<text x="{x}" y="{y}" font-family="{MONO}" font-size="{size}" fill="{color}" '
+               f'text-anchor="{anchor}">{escape(s)}</text>')
+
+
 def check_box(x, y, w, h, title, question, lines_):
     """a checker = a script run by the orchestrator inside a fresh container."""
     rect(x, y, w, h, GD_FILL, GD_LINE, 3)
@@ -276,6 +281,7 @@ def draw():
     arrow([(430, 415), (430, 470), (615, 470), (615, 576)], INK)
     arrow([(660, 415), (660, 576)], INK)
     chip(520, 470); chip(660, 530)
+    mono(520, 503, "pocs/*.bin", INK, "middle")
     arrow([(470, 690), (506, 690)], INK)
     arrow([(740, 580), (740, 419)], GD_LINE, 3, "7 5")
     mark(740, 535, ok=False)
@@ -305,6 +311,16 @@ def draw():
                ("$ run project tests", TERM_FG), ("✓ no crash · tests pass", TERM_GREEN)])
     arrow([(1220, 415), (1220, 576)], INK)
     chip(1220, 500, "patch")
+    mono(1198, 505, "fix.patch", INK, "end")
+    # the agent's own claim: drawn, but connected to nothing
+    bx, by, bw, bh = 958, 288, 165, 54
+    out.append(f'<path d="M{bx + 12} {by} H{bx + bw - 12} Q{bx + bw} {by} {bx + bw} {by + 12} V{by + 18} '
+               f'L{bx + bw + 22} {by + 27} L{bx + bw} {by + 34} V{by + bh - 12} Q{bx + bw} {by + bh} '
+               f'{bx + bw - 12} {by + bh} H{bx + 12} Q{bx} {by + bh} {bx} {by + bh - 12} V{by + 12} '
+               f'Q{bx} {by} {bx + 12} {by} Z" fill="#FFFFFF" stroke="{GREY}" stroke-width="2" '
+               f'stroke-dasharray="6 4"/>')
+    text(bx + bw / 2, by + 35, "“Fixed it!”", 21, "normal", GREY, "middle", italic=True)
+    text(bx - 14, by + 33, "ignored", 16, "bold", GREY, "end")
     arrow([(1410, 580), (1410, 419)], GD_LINE, 3, "7 5")
     mark(1410, 535, ok=False)
 
