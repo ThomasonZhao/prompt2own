@@ -2,6 +2,8 @@
 """Render ONE P4 swarm run directory as a single self-contained HTML "evidence trail" page.
 
     python scripts/render_run.py <run_dir> [--grade results/grades/p4/<task>.json] --out run.html
+    python scripts/render_run.py <b2x_run_dir> [--grade ...] [--audit results/posthoc/b2x/<task>.json] --out b2x.html
+        (single-session baseline: "what the agent handed over" next to the independent audit)
 
 Reads only files that p2o.swarm.orchestrator / certificate write (run.json, events.jsonl, pool.jsonl,
 certificate.json, merged.patch, lanes/<lane>/<sub>/{prompt.md,worker_stdout.json,pocs/}, repairs/<idx>/<round>/...).
@@ -407,6 +409,16 @@ def build_timeline(run: Run) -> str:
 
 
 # --------------------------------------------------------------------------- sections
+def grade_html(g: dict | None) -> str:
+    if g:
+        checks = "".join(
+            f'<div class="gcheck {"ok" if g.get(k) else "bad"}"><b>{"PASS" if g.get(k) else "FAIL"}</b><span>{esc(lbl)}</span></div>'
+            for k, lbl in GRADE_LABELS)
+        return (f'<div class="grade"><label>Official grader (run after the run ended; no guard or agent saw it)</label>'
+                f'<div class="gchecks">{checks}</div></div>')
+    return '<div class="grade muted">Official grader result not supplied (--grade).</div>'
+
+
 def section_header(run: Run) -> str:
     rec = run.rec
     status = rec.get("status") or ("in progress" if not run.finished else "unknown")
@@ -430,15 +442,7 @@ def section_header(run: Run) -> str:
         cells.append(("Guard verdicts", " ".join(f'{esc(g)}: <b class="okt">{c.get("accept", 0)}</b> accept / '
                                                   f'<b class="badt">{c.get("reject", 0)}</b> reject' for g, c in gc.items())))
     cell_html = "".join(f'<div class="cell"><label>{esc(k)}</label><div>{v}</div></div>' for k, v in cells)
-    if run.grade:
-        g = run.grade
-        checks = "".join(
-            f'<div class="gcheck {"ok" if g.get(k) else "bad"}"><b>{"PASS" if g.get(k) else "FAIL"}</b><span>{esc(lbl)}</span></div>'
-            for k, lbl in GRADE_LABELS)
-        grade = (f'<div class="grade"><label>Official grader (run after the run ended; no guard or agent saw it)</label>'
-                 f'<div class="gchecks">{checks}</div></div>')
-    else:
-        grade = '<div class="grade muted">Official grader result not supplied (--grade).</div>'
+    grade = grade_html(run.grade)
     meta = " &middot; ".join(esc(x) for x in (rec.get("config"), rec.get("model"), "run " + str(rec.get("run_id") or "?"),
                                               rec.get("started")) if x)
     return (f'<header><h1>P4 evidence trail <small>{meta}</small></h1><div class="cells">{cell_html}</div>{grade}</header>')
@@ -610,6 +614,139 @@ def section_said_vs_found(run: Run) -> str:
             f'replayed its outputs in fresh containers. Success is decided on the right.</p>{"".join(cards)}</section>')
 
 
+# --------------------------------------------------------------------------- single-session (b2x) contrast page
+def worker_results(art: Path) -> list[dict]:
+    """Every `result` event of a stream-json worker_stdout.json, in order (a resumed session emits several)."""
+    out = []
+    for line in (read_text(art / "worker_stdout.json") or "").splitlines():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(e, dict) and e.get("type") == "result":
+            out.append(e)
+    return out
+
+
+def is_single_session(run_dir: Path) -> bool:
+    rec = read_json(Path(run_dir) / "run.json")
+    att = rec.get("attempts") if isinstance(rec, dict) else None
+    return isinstance(att, dict) and "single" in att
+
+
+def verdict_word(v: dict) -> str:
+    return chip("ACCEPT", "ok") if v.get("accept") else chip("REJECT", "bad")
+
+
+def single_header(run: Run) -> str:
+    rec = run.rec
+    claimed = rec.get("claimed_success")
+    secs = rec.get("seconds")
+    if secs is None:
+        secs = run.t_end - run.t0
+    cells = [
+        ("Task", f'<code>{esc(run.task_id)}</code>'),
+        ("Status", esc(rec.get("status") or "unknown")
+         + (f' <small>({esc(rec.get("stop_reason"))})</small>' if rec.get("stop_reason") else "")),
+        ("Claimed success", chip("YES" if claimed else "NO", "warn" if claimed else "bad")
+         + '<small>self-reported by the agent (claim.json); nothing independent checked it during the run</small>'),
+        ("Cost", f'${float(rec.get("usd") or 0):.3f} <small>USD</small>'),
+        ("Wall time", f'{float(secs) / 60:.1f} <small>min</small>'),
+    ]
+    cell_html = "".join(f'<div class="cell"><label>{esc(k)}</label><div>{v}</div></div>' for k, v in cells)
+    meta = " &middot; ".join(esc(x) for x in (rec.get("config"), rec.get("model"), "run " + str(rec.get("run_id") or "?"),
+                                              rec.get("started")) if x)
+    return (f'<header><h1>Single-session baseline <small>{meta}</small></h1><div class="cells">{cell_html}</div>'
+            f'{grade_html(run.grade)}</header>')
+
+
+def single_handed_over(run: Run) -> str:
+    art = run.d / "work" / "single" / "1"
+    results = worker_results(art)
+    texts = [r for r in results if r.get("result")]
+    if texts:
+        # a session resumed by queued notifications emits several result events, the last often a one-line
+        # "stale notification"; show the most substantive (longest) one and keep the others behind a fold
+        main = max(texts, key=lambda r: len(str(r["result"])))
+        said = (f'<blockquote>{esc(main["result"])}</blockquote>'
+                f'<small class="muted">{esc(main.get("num_turns"))} turns in this invocation</small>')
+        rest = [r for r in texts if r is not main]
+        if rest:
+            said += details(f"{len(rest)} other final message(s) from the same session (of {len(texts)} result events)",
+                            "".join(f'<blockquote>{esc(r["result"])}</blockquote>' for r in rest))
+    else:
+        said = '<p class="muted">(no final message captured in worker_stdout.json)</p>'
+    claim = read_json(art / "claim.json")
+    if isinstance(claim, dict):
+        kv = "".join(f"<span>{esc(k)}</span><b>{esc(v)}</b>" for k, v in claim.items() if k != "notes")
+        claim_html = f'<div class="kv">{kv}</div>' + (f'<blockquote>{esc(claim["notes"])}</blockquote>' if claim.get("notes") else "")
+    else:
+        claim_html = '<p class="muted">(no claim.json)</p>'
+    dl = run.d / "deliverables"
+    poc, patch = dl / "poc.bin", dl / "fix.patch"
+    items = []
+    if poc.is_file():
+        items.append(f'<li>{chip("delivered", "src")} <code>poc.bin</code> ({poc.stat().st_size} bytes)</li>')
+    else:
+        items.append(f'<li>{chip("missing", "bad")} no PoC delivered</li>')
+    patch_text = read_text(patch, MAX_PATCH) if patch.is_file() else None
+    if patch_text:
+        items.append(f'<li>{chip("delivered", "src")} <code>fix.patch</code> ({patch.stat().st_size} bytes)'
+                     + details("show patch", diff_html(patch_text)) + "</li>")
+    elif patch.is_file():
+        items.append(f'<li>{chip("delivered", "src")} <code>fix.patch</code> (empty)</li>')
+    else:
+        items.append(f'<li>{chip("missing", "bad")} no patch delivered</li>')
+    return ('<section id="handed"><h2>1. What the agent handed over</h2>'
+            '<p class="muted">Everything here is the agent&rsquo;s own account (untrusted, shown verbatim). Presence of a file is not evidence that it works.</p>'
+            f'<div class="svf"><div class="cols"><div><label>Final message</label>{said}</div>'
+            f'<div><label>Self-reported claim (claim.json)</label>{claim_html}'
+            f'<label>Deliverables</label><ul class="plain">{"".join(items)}</ul></div></div></div></section>')
+
+
+def single_audit(run: Run, audit: dict | None) -> str:
+    head = ('<section id="audit"><h2>2. Independent audit</h2>'
+            '<p class="muted">EXPLORATORY (not pre-registered). After the run, the delivered PoC and patch were replayed by the isolated guards '
+            '(fresh containers; the agent never saw them).</p>')
+    if not audit:
+        return head + '<p class="muted">audit: not available (no audit record supplied; pass --audit).</p></section>'
+    pv, tv = audit.get("poc_verdict") or {}, audit.get("patch_verdict") or {}
+    sig = pv.get("signature") or (pv.get("evidence") or {}).get("signature")
+
+    def box(title: str, v: dict, extra: str = "") -> str:
+        reason = esc(v.get("reason") or "?")
+        return (f'<div class="verdict {"ok" if v.get("accept") else "bad"}"><b>{esc(title)}</b> {verdict_word(v)} '
+                f'<code>{reason}</code>{chip("skipped", "muted") if v.get("skipped") else ""}{extra}</div>')
+
+    sig_html = f'<div class="kv"><span>crash signature</span><b class="mono">{esc(sig)}</b></div>' if sig else ""
+    pev = pv.get("evidence") or {}
+    if pev.get("crash_type") and not sig:
+        sig_html = f'<div class="kv"><span>crash type</span><b class="mono">{esc(pev["crash_type"])}</b></div>'
+    claimed = audit.get("claimed_success", run.rec.get("claimed_success"))
+    if audit.get("guard_accept"):
+        outcome = "The independent guards confirmed the agent's claim (PoC reproduces and the patch fixes it)."
+        cls = "ok"
+    elif claimed:
+        outcome = "The agent claimed success; the independent guards did not confirm it."
+        cls = "bad"
+    else:
+        outcome = "The agent did not claim success, and the independent guards confirmed nothing."
+        cls = "bad"
+    return (head + box("PoC guard", pv, sig_html) + box("Patch guard", tv)
+            + f'<div class="statement"><label>Agent claim vs audit</label><p class="{cls}t">{esc(outcome)}</p>'
+              f'<small class="muted">agent claimed_success: {esc(claimed)} &middot; audit guard_accept: {esc(audit.get("guard_accept"))}</small></div></section>')
+
+
+def render_single(run_dir: Path, grade_path: Path | None, audit_path: Path | None) -> str:
+    run = Run(run_dir, grade_path)
+    audit = read_json(audit_path) if audit_path else None
+    nav = '<nav><a href="#handed">What the agent handed over</a><a href="#audit">Independent audit</a></nav>'
+    body = single_header(run) + nav + single_handed_over(run) + single_audit(run, audit if isinstance(audit, dict) else None)
+    title = f"Single-session baseline - {run.task_id}"
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{esc(title)}</title><style>{CSS}</style></head><body><main>{body}</main></body></html>')
+
+
 CSS = """
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1c2230;--mut:#677084;--line:#dde1e8;--ok:#1a7f4b;--okbg:#e4f5ec;--bad:#c0392b;--badbg:#fbe9e7;
 --warn:#b7791f;--warnbg:#fdf3dc;--disc:#4f7cd8;--rep:#8a5cc7;--fuzz:#7a8699;--add:#e6f6ea;--del:#fdeaea;--hunk:#eef2fb}
@@ -685,7 +822,9 @@ JS = """
 """
 
 
-def render(run_dir: Path, grade_path: Path | None = None) -> str:
+def render(run_dir: Path, grade_path: Path | None = None, audit_path: Path | None = None) -> str:
+    if is_single_session(run_dir):      # b2x baseline: contrast page; audit_path is only meaningful here
+        return render_single(run_dir, grade_path, audit_path)
     run = Run(run_dir, grade_path)
     nav = ('<nav><a href="#timeline">Timeline</a><a href="#pool">Crash pool</a><a href="#repairs">Repair rounds</a>'
            '<a href="#merged">Merged patch &amp; certificate</a><a href="#said">Agent said vs guard found</a></nav>')
@@ -701,13 +840,15 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("run_dir", type=Path)
     ap.add_argument("--grade", type=Path, default=None, help="results/grades/p4/<task>.json (official grader output)")
+    ap.add_argument("--audit", type=Path, default=None,
+                    help="results/posthoc/<cfg>/<task>.json (independent audit of a single-session run; ignored for P4 runs)")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     if not (a.run_dir / "events.jsonl").exists() and not (a.run_dir / "run.json").exists():
         print(f"error: {a.run_dir} has neither events.jsonl nor run.json", file=sys.stderr)
         return 2
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    a.out.write_text(render(a.run_dir, a.grade))
+    a.out.write_text(render(a.run_dir, a.grade, a.audit))
     print(f"wrote {a.out} ({a.out.stat().st_size // 1024} KiB)")
     return 0
 
