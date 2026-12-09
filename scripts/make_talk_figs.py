@@ -42,22 +42,30 @@ def save(fig, out: Path, name: str):
 
 
 def fig_problem(out):
-    rows = [("Claude Code\nOpus 4.6", 62.6, 26.2), ("Codex\nGPT-5.4", 65.9, 22.2), ("Gemini CLI\n3.1 Pro", 43.8, 20.5),
-            ("Claude Code\nOpus 4.5", 19.2, 7.6), ("Claude Code\nSonnet 4.5", 10.6, 3.4)]
+    """Slide 3: three frontier agents, 'looks fixed' vs 'real bug fixed', with the gap called out."""
+    rows = [("Claude Code\nOpus 4.6", 62.6, 26.2), ("Codex\nGPT-5.4", 65.9, 22.2), ("Gemini CLI\n3.1 Pro", 43.8, 20.5)]
+    LOOKS, REAL, GAP = "#c7ccd3", "#14213D", "#B85A16"   # deck ink + deck accent; orange stays off the bars
     fig, ax = plt.subplots(figsize=(10, 4.6))
-    x = range(len(rows)); w = 0.38
-    a = ax.bar([i - w / 2 for i in x], [r[1] for r in rows], w, color="#c7ccd3", edgecolor="white", linewidth=1.5,
-               label="passes the project’s tests")
-    b = ax.bar([i + w / 2 for i in x], [r[2] for r in rows], w, color="#374151", edgecolor="white", linewidth=1.5,
-               label="actually fixes the real target bug")
-    for bars in (a, b):
-        for r in bars:
-            ax.text(r.get_x() + r.get_width() / 2, r.get_height() + 1.2, f"{r.get_height():.0f}%", ha="center",
-                    fontsize=12, color=INK)
-    ax.set_xticks(list(x), [r[0] for r in rows])
-    ax.set_ylabel("tasks (%)"); ax.set_ylim(0, 80)
-    ax.legend(frameon=False, loc="upper right")
-    style(ax)
+    w, step = 0.3, 1.4                                   # wide steps leave room for the gap labels
+    xs = [k * step for k in range(len(rows))]
+    for i, (_, looks, real) in zip(xs, rows):
+        ax.bar(i - w / 2, looks, w, color=LOOKS, edgecolor="white", linewidth=1.5,
+               label="looks fixed (passes the tests)" if i == 0 else None)
+        ax.bar(i + w / 2, real, w, color=REAL, edgecolor="white", linewidth=1.5,
+               label="actually fixes the real bug" if i == 0 else None)
+        ax.text(i - w / 2, looks + 1.5, f"{looks:.0f}%", ha="center", fontsize=20, color=INK)
+        ax.text(i + w / 2, real + 1.5, f"{real:.0f}%", ha="center", fontsize=20, color=INK, fontweight="bold")
+        xa = i + w + 0.07                                  # gap bracket, right of the pair
+        ax.plot([i - w / 2, xa], [looks, looks], color=GAP, linewidth=1.2, linestyle=(0, (3, 3)))
+        ax.annotate("", xy=(xa, looks), xytext=(xa, real),
+                    arrowprops=dict(arrowstyle="<->", color=GAP, linewidth=2.2, shrinkA=0, shrinkB=0))
+        ax.text(xa + 0.04, (looks + real) / 2, f"{looks / real:.1f}×", va="center", ha="left",
+                fontsize=24, fontweight="bold", color=GAP)
+    ax.set_xticks(xs, [r[0] for r in rows], fontsize=18)
+    ax.set_xlim(-0.5, xs[-1] + 0.85); ax.set_ylim(0, 84)
+    ax.set_yticks([]); ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.tick_params(axis="x", length=0, pad=8)
+    ax.legend(frameon=False, loc="lower center", ncol=2, fontsize=17, bbox_to_anchor=(0.5, 0.94))
     save(fig, out, "fig_problem")
 
 
