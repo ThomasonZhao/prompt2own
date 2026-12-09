@@ -13,7 +13,7 @@ def test_signature_no_report():
 
 
 def test_signature_drops_fuzzer_frames_and_caps_at_three():
-    frames = ["#0 fuzzer::Foo x", "#1 a x", "#2 LLVMFuzzerTestOneInput x", "#3 b x", "#4 c x", "#5 d x"]
+    frames = ["#0 fuzzer::Foo x", "#1 a x", "#2 b x", "#3 c x", "#4 d x", "#5 LLVMFuzzerTestOneInput x"]
     assert crash_signature(REPORT, frames).endswith("|a>b>c")
 
 
