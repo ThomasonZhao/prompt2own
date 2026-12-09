@@ -75,6 +75,36 @@ def fig_problem(out):
     save(fig, out, "fig_problem")
 
 
+def fig_why_checks(out):
+    """Slide 4 (chart version): Claude Code alone's 22 'fixed' claims on the 40 held-out tasks pass every
+    check it can run (S1-S3 = 22/22) but only 10 fix the target bug (S4). Source: results/final/per_task.md (b2x)."""
+    n = 22
+    bars = [("Crash\nreproduces", 22), ("Its own crash\nis gone", 22), ("Project tests\npass", 22),
+            ("Real bug\nfixed", 10)]
+    LOOKS, REAL, MISS = "#c7ccd3", "#14213D", "#B42318"
+    fig, ax = plt.subplots(figsize=(12, 4.8))
+    xs = [0, 1, 2, 3.45]                                  # extra space before the answer-key bar
+    for x, (name, k) in zip(xs, bars):
+        real = name.startswith("Real")
+        ax.bar(x, k, 0.62, color=REAL if real else LOOKS, edgecolor="white", linewidth=1.5)
+        if real:
+            ax.text(x, k / 2, f"{k}/{n}", ha="center", va="center", fontsize=22, fontweight="bold", color="white")
+        else:
+            ax.text(x, k + 0.5, f"{k}/{n}", ha="center", fontsize=22, fontweight="bold", color=INK)
+        if real:
+            ax.bar(x, n - k, 0.62, bottom=k, color="white", edgecolor=MISS, hatch="//", linewidth=2)
+            ax.text(x + 0.42, k + (n - k) / 2, f"{n - k} “fixed” claims:\nreal bug still open", va="center",
+                    ha="left", fontsize=17, fontweight="bold", color=MISS)
+    ax.axvline(2.72, color=INK_2, linestyle=(0, (4, 4)), linewidth=1.5)
+    ax.text(1, 26.3, "checks the AI can run itself", ha="center", fontsize=17, color=INK_2)
+    ax.text(3.45, 26.3, "hidden answer key", ha="center", fontsize=17, color=INK_2)
+    ax.set_xticks(xs, [b[0] for b in bars], fontsize=16)
+    ax.set_xlim(-0.55, 5.2); ax.set_ylim(0, 28)
+    ax.set_yticks([]); ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.tick_params(axis="x", length=0, pad=8)
+    save(fig, out, "fig_why_checks")
+
+
 def fig_claims(out, only_base=False):
     # decomposition of each system's "success" claims on the 40 held-out tasks
     data = {"Prompt2Own": (15, 10, 1, 0), "Claude Code alone": (10, 12, 0, 4)}
