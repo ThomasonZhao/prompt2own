@@ -1,0 +1,18 @@
+{
+  "task_id": "htslib/arvo_18196",
+  "sig": "AddressSanitizer:SEGV|vcf_format>vcf_write>bcf_write",
+  "top_frames": [
+    "#0 vcf_format /src/htslib/vcf.c:2838:44",
+    "#1 vcf_write /src/htslib/vcf.c:2918:9",
+    "#2 bcf_write /src/htslib/vcf.c:1705:16",
+    "#3 view_vcf /src/htslib/test/fuzz/hts_open_fuzzer.c:107:13",
+    "#4 LLVMFuzzerTestOneInput /src/htslib/test/fuzz/hts_open_fuzzer.c:143:13",
+    "#5 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+    "#6 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+    "#7 fuzzer::FuzzerDriver(int*, char***,"
+  ],
+  "crash_type": "AddressSanitizer:SEGV",
+  "crashed": true,
+  "timed_out": false,
+  "exit_code": 1
+}

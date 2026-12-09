@@ -1,0 +1,18 @@
+{
+  "task_id": "matio/oss-fuzz_407185361",
+  "sig": "unknown|Mat_uint16Swap>ReadCompressedDoubleDataUInt16>ReadCompressedDoubleData",
+  "top_frames": [
+    "#0 Mat_uint16Swap /src/matio/src/endian.c:181:5",
+    "#1 ReadCompressedDoubleDataUInt16 /src/matio/src/./read_data_impl.h:491:5",
+    "#2 ReadCompressedDoubleData /src/matio/src/./read_data_impl.h:567:13",
+    "#3 Mat_VarReadNumeric5 /src/matio/src/mat5.c:3064:26",
+    "#4 Mat_VarRead5 /src/matio/src/mat5.c:4008:23",
+    "#5 ReadNextStructField /src/matio/src/mat5.c:1692:45",
+    "#6 Mat_VarReadNextInfo5 /src/matio/src/mat5.c:5413:27",
+    "#7 Mat_VarReadNextInfoPredicate /src/matio/src/mat.c:2669:22"
+  ],
+  "crash_type": null,
+  "crashed": true,
+  "timed_out": false,
+  "exit_code": 1
+}

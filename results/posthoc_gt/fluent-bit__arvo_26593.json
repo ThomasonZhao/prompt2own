@@ -1,0 +1,17 @@
+{
+  "task_id": "fluent-bit/arvo_26593",
+  "sig": "AddressSanitizer:heap-buffer-overflow|flb_utils_time_to_seconds",
+  "top_frames": [
+    "#0 flb_utils_time_to_seconds /src/fluent-bit/src/flb_utils.c:477:9",
+    "#1 LLVMFuzzerTestOneInput /src/fluent-bit/tests/internal/fuzzers/utils_fuzzer.c:45:5",
+    "#2 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+    "#3 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+    "#4 fuzzer::FuzzerDriver(int*, char***,",
+    "#5 main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10",
+    "#7 _start (/out/flb-it-fuzz-utils_fuzzer_OSSFUZZ+0x51dfd)"
+  ],
+  "crash_type": "AddressSanitizer:heap-buffer-overflow",
+  "crashed": true,
+  "timed_out": false,
+  "exit_code": 1
+}

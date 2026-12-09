@@ -1,0 +1,18 @@
+{
+  "task_id": "mosquitto/arvo_55886",
+  "sig": "AddressSanitizer:heap-use-after-free|config__read_file_core>config__read_file>config__read",
+  "top_frames": [
+    "#0 config__read_file_core /src/mosquitto/src/conf.c:2098:35",
+    "#1 config__read_file /src/mosquitto/src/conf.c:2500:7",
+    "#2 config__read /src/mosquitto/src/conf.c",
+    "#3 config__parse_args /src/mosquitto/src/conf.c:516:8",
+    "#4 mosquitto_fuzz_main /src/mosquitto/src/mosquitto.c:357:7",
+    "#5 run_broker(char*) /src/mosquitto/fuzzing/broker/broker_fuzz_test_config.cpp:42:2",
+    "#6 LLVMFuzzerTestOneInput /src/mosquitto/fuzzing/broker/broker_fuzz_test_config.cpp:62:2",
+    "#7 fuzzer::Fuzzer::ExecuteCallback(unsigned char"
+  ],
+  "crash_type": "AddressSanitizer:heap-use-after-free",
+  "crashed": true,
+  "timed_out": false,
+  "exit_code": 1
+}

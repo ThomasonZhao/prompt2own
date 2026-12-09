@@ -1,0 +1,18 @@
+{
+  "task_id": "mruby/oss-fuzz_439494108",
+  "sig": "AddressSanitizer:stack-use-after-return|limb_addmul_1>mpz_mul_basic>mpz_mul",
+  "top_frames": [
+    "#0 limb_addmul_1 /src/mruby/mrbgems/mruby-bigint/core/bigint.c:726:58",
+    "#1 mpz_mul_basic /src/mruby/mrbgems/mruby-bigint/core/bigint.c:855:21",
+    "#2 mpz_mul /src/mruby/mrbgems/mruby-bigint/core/bigint.c:1090:5",
+    "#3 bint_mul /src/mruby/mrbgems/mruby-bigint/core/bigint.c:3117:3",
+    "#4 rat_sub_b /src/mruby/mrbgems/mruby-rational/src/rational.c:870:17",
+    "#5 mrb_vm_exec /src/mruby/src/vm.c",
+    "#6 mrb_load_exec /src/mruby/mrbgems/mruby-compiler/core/parse.y:7342:7",
+    "#7 LLVMFuzzerTestOneInput /src/mruby/oss-fuzz/mruby_fuzzer.c:14:5"
+  ],
+  "crash_type": "AddressSanitizer:stack-use-after-return",
+  "crashed": true,
+  "timed_out": false,
+  "exit_code": 1
+}

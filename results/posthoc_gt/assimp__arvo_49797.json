@@ -1,0 +1,18 @@
+{
+  "task_id": "assimp/arvo_49797",
+  "sig": "AddressSanitizer:heap-buffer-overflow|Assimp::ScenePreprocessor::ProcessMesh(aiMesh*)>Assimp::ScenePreprocessor::ProcessScene()>Assimp::Importer::ReadFile(char",
+  "top_frames": [
+    "#0 Assimp::ScenePreprocessor::ProcessMesh(aiMesh*) /src/assimp/code/Common/ScenePreprocessor.cpp:148:26",
+    "#1 Assimp::ScenePreprocessor::ProcessScene() /src/assimp/code/Common/ScenePreprocessor.cpp:58:9",
+    "#2 Assimp::Importer::ReadFile(char const*,",
+    "#3 Assimp::Importer::ReadFileFromMemory(void const*,",
+    "#4 LLVMFuzzerTestOneInput /src/assimp/fuzz/assimp_fuzzer.cc:53:34",
+    "#5 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+    "#6 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+    "#7 fuzzer::FuzzerDriver(int*, char***,"
+  ],
+  "crash_type": "AddressSanitizer:heap-buffer-overflow",
+  "crashed": true,
+  "timed_out": false,
+  "exit_code": 1
+}
