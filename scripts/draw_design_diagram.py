@@ -190,12 +190,12 @@ def draw():
     lines(314, 868, ["plain programs,", "verdict from", "evidence"], 17, GD_HEAD, 23)
 
     # target
-    rect(50, 400, 190, 250, "#FFFFFF", INK, 2.5)
-    ic_code(145, 482)
-    text(145, 575, "Target", 24, "bold", INK, "middle")
-    text(145, 605, "program", 24, "bold", INK, "middle")
-    arrow([(240, 420), (326, 420)], INK)
-    arrow([(240, 690), (326, 690)], INK)
+    rect(50, 340, 190, 390, "#FFFFFF", INK, 2.5)
+    ic_code(145, 490)
+    text(145, 588, "Target", 24, "bold", INK, "middle")
+    text(145, 618, "program", 24, "bold", INK, "middle")
+    arrow([(240, 370), (326, 370)], INK)
+    arrow([(240, 690), (316, 690)], INK)
 
     # hunters
     for x, name in [(330, "Hunter A"), (570, "Hunter B")]:
@@ -221,32 +221,32 @@ def draw():
               ["fresh container, original build", "run the crash input",
                "sanitizer must report a bug", "fingerprint: bug type + stack"])
     arrow([(430, 415), (430, 470), (615, 470), (615, 576)], INK)
-    arrow([(680, 415), (680, 576)], INK)
-    chip(520, 470); chip(680, 530)
+    arrow([(660, 415), (660, 576)], INK)
+    chip(520, 470); chip(660, 530)
     arrow([(470, 690), (506, 690)], INK)
-    arrow([(780, 580), (780, 419)], GD_LINE, 3, "7 5")
-    mark(780, 535, ok=False)
+    arrow([(740, 580), (740, 419)], GD_LINE, 3, "7 5")
+    mark(740, 535, ok=False)
 
     # verified bug pool
-    cx, top, cw, ch, ry = 915, 620, 180, 200, 18
+    cx, top, cw, ch, ry = 945, 620, 160, 200, 18
     out.append(f'<path d="M{cx} {top} v{ch} a{cw / 2} {ry} 0 0 0 {cw} 0 v-{ch}" fill="#FFFFFF" '
                f'stroke="{INK}" stroke-width="2.5"/>')
     out.append(f'<ellipse cx="{cx + cw / 2}" cy="{top}" rx="{cw / 2}" ry="{ry}" fill="#F1EFE9" '
                f'stroke="{INK}" stroke-width="2.5"/>')
     for i, c in enumerate(["#C0392B", "#B85A16", "#7A4BA8"]):
-        x = cx + 45 + i * 45
+        x = cx + 35 + i * 45
         for dy in (-7, 0, 7):
             out.append(f'<path d="M{x - 19} {top + 62 + dy} H{x + 19}" stroke="{c}" stroke-width="2.5"/>')
         out.append(f'<circle cx="{x}" cy="{top + 62}" r="13" fill="{c}"/>')
     text(cx + cw / 2, top + 125, "Verified", 23, "bold", INK, "middle")
     text(cx + cw / 2, top + 153, "bugs", 23, "bold", INK, "middle")
-    text(cx + cw / 2, top + 184, "one per fingerprint", 14, "normal", SOFT, "middle")
-    arrow([(860, 740), (911, 740)], GREEN, 3.5)
-    mark(886, 708)
+    text(cx + cw / 2, top + 184, "one per fingerprint", 13, "normal", SOFT, "middle")
+    arrow([(860, 740), (941, 740)], GREEN, 3.5)
+    mark(897, 740)
 
     # pool -> fixer
-    arrow([(1070, 604), (1070, 380), (1146, 380)], INK)
-    chip(1070, 480)
+    arrow([(1025, 602), (1025, 380), (1146, 380)], INK)
+    chip(1025, 480)
 
     # fix check
     check_box(1150, CY, 350, CH, "Fix check", "does the patch fix it?",
