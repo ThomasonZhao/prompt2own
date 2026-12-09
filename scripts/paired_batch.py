@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from dotenv import load_dotenv  # noqa: E402
 from p2o.cli import _make, _root, _tasks  # noqa: E402
 
 LOAD_LOG = Path("logs/paired_load.jsonl")
@@ -35,6 +36,7 @@ def main() -> None:
     ap.add_argument("--tasks", type=Path, required=True)
     ap.add_argument("--pairs", type=int, default=3)
     a = ap.parse_args()
+    load_dotenv()                       # same as p2o.cli: OPENROUTER_API_KEY etc. from .env
     root = _root(None)
     orchs = [_make(Path(c), False, root, vary=False) for c in a.configs.split(",")]
     tasks = _tasks(a.tasks)
