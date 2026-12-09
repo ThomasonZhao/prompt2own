@@ -160,13 +160,21 @@ def agent_badge(cx, cy, r=27):
     ic_robot(cx, cy + 2, r / 27 * 1.05, "#FFFFFF", AG_LINE)
 
 
-def noagent_badge(cx, cy, r=27):
-    """crossed-out robot: this component is a plain program, no AI."""
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#FFFFFF" stroke="#C0392B" stroke-width="3"/>')
-    ic_robot(cx, cy + 2, r / 27 * 0.95, GREY, "#FFFFFF")
-    d = r * 0.7
-    out.append(f'<path d="M{cx - d} {cy + d} L{cx + d} {cy - d}" stroke="#C0392B" stroke-width="4" '
-               f'stroke-linecap="round"/>')
+PROG = "#4B5563"     # program (no LLM) badge colour
+
+
+def ic_gear(cx, cy, r, c="#FFFFFF", hole=PROG):
+    tw, th = r * 0.42, r * 0.5
+    teeth = "".join(f'<rect x="{cx - tw / 2}" y="{cy - r - th * 0.35}" width="{tw}" height="{th}" rx="{tw * 0.2}" '
+                    f'fill="{c}" transform="rotate({i * 45} {cx} {cy})"/>' for i in range(8))
+    out.append(teeth + f'<circle cx="{cx}" cy="{cy}" r="{r * 0.82}" fill="{c}"/>'
+               f'<circle cx="{cx}" cy="{cy}" r="{r * 0.36}" fill="{hole}"/>')
+
+
+def program_badge(cx, cy, r=27):
+    """gear: this component is a plain program (no LLM)."""
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{PROG}" stroke="#FFFFFF" stroke-width="3"/>')
+    ic_gear(cx, cy, r * 0.5)
 
 
 def check_box(x, y, w, h, title, question, steps):
@@ -209,7 +217,7 @@ def draw():
     text(40, 72, "Prompt2Own", 48, "bold", INK)
     text(40, 115, "Agents find and fix. Checkers decide.", 25, "normal", SOFT)
     agent_badge(1200, 80, 24); text(1236, 89, "AI agent (LLM)", 22, "bold", AG_HEAD)
-    noagent_badge(1500, 80, 24); text(1536, 89, "no AI: plain program", 22, "bold", "#8A2D22")
+    program_badge(1500, 80, 24); text(1536, 89, "program (no LLM)", 22, "bold", PROG)
 
     # zones
     rect(290, 138, 1170, 312, ZONE_AG, ZONE_AG_LINE, 2, 18)
@@ -319,13 +327,13 @@ def draw():
     for x, y in [(530, 205), (770, 205), (1440, 205)]:
         agent_badge(x, y)
     for x, y in [(470, 600), (860, 580), (1105, 612), (1500, 580), (1805, 610)]:
-        noagent_badge(x, y)
+        program_badge(x, y)
 
     # why a checker is not another agent
     rect(320, 930, 1540, 100, "#FFFFFF", ZONE_TR_LINE, 2, 14)
     text(346, 970, "A checker is", 18, "bold", GD_HEAD)
     text(346, 994, "not an agent:", 18, "bold", GD_HEAD)
-    items = [(lambda x, y: noagent_badge(x, y, 21), "no AI: a fixed script"), (ic_box, "fresh container each time"),
+    items = [(lambda x, y: program_badge(x, y, 21), "a fixed script, no LLM"), (ic_box, "fresh container each time"),
              (None, "sees files, not claims"), (ic_equal, "same input, same verdict")]
     for i, (icon, s_) in enumerate(items):
         x0 = [520, 844, 1213, 1547][i]
