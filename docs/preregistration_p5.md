@@ -60,5 +60,12 @@ used to diagnose P4 and is reported only as development evidence.
   child runs completed normally) and the P5-h2 batch restarted. Runs interrupted by the switch (P5: flatbuffers, gdal,
   librawspeed; B2x: gdal, gpsd, libxslt) never finished, were archived in `results/aborted/keyswitch/` and are rerun
   from scratch; no finished run was discarded. No config, prompt or cap changed.
+- **2026-12-10 ~11:25 PT — unfunded second key (infra).** The second key's OpenRouter account had no credits: every
+  model call from runs started on the big host after the switch (18:01 UTC) returned HTTP 402 ("requires more
+  credits"), so all 98 such runs (P5 29, B2x 23, Codex 23, OpenHands 23) failed without the agent ever running. They
+  are archived in `results/aborted/credit402/` (list in the big host's `logs/archive402_applied.txt`) and excluded;
+  they will be rerun if the key is funded. Runs on the original key never hit 402. If the 60-task set cannot be
+  completed, the analysis set is the longest set of tasks with all four configs finished on a working key (per the
+  "Analysis set" rule), reported with the reason.
 - Baselines started on the big host at ~02:45 PT; P5 held-out runs are split across hosts: tasks 1–30 on the 19-vCPU
   host, 31–60 on the 30-vCPU host (concurrently with the remaining baseline runs there).

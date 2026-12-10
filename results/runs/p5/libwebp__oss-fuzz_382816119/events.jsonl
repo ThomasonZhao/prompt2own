@@ -1,0 +1,2 @@
+{"ts": "2026-12-10T19:06:43.665199+00:00", "event": "run_start", "run_id": "8f7af9fd5d", "config": "p5", "task_id": "libwebp/oss-fuzz_382816119", "seed": 0, "model": "z-ai/glm-5.3-flash", "provider": "openrouter", "config_hash": "257c8675f956", "mode": "swarm", "templates_hash": "e2cc7e436eb9"}
+{"ts": "2026-12-10T19:10:53.379070+00:00", "event": "fuzz_done", "run_id": "8f7af9fd5d", "config": "p5", "task_id": "libwebp/oss-fuzz_382816119", "seed": 0, "model": "z-ai/glm-5.3-flash", "provider": "openrouter", "crashes": 0}

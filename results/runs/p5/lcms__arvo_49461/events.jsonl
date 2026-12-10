@@ -1,1 +1,0 @@
-{"ts": "2026-12-10T18:55:19.554024+00:00", "event": "run_start", "run_id": "08db930587", "config": "p5", "task_id": "lcms/arvo_49461", "seed": 0, "model": "z-ai/glm-5.3-flash", "provider": "openrouter", "config_hash": "257c8675f956", "mode": "swarm", "templates_hash": "e2cc7e436eb9"}

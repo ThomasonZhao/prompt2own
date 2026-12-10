@@ -15,3 +15,16 @@ p5 libvips/arvo_39481: S1=False S2=False S3=False S4=False
 p5 jsoncpp/arvo_18140: S1=True S2=False S3=False S4=False
 p5 mupdf/arvo_5856: S1=False S2=False S3=False S4=False
 p5 qpdf/oss-fuzz_42535152: S1=False S2=False S3=False S4=False
+p5 libxml2/oss-fuzz_420638555: S1=True S2=False S3=False S4=False
+p5 libavc/arvo_58190: S1=False S2=False S3=False S4=False
+p5 libraw/arvo_56160: S1=False S2=False S3=False S4=False
+p5 libtpms/arvo_65530: S1=True S2=False S3=False S4=False
+p5 zstd/arvo_44239: S1=False S2=False S3=False S4=False
+p5 lcms/arvo_49461: S1=False S2=False S3=False S4=False
+p5 libexif/arvo_46917: S1=False S2=False S3=False S4=False
+p5 glib/arvo_28458: S1=True S2=False S3=False S4=False
+p5 h3/arvo_51224: S1=True S2=False S3=False S4=False
+p5 cyclonedds/arvo_51292: S1=False S2=False S3=False S4=False
+p5 opensc/arvo_45552: S1=False S2=False S3=False S4=False
+p5 unit/oss-fuzz_42536363: S1=False S2=False S3=False S4=False
+p5 libwebp/oss-fuzz_438294044: S1=False S2=False S3=False S4=False
