@@ -1,7 +1,7 @@
-# P5 (EXPLORATORY, development set only: tasks/main30.txt / tasks/dev.txt, never heldout40):
-# P4 + scheduling fixes from the dav1d held-out observation (docs/observations_heldout.md):
-# spread repairs over idle lanes, end a lane's discovery once the pool is non-empty and it stops
-# adding signatures, and scale repair session time with the measured guard compile time.
+# P5: P4 swarm with the fixes from the 2026-12-10 root-cause analysis
+# (docs/superpowers/specs/2026-12-10-p5-crossharness-design.md): target-oriented lane prompt (no extra
+# task information), short seeded fuzz whose hit counts drive triage, fixed signatures + OOM rejection,
+# repair every cluster across idle lanes, multi-input + patch-fuzz guard, apply-based merge, fallback rounds.
 id: p5
 mode: swarm
 seed: 0
@@ -17,4 +17,7 @@ prices_per_mtok:
 caps: {wall_minutes: 75, max_tokens: ${P2O_TOKEN_CAP:-20000000}, max_usd: 2.00}
 worker: {max_turns: 80, stage_timeout_minutes: 15}
 prompts: {dir: p2o/stages}
-swarm: {fuzz_workers: 2, repair_spread: true, stop_discovery_on_stall: true, repair_minutes_per_build_minute: 2.0}
+swarm: {fuzz_workers: 2, fuzz_seconds: 300, max_fuzz_checks: 24, triage: p5, sig_depth: 2, reject_oom: true,
+        max_repairs: 6, repair_spread: true, stop_discovery_on_stall: true, repair_minutes_per_build_minute: 2.0,
+        patch_fuzz_seconds: 90, merge: apply, discover_template: swarm_discover_p5.md, rich_reject_feedback: true,
+        fallback_reserve_minutes: 25, announce_fuzzer_sigs: false}

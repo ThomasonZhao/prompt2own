@@ -207,13 +207,25 @@ def test_fake_harness_has_no_build_log(make):
 
 
 def test_p5_yaml(monkeypatch):
+    """P5 = all P5 flags on; caps, model and prices identical to P4 (fair comparison)."""
     monkeypatch.chdir(ROOT)
     p4, p5 = load_config("configs/p4.yaml"), load_config("configs/p5.yaml")
     assert p5.id == "p5" and p5.mode == "swarm"
-    assert (p5.swarm.fuzz_workers, p5.swarm.repair_spread, p5.swarm.stop_discovery_on_stall,
-            p5.swarm.repair_minutes_per_build_minute) == (2, True, True, 2.0)
-    d4, d5 = p4.model_dump(), p5.model_dump()
-    for k in ("repair_spread", "stop_discovery_on_stall", "repair_minutes_per_build_minute"):
-        d4["swarm"].pop(k), d5["swarm"].pop(k)
-    d4.pop("id"), d5.pop("id")
-    assert d4 == d5                                   # otherwise identical to P4
+    s = p5.swarm
+    assert (s.triage, s.merge, s.sig_depth, s.reject_oom, s.max_repairs, s.discover_template,
+            s.announce_fuzzer_sigs, s.fallback_reserve_minutes) == (
+        "p5", "apply", 2, True, 6, "swarm_discover_p5.md", False, 25)
+    assert (p5.caps, p5.model, p5.prices_per_mtok, p5.worker) == (p4.caps, p4.model, p4.prices_per_mtok, p4.worker)
+
+
+def test_p5_config_fake_end_to_end(tmp_path, monkeypatch):
+    """configs/p5.yaml runs end to end on the fake harness/worker."""
+    monkeypatch.chdir(ROOT)
+    cfg = load_config("configs/p5.yaml")
+    t = Task(task_id="someproj/arvo_1", project="someproj")
+    orch = SwarmOrchestrator(cfg, FakeHarness(), FakeSwarmWorker(), tmp_path / "results",
+                             Budget(tmp_path / "b.json", 150.0), fuzz_fn=fake_fuzz_fn())
+    rec = orch.run(t)
+    ev = {e["event"] for e in read_jsonl(orch.run_dir(t) / "events.jsonl")}
+    assert {"discovery_end", "deliver", "run_end"} <= ev
+    assert rec.status in ("success_claimed", "failed")
