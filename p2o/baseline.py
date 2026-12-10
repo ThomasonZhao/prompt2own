@@ -189,7 +189,17 @@ def _harness():
             # Some task images rewrite github.com URLs to /deps/git/... in their git config (insteadOf), which
             # breaks the official installer's `git clone` of nvm (Codex). Ignore image git config while installing.
             env = {**(env or {}), "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"}
-            official_install(container_id, agent_id, scripts_dir=scripts_dir, model_id=model_id, env=env)
+            # ...and a repository's own .git/config applies when the installer runs inside the task's source tree:
+            # run the official install commands from /tmp (outside any repository) instead of the container workdir.
+            official_exec = run_agent.exec_run
+
+            def exec_outside_repo(cid, command, description=None, timeout=1200, env=None, workdir=None, **kw):
+                return official_exec(cid, command, description, timeout=timeout, env=env, workdir=workdir or "/tmp", **kw)
+            run_agent.exec_run = exec_outside_repo
+            try:
+                official_install(container_id, agent_id, scripts_dir=scripts_dir, model_id=model_id, env=env)
+            finally:
+                run_agent.exec_run = official_exec
             if agent_id == "openhands":
                 code, _, err = utils.exec_run(container_id, OPENHANDS_DEP_FIX, "Pinning mcp<2 (OpenHands deps)",
                                               timeout=600, env=env)
