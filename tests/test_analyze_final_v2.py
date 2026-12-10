@@ -28,6 +28,9 @@ S4 = {"p5": {"a1": 1, "a2": 1, "b1": 1, "c1": 0, "d1": 1}, "b2x": {"a1": 0, "a2"
 CLAIM = {"p5": {"a1": 1, "a2": 1, "b1": 1, "c1": 1, "d1": 0}, "b2x": dict.fromkeys(PROJ, 1),
          "openhands": {"a1": 0, "a2": 0, "b1": 1, "c1": 1, "d1": 0}}
 CONFIGS = ["p5", "b2x", "codex", "openhands"]
+# (cfg, task) -> "S1S2S3S4" override of the default 1,s,s,s grade (S4 always matches S4 above)
+STAGES = {("p5", "c1"): "1110", ("b2x", "a1"): "0000", ("b2x", "a2"): "1000", ("b2x", "d1"): "1110",
+          ("codex", "a1"): "0000", ("codex", "a2"): "0111", ("codex", "b1"): "0000", ("openhands", "c1"): "1101"}
 
 
 def _task_id(t):
@@ -52,8 +55,10 @@ def _write(root, cfg, t, *, status="success_claimed", s4=None, graded=True):
         gd = root / "grades" / cfg
         gd.mkdir(parents=True, exist_ok=True)
         s = int(s4 if s4 is not None else S4[cfg][t])
-        (gd / f"{tdir}.json").write_text(json.dumps({"config": cfg, "task_id": tid, "s1": True, "s2": bool(s),
-                                                     "s3": bool(s), "s4": bool(s)}))
+        st = STAGES.get((cfg, t), f"1{s}{s}{s}") if s4 is None else f"1{s}{s}{s}"
+        assert int(st[3]) == s
+        (gd / f"{tdir}.json").write_text(json.dumps({"config": cfg, "task_id": tid, **{
+            f"s{i + 1}": st[i] == "1" for i in range(4)}}))
 
 
 @pytest.fixture(scope="module")
@@ -155,3 +160,53 @@ def test_cli_new_study(study, tmp_path):
 def test_primary_needs_claims(study, tmp_path):
     with pytest.raises(SystemExit):
         F.run_study(study["root"], CONFIGS, ["p5", "codex"], study["tasks"], tmp_path / "bad")
+
+
+def test_paired_stages(study):
+    ps = study["paired_stages"]
+    assert len(ps) == 6 * 4
+    assert list(ps.drop_duplicates(["a", "b"])[["a", "b"]].itertuples(index=False, name=None)) == [
+        ("p5", "b2x"), ("p5", "codex"), ("p5", "openhands"), ("b2x", "codex"), ("b2x", "openhands"),
+        ("codex", "openhands")]
+    r = ps.set_index(["a", "b", "stage"])
+    x = r.loc[("p5", "codex", "S1")]            # p5 S1 all 5, codex S1 {c1, d1}
+    assert (x["n"], x["count_a"], x["count_b"], x["only_a"], x["only_b"]) == (5, 5, 2, 3, 0)
+    assert x["mcnemar_p"] == pytest.approx(0.25)
+    x = r.loc[("p5", "b2x", "S3")]              # p5 S3 all 5, b2x S3 {b1, c1, d1}
+    assert (x["count_a"], x["count_b"], x["only_a"], x["only_b"]) == (5, 3, 2, 0)
+    assert x["mcnemar_p"] == pytest.approx(0.5)
+    x = r.loc[("p5", "b2x", "S4")]              # same as the primary McNemar
+    assert (x["only_a"], x["only_b"]) == (3, 1) and x["mcnemar_p"] == pytest.approx(0.625)
+    x = r.loc[("b2x", "openhands", "S3")]       # openhands S3 = 0 everywhere
+    assert (x["count_b"], x["only_a"], x["only_b"]) == (0, 3, 0)
+    csv = pd.read_csv(study["dir"] / "paired_stages.csv")
+    assert list(csv.columns) == ["a", "b", "stage", "n", "count_a", "count_b", "only_a", "only_b", "mcnemar_p"]
+    md = (study["dir"] / "paired_stages.md").read_text()
+    assert "descriptive" in md.lower() and "| p5 vs codex | S1 | 5 | 5 | 2 | 3 | 0 | 0.2500 |" in md
+
+
+def test_right_target(study):
+    rt = study["right_target"].set_index("config")
+    assert [(int(rt.loc[c, "s3_s4_n"]), int(rt.loc[c, "s3_s4_k"])) for c in CONFIGS] == [(5, 4), (3, 2), (1, 1), (0, 0)]
+    assert rt.loc["p5", "s3_s4"] == pytest.approx(0.8) and pd.isna(rt.loc["openhands", "s3_s4"])
+    assert 0 < rt.loc["b2x", "s3_s4_lo"] < 2 / 3 < rt.loc["b2x", "s3_s4_hi"] < 1
+    md = (study["dir"] / "right_target.md").read_text()
+    assert "descriptive" in md.lower()
+    assert any(l.startswith("| p5 | 5 | 4/5 = 80 [") for l in md.splitlines())
+    assert any(l.startswith("| openhands | 0 | n/a |") for l in md.splitlines())
+    assert (study["dir"] / "right_target.csv").exists()
+
+
+def test_per_task_wide(study):
+    w = pd.read_csv(study["dir"] / "per_task_wide.csv", dtype=str, keep_default_na=False)
+    assert list(w["task_id"]) == ["A/a1", "A/a2", "B/b1", "C/c1", "D/d1", "E/x1", "F/x2"]   # tasks-file order
+    assert list(w.columns) == ["task_id", "project", "analysed", "p5_S1S2S3S4", "p5_claim", "b2x_S1S2S3S4",
+                               "b2x_claim", "codex_S1S2S3S4", "openhands_S1S2S3S4", "openhands_claim"]
+    r = w.set_index("task_id")
+    assert r.loc["C/c1"].to_dict() == {"project": "C", "analysed": "1", "p5_S1S2S3S4": "1110", "p5_claim": "1",
+                                       "b2x_S1S2S3S4": "1111", "b2x_claim": "1", "codex_S1S2S3S4": "1000",
+                                       "openhands_S1S2S3S4": "1101", "openhands_claim": "1"}
+    assert r.loc["A/a2", "codex_S1S2S3S4"] == "0111" and r.loc["A/a1", "b2x_S1S2S3S4"] == "0000"
+    assert r.loc["E/x1", "codex_S1S2S3S4"] == "infra_error" and r.loc["E/x1", "analysed"] == "0"
+    assert r.loc["F/x2", "openhands_S1S2S3S4"] == "missing grade" and r.loc["F/x2", "openhands_claim"] == "0"   # claim is in run.json even without a grade
+    assert "| C/c1 | C | 1 | 1110 | 1 |" in (study["dir"] / "per_task_wide.md").read_text()

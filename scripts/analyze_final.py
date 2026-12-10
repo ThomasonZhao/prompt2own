@@ -19,6 +19,8 @@ Study mode (P5 / B2x / Codex / OpenHands; no summary.csv, reads run.json + grade
       --tasks tasks/heldout60b.txt --out results/final_v2/
   -> table_final, primary (McNemar + claim-score sign test, Holm; project-clustered bootstrap CI of the S4
   difference), secondary (the four other pairs), per_task. Tasks file lines are `task_id,project`.
+  Descriptive extras: paired_stages (all config pairs x S1-S4, exact McNemar), right_target (S4 given S3),
+  per_task_wide (S1S2S3S4 strings + claim per config).
 Rates carry Wilson 95% CIs and McNemar is exact (both reused from scripts/analyze.py).
 Bootstrap: paired, 10,000 resamples of tasks, seed 0.
 """
@@ -593,7 +595,8 @@ def exploratory_md(audit: dict | None, locate: dict | None, configs: list[str]) 
 # ------------------------------------------------------------------ multi-config study (P5 / B2x / Codex / OpenHands)
 
 STUDY_OUTPUTS = ["table_final.csv", "table_final.md", "primary.csv", "primary.md", "secondary.csv", "secondary.md",
-                 "per_task.csv", "per_task.md"]
+                 "per_task.csv", "per_task.md", "paired_stages.csv", "paired_stages.md", "right_target.csv",
+                 "right_target.md", "per_task_wide.csv", "per_task_wide.md"]
 NA = "n/a"
 
 
@@ -761,6 +764,77 @@ def study_per_task(df: pd.DataFrame, configs: list[str], tasks: list[str], proje
     return pd.DataFrame(rows)
 
 
+def paired_stages(m: pd.DataFrame, configs: list[str]) -> pd.DataFrame:
+    """DESCRIPTIVE: every config pair (in --configs order) x S1..S4 over the analysis set m: counts, discordant
+    counts and the exact two-sided McNemar p. No multiplicity adjustment."""
+    wide = {c: m[m["config"] == c].set_index("task_id") for c in configs}
+    rows = []
+    for i, a in enumerate(configs):
+        for b in configs[i + 1:]:
+            for s, _ in CHECKS:
+                x, y = wide[a][s] == 1, (wide[b][s].reindex(wide[a].index) == 1)
+                oa, ob = int((x & ~y).sum()), int((~x & y).sum())
+                rows.append({"a": a, "b": b, "stage": s.upper(), "n": len(x), "count_a": int(x.sum()),
+                             "count_b": int(y.sum()), "only_a": oa, "only_b": ob,
+                             "mcnemar_p": mcnemar_exact_p(oa, ob)})
+    return pd.DataFrame(rows)
+
+
+def paired_stages_md(ps: pd.DataFrame, n_tasks: int, excluded: list[tuple[str, str]]) -> str:
+    rows = [[f"{r['a']} vs {r['b']}", r["stage"], int(r["n"]), int(r["count_a"]), int(r["count_b"]),
+             int(r["only_a"]), int(r["only_b"]), _num(r["mcnemar_p"], "{:.4f}")] for _, r in ps.iterrows()]
+    n = int(ps["n"].max()) if len(ps) else 0
+    return "\n".join([
+        "# Paired stage comparisons (descriptive, no multiplicity adjustment)", "",
+        "S1 PoC reproduces, S2 own PoC fixed, S3 tests pass, S4 target bug fixed. Same analysis set for every pair "
+        "(n tasks with a run and a grade for every config). count A / count B = tasks passing the stage; A-only / "
+        "B-only = discordant pairs; p = exact two-sided McNemar. Descriptive only: not pre-registered, no "
+        "multiplicity claims.", "", *exclusion_note(n, n_tasks, excluded), "",
+        _md(["pair (A vs B)", "stage", "n", "count A", "count B", "A-only", "B-only", "McNemar p"], rows), ""])
+
+
+def right_target_table(m: pd.DataFrame, configs: list[str]) -> pd.DataFrame:
+    """DESCRIPTIVE: per config, among tasks with S3 = 1, how many have S4 = 1 (Wilson 95% CI)."""
+    rows = []
+    for c in configs:
+        g = m[(m["config"] == c) & (m["s3"] == 1)]
+        row: dict = {"config": c, "n": int((m["config"] == c).sum())}
+        _stat(row, "s3_s4", int(g["s4"].sum()), len(g))
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def right_target_md(rt: pd.DataFrame, n_tasks: int, excluded: list[tuple[str, str]]) -> str:
+    rows = [[r["config"], int(r["s3_s4_n"]), NA if r["s3_s4_n"] == 0 else _cell(r, "s3_s4")]
+            for _, r in rt.iterrows()]
+    n = int(rt["n"].max()) if len(rt) else 0
+    return "\n".join([
+        "# S3 to S4: does a self-consistent fix hit the target bug? (descriptive)", "",
+        "Among tasks where the project tests pass (S3 = 1), the share where the target bug is also fixed (S4 = 1), "
+        "k/n = percent [Wilson 95% CI]. Descriptive only, no hypothesis tests.", "",
+        *exclusion_note(n, n_tasks, excluded), "",
+        _md(["config", "tasks with S3 = 1", "of which S4 = 1"], rows), ""])
+
+
+def per_task_wide(df: pd.DataFrame, configs: list[str], tasks: list[str], projects: dict[str, str],
+                  both: list[str]) -> pd.DataFrame:
+    """One row per task in tasks-file order: <cfg>_S1S2S3S4 as a 4-char 0/1 string (or why there is none) and
+    <cfg>_claim (0/1, blank if not recorded) for configs whose run records carry claimed_success."""
+    by = {(r["config"], r["task_id"]): r for _, r in df.iterrows()}
+    has_claim = {c: df[df["config"] == c]["claimed_success"].notna().any() for c in configs}
+    rows = []
+    for t in tasks:
+        row = {"task_id": t, "project": projects.get(t, ""), "analysed": int(t in both)}
+        for c in configs:
+            r = by.get((c, t))
+            row[f"{c}_S1S2S3S4"] = ("no run" if r is None else "infra_error" if r["status"] == "infra_error" else
+                                     "missing grade" if pd.isna(r["s4"]) else "".join(str(int(r[s])) for s, _ in CHECKS))
+            if has_claim[c]:
+                row[f"{c}_claim"] = "" if r is None or pd.isna(r["claimed_success"]) else int(r["claimed_success"])
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def run_study(root: Path, configs: list[str], primary: list[str], tasks_file: Path, out: Path) -> dict:
     """N-config analysis from <root>/runs/*/*/run.json and <root>/grades/*/*.json."""
     if len(primary) != 2 or not set(primary) <= set(configs):
@@ -793,8 +867,22 @@ def run_study(root: Path, configs: list[str], primary: list[str], tasks_file: Pa
     (out / "per_task.md").write_text("\n".join([
         "# Per-task results", "", "S1/S2/S3/S4 (1 = pass). analysed = run and grade for every config.", "",
         _md(list(pt.columns), pt.values.tolist()), ""]))
+    ps = paired_stages(m, configs)
+    ps.to_csv(out / "paired_stages.csv", index=False)
+    (out / "paired_stages.md").write_text(paired_stages_md(ps, len(tasks), excluded))
+    rt = right_target_table(m, configs)
+    rt.to_csv(out / "right_target.csv", index=False)
+    (out / "right_target.md").write_text(right_target_md(rt, len(tasks), excluded))
+    pw = per_task_wide(df, configs, tasks, projects, both)
+    pw.to_csv(out / "per_task_wide.csv", index=False)
+    (out / "per_task_wide.md").write_text("\n".join([
+        "# Per-task results, wide (descriptive)", "",
+        "<cfg>_S1S2S3S4 = four 0/1 flags (1 = pass), or why the config has no grade for the task; <cfg>_claim = "
+        "the run's claimed success (blank = not recorded; column omitted for configs without claims). analysed = "
+        "run and grade for every config. Rows in tasks-file order.", "",
+        _md(list(pw.columns), pw.values.tolist()), ""]))
     return {"final": tab, "primary": pr, "primary_cluster": cl, "secondary_pairs": sp, "per_task": pt,
-            "both": both, "excluded": excluded}
+            "paired_stages": ps, "right_target": rt, "per_task_wide": pw, "both": both, "excluded": excluded}
 
 
 # ------------------------------------------------------------------ main
