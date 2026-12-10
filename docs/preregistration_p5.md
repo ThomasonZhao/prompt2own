@@ -55,6 +55,12 @@ used to diagnose P4 and is reported only as development evidence.
   Outcome: irssi ran normally on the rerun; libwebp and wamr failed the install again (the rewrite is not in system or
   global git config). Per the "Analysis set" rule (retried, failed again) they **count as Codex failures** and are
   listed separately; Codex results are also reported without these two tasks.
+  **Superseded ~14:00 PT:** root cause found — these tasks' official `prepare.sh` writes a global
+  `url."file:///deps/git/github.com/".insteadOf https://github.com/` (offline builds), and the images' git 2.25 ignores
+  `GIT_CONFIG_GLOBAL`. The runner now moves `~/.gitconfig` aside during the agent install only and restores it before
+  the agent starts (commit 58767f7), so the agent sees the official environment. Both Codex runs were rerun with the
+  install succeeding; the user asked for every config to have valid results on all 60 tasks, so the reruns replace the
+  failed attempts (archived in `results/aborted/codex_install2` and `codex_install3` on the big host).
 - **2026-12-10 ~10:30 PT — API key switch (infra).** Both hosts were using the same OpenRouter key, which was close to
   its spend limit. The big host was switched to a second key: the baseline batch was paused (in-flight Codex/OpenHands
   child runs completed normally) and the P5-h2 batch restarted. Runs interrupted by the switch (P5: flatbuffers, gdal,
