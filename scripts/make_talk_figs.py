@@ -182,6 +182,35 @@ def fig_outcomes(out):
     save(fig, out, "fig_outcomes")
 
 
+def fig_pipeline(out):
+    """Results: Prompt2Own's checkers at work on the 40 held-out bugs (results/summary.csv, config p4, held-out tasks):
+    crash check 250 accept / 157 reject; 79 distinct verified crashes (27 projects); fix check 59 accept / 27 reject;
+    52 certified fixes."""
+    REJ = "#B42318"
+    stages = [("crash inputs\nchecked", 250, 157, "157 rejected:\nno real crash"),
+              ("distinct verified\ncrashes", 79, 0, "in 27 of 40 projects"),
+              ("patches\nchecked", 59, 27, "27 rejected:\nsent back with the reason"),
+              ("certified\nfixes", 52, 0, "")]
+    fig, ax = plt.subplots(figsize=(12, 4.6))
+    for i, (name, ok, rej, note) in enumerate(stages):
+        ax.barh(i, ok, 0.6, color=OURS)
+        if rej:
+            ax.barh(i, rej, 0.6, left=ok, color="white", edgecolor=REJ, hatch="\\\\", linewidth=2)
+        tot = ok + rej
+        ax.text(ok / 2 if ok > 40 else ok + 4, i, str(ok), ha="center" if ok > 40 else "left", va="center",
+                fontsize=20, fontweight="bold", color="white" if ok > 40 else INK)
+        if rej:
+            ax.text(ok + rej / 2, i, str(rej), ha="center", va="center", fontsize=20, fontweight="bold", color=REJ,
+                    bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none"))
+        if note:
+            ax.text(tot + 8 if rej or ok > 40 else ok + 26, i, note, va="center", fontsize=14,
+                    color=REJ if rej else INK_2, fontweight="bold" if rej else "normal")
+    ax.set_yticks(range(len(stages)), [s[0] for s in stages], fontsize=15)
+    ax.invert_yaxis(); ax.set_xlim(0, 520); ax.set_xticks([])
+    ax.spines[["top", "right", "bottom", "left"]].set_visible(False); ax.tick_params(axis="y", length=0)
+    save(fig, out, "fig_pipeline")
+
+
 def fig_audit(out):
     """Results: does each run's own record match the hidden answer key? (results/final/exploratory.md, part B)."""
     metrics = [("says which step\nit reached", (40, 40), (0, 40)),
