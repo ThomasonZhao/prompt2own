@@ -71,6 +71,12 @@ class SwarmCfg(BaseModel):
     repair_spread: bool = False                  # spread repairs over lanes by load; finder wins ties
     stop_discovery_on_stall: bool = False        # pool non-empty + round adds no signature -> lane stops
     repair_minutes_per_build_minute: float = 0.0  # >0: repair session = max(fixed, k * guard compile min)
+    # P5 merge / prompts / feedback / fallback (defaults = P4 behaviour)
+    merge: Literal["concat", "apply"] = "concat"   # apply: patch in rank order, skip conflicts, re-diff
+    discover_template: str = "swarm_discover.md"  # P5: swarm_discover_p5.md (+ LANE_FOCUS_P5)
+    rich_reject_feedback: bool = False           # rejected lane PoCs: exit code, seconds, output tail
+    fallback_reserve_minutes: int = 0            # >0: empty pool after discovery -> more lane rounds
+    announce_fuzzer_sigs: bool = True            # False: a lane hitting a fuzzer-first signature is "new"
 
 
 class RunConfig(BaseModel):

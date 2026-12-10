@@ -530,11 +530,24 @@ class SwarmOrchestrator:
         merged = {"accept": False, "reason": "no_certified_patch", "kept": [], "dropped": [],
                   "verdict": None, "patch": None}
         path = r.d / "merged.patch"
+        apply_mode = self.sw.merge == "apply"
         while kept:
-            text = ""
-            for e in kept:
-                t = r.certified[e.idx].read_text(errors="replace")
-                text += t if t.endswith("\n") else t + "\n"
+            text = None
+            if apply_mode and len(kept) > 1:
+                res = self._apply_merge(r, kept)
+                if res is None:            # merger unavailable or broken: P4 concatenation
+                    apply_mode = False
+                else:
+                    text, idxs = res
+                    merged["dropped"] += [e.idx for i, e in enumerate(kept) if i not in idxs]
+                    kept = [kept[i] for i in idxs]
+                    if len(kept) == 1:     # only the top patch applied: reuse it as certified
+                        text = None
+            if text is None:
+                text = ""
+                for e in kept:
+                    t = r.certified[e.idx].read_text(errors="replace")
+                    text += t if t.endswith("\n") else t + "\n"
             path.write_text(text)
             if len(kept) == 1:
                 # identical to a patch swarm_patch already certified against this entry's PoCs
@@ -552,6 +565,27 @@ class SwarmOrchestrator:
             merged["dropped"].append(kept.pop().idx)
             merged["verdict"] = _verdict_dict(v)
         return merged
+
+    def _apply_merge(self, r: _Run, kept: list[CrashEntry]) -> tuple[str, list[int]] | None:
+        """(P5 merge=apply) Combined diff of the certified patches of `kept` (rank order), applied
+        in a lane container; patches that do not apply are skipped. None = fall back to concat."""
+        lane = next(iter(r.lanes.values()), None)
+        if lane is None or not hasattr(self.h, "merge_patches"):
+            r.log.emit("merge_apply_failed", reason="no merger")
+            return None
+        texts = [r.certified[e.idx].read_text(errors="replace") for e in kept]
+        try:
+            text, idxs = self.h.merge_patches(lane.ws, texts)
+        except Exception as ex:
+            r.log.emit("merge_apply_failed", reason=f"{type(ex).__name__}: {str(ex)[:200]}")
+            return None
+        r.log.emit("merge_apply", kept=[kept[i].idx for i in idxs],
+                   skipped=[e.idx for i, e in enumerate(kept) if i not in idxs])
+        if 0 not in idxs or not text.strip():
+            # the top-ranked patch was certified with the official apply, so our applier is off
+            r.log.emit("merge_apply_failed", reason="top-ranked patch did not apply")
+            return None
+        return text, idxs
 
     def _deliver(self, r: _Run, merged: dict) -> None:
         ranked = r.pool.ranked()

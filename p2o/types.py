@@ -141,6 +141,7 @@ class PoCRun(BaseModel):
     exit_code: int | None = None
     timed_out: bool = False
     seconds: float = 0.0
+    output_tail: str = ""          # last lines of run_poc.sh output (P5 reject feedback)
 
 
 class BuildResult(BaseModel):
