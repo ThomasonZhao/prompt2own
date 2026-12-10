@@ -1,0 +1,12 @@
+--- a/valid.c
++++ b/valid.c
+@@ -1101,7 +1101,8 @@
+     const xmlChar *localName;
+     xmlChar *prefix = NULL;
+ 
+-    if (dtd == NULL) {
++    if ((dtd == NULL) || (type < XML_ELEMENT_TYPE_EMPTY) ||
++        (type > XML_ELEMENT_TYPE_ELEMENT)) {
+ 	return(NULL);
+     }
+     if (name == NULL) {

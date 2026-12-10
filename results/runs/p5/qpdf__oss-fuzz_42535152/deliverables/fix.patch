@@ -1,0 +1,33 @@
+--- a/qpdf/libqpdf/QPDF_encryption.cc
++++ b/qpdf/libqpdf/QPDF_encryption.cc
+@@ -687,6 +687,17 @@
+     }
+     std::string intermediate_key = hash_V5(key_password, key_salt, user_data, data);
+     std::string file_key = process_with_aes(intermediate_key, false, encrypted_file_key);
++    if (file_key.length() != 32) {
++        // A valid file always contains a 32-byte (AES-256) file key. Decrypting a
++        // crafted /OE or /UE value can yield data of any other length, which cannot
++        // be used as an AES key.
++        throw QPDFExc(
++            qpdf_e_damaged_pdf,
++            "",
++            "encryption dictionary",
++            0,
++            "invalid length for recovered encryption key; file key must be 32 bytes");
++    }
+ 
+     // Decrypt Perms and check against expected value
+     std::string perms_check = process_with_aes(file_key, false, data.getPerms(), 12);
+@@ -979,6 +990,12 @@
+     if (!og.isIndirect()) {
+         return;
+     }
++    if (!m->encp->encryption_initialized || m->encp->encryption_key.empty()) {
++        // Strings in the encryption dictionary itself are not encrypted, and while
++        // the encryption parameters are only partially initialized there is no valid
++        // object key to decrypt with.
++        return;
++    }
+     bool use_aes = false;
+     if (m->encp->encryption_V >= 4) {
+         switch (m->encp->cf_string) {

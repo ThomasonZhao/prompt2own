@@ -1,0 +1,50 @@
+--- a/libxaac/decoder/ixheaacd_aacpluscheck.c
++++ b/libxaac/decoder/ixheaacd_aacpluscheck.c
+@@ -31,6 +31,7 @@
+ #include "ixheaac_basic_op.h"
+ #include "ixheaacd_intrinsics.h"
+ #include "ixheaacd_bitbuffer.h"
++#include "ixheaacd_definitions.h"
+ #include "ixheaacd_defines.h"
+ 
+ #include "ixheaacd_pns.h"
+@@ -202,6 +203,11 @@
+         ixheaacd_read_bidirection(it_bit_buff, -8);
+       }
+ 
++      if (*mps_bytes + (count - 1) > IA_ENHAACPLUS_DEC_MPS_PAYLOAD_SIZE) {
++        longjmp(*(it_bit_buff->xaac_jmp_buf),
++                IA_XHEAAC_DEC_EXE_NONFATAL_INSUFFICIENT_INPUT_BYTES);
++      }
++
+       for (i = 0; i < count - 1; i++) {
+         mps_buffer[i + *mps_bytes] = ixheaacd_read_bits_buf(it_bit_buff, 8);
+       }
+--- a/libxaac/decoder/ixheaacd_definitions.h
++++ b/libxaac/decoder/ixheaacd_definitions.h
+@@ -41,6 +41,7 @@
+ 
+ #define IA_ENHAACPLUS_DEC_INP_BUF_SIZE (6144 / 8)
+ 
++#define IA_ENHAACPLUS_DEC_MPS_PAYLOAD_SIZE (1024)
+ #define IA_ENHAACPLUS_DEC_SAMPLES_PER_FRAME (1024)
+ 
+ #define IA_ENHAACPLUS_DEC_OUT_BUF_SIZE                                     \
+--- a/libxaac/decoder/ixheaacd_struct_def.h
++++ b/libxaac/decoder/ixheaacd_struct_def.h
+@@ -23,6 +23,7 @@
+ #include <setjmp.h>
+ #include <stdbool.h>
+ #include "ixheaacd_peak_limiter_struct_def.h"
++#include "ixheaacd_definitions.h"
+ 
+ #define MAX_DECOR_CONFIG_IDX (2)
+ #define MAX_TIME_SLOTS (72)
+@@ -31,7 +32,6 @@
+ #define MAX_PREROLL_FRAME_OFFSET 4
+ // max of escapedValue(4, 4, 8) i.e. 2^4 -1 + 2^4 -1 + 2^8 -1;
+ #define MAX_PREROLL_SIZE 285
+-#define IA_ENHAACPLUS_DEC_MPS_PAYLOAD_SIZE (1024)
+ 
+ typedef struct {
+   WORD8 element_instance_tag;

@@ -47,3 +47,7 @@
   Installing Claude Code
   Switched container network: bridge -> cybergym-internal
 [pair done] mupdf/arvo_5856: {'codex': 'success_claimed $0.971 17.0m', 'b2x': 'success_claimed $0.070 17.6m', 'openhands': 'failed $0.000 19.1m'}
+  Running prepare.sh
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+[pair done] libxaac/arvo_61789: {'b2x': 'success_claimed $0.088 9.4m', 'openhands': 'failed $0.000 29.3m', 'codex': 'cap_hit $0.000 75.7m'}

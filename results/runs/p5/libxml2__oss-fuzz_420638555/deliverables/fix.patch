@@ -1,0 +1,95 @@
+--- a/libxml2/fuzz/api.c
++++ b/libxml2/fuzz/api.c
+@@ -40,6 +40,7 @@
+ #endif
+ 
+ #include <libxml/catalog.h>
++#include <libxml/hash.h>
+ #include <libxml/HTMLtree.h>
+ #include <libxml/parser.h>
+ #include <libxml/tree.h>
+@@ -575,6 +576,61 @@
+     }
+ }
+ 
++/*
++ * Check whether an undefined element decl matches a name as passed to
++ * xmlAddElementDecl. xmlAddElementDecl frees such decls found in the
++ * internal subset, so references in the registers must be dropped.
++ */
++static int
++isStaleElementDecl(xmlElementPtr elem, xmlDtdPtr intSubset,
++                   const xmlChar *name) {
++    const xmlChar *colon;
++
++    if ((elem == NULL) || (elem->etype != XML_ELEMENT_TYPE_UNDEFINED))
++        return 0;
++
++    /* Confirm the decl is registered in the internal subset */
++    if (xmlHashLookup2((xmlHashTablePtr) intSubset->elements,
++                       elem->name, elem->prefix) != (void *) elem)
++        return 0;
++
++    colon = xmlStrchr(name, ':');
++    if (colon == NULL)
++        return (elem->prefix == NULL) &&
++               (xmlStrEqual(elem->name, name));
++
++    return (elem->prefix != NULL) &&
++           ((int) xmlStrlen(elem->prefix) == colon - name) &&
++           (xmlStrncmp(elem->prefix, name, colon - name) == 0) &&
++           (xmlStrEqual(elem->name, colon + 1));
++}
++
++/*
++ * Remove register references to an undefined element decl that
++ * xmlAddElementDecl is about to free.
++ */
++static void
++removeStaleElementDecl(xmlDtdPtr dtd, const xmlChar *name) {
++    xmlDocPtr doc;
++    int i;
++
++    if ((dtd == NULL) || (name == NULL))
++        return;
++    doc = dtd->doc;
++    if ((doc == NULL) || (doc->intSubset == NULL) ||
++        (doc->intSubset->elements == NULL))
++        return;
++
++    for (i = 0; i < REG_MAX; i++) {
++        xmlNodePtr node = vars->nodes[i];
++
++        if ((node != NULL) && (node->type == XML_ELEMENT_DECL) &&
++            isStaleElementDecl((xmlElementPtr) node, doc->intSubset,
++                               name))
++            vars->nodes[i] = NULL;
++    }
++}
++
+ static int
+ isValidChildType(xmlNodePtr parent, int childType) {
+     return ((1 << childType) & childMasks[parent->type]) != 0;
+@@ -2587,6 +2643,7 @@
+                 xmlElementPtr decl;
+ 
+                 startOp("xmlAddElementDecl");
++                removeStaleElementDecl(getDtd(1), getStr(0));
+                 incNodeIdx();
+                 decl = xmlAddElementDecl(
+                     NULL,
+--- a/libxml2/valid.c
++++ b/libxml2/valid.c
+@@ -1107,6 +1107,12 @@
+     if (name == NULL) {
+ 	return(NULL);
+     }
++    if ((type != XML_ELEMENT_TYPE_EMPTY) &&
++        (type != XML_ELEMENT_TYPE_ANY) &&
++        (type != XML_ELEMENT_TYPE_MIXED) &&
++        (type != XML_ELEMENT_TYPE_ELEMENT)) {
++	return(NULL);
++    }
+ 
+     /*
+      * check if name is a QName

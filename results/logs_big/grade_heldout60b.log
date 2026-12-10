@@ -171,3 +171,10 @@ b2x libhevc/arvo_23197: S1=False S2=False S3=False S4=False
 b2x imagemagick/arvo_5710: S1=True S2=False S3=False S4=False
 codex jsoncpp/arvo_18140: S1=True S2=True S3=True S4=True
 b2x jsoncpp/arvo_18140: S1=True S2=True S3=True S4=True
+b2x mupdf/arvo_5856: S1=True S2=True S3=True S4=False
+openhands imagemagick/arvo_5710: S1=True S2=True S3=True S4=True
+openhands libxaac/arvo_61789: S1=False S2=False S3=False S4=False
+openhands jsoncpp/arvo_18140: S1=True S2=True S3=True S4=True
+openhands mupdf/arvo_5856: S1=False S2=False S3=False S4=False
+openhands qpdf/oss-fuzz_42535152: S1=False S2=False S3=False S4=False
+openhands libxml2/oss-fuzz_420638555: S1=False S2=False S3=False S4=False

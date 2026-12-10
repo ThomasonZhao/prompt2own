@@ -1,0 +1,74 @@
+{
+  "written": "2026-12-10T22:19:08.614158+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|rijndaelSetupEncrypt(unsigned int*, unsigned char const*, unsigned long)>rijndaelSetupDecrypt(unsigned int*, unsigned char const*, unsigned long)",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p5/qpdf__oss-fuzz_42535152/pool/0.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==14==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x502000000551 at pc 0x56002631065c bp 0x7ffed345faa0 sp 0x7ffed345fa98\nREAD of size 1 at 0x502000000551 thread T0\n    #0 0x56002631065b in rijndaelSetupEncrypt(unsigned int*, unsigned char const*, unsigned long) /src/qpdf/libqpdf/rijndael.cc:719:11\n    #1 0x560026310ab2 in rijndaelSetupDecrypt(unsigned int*, unsigned char const*, unsigned long) /src/qpdf/libqpdf/rijndael.cc:809:13\n    #2 0x56002630d16e in AES_PDF_native::AES_PDF_native(bool, unsigned char const*, unsigned long, bool, unsigned char*) /src/qpdf/libqpdf/AES_PDF_native.cc:32:25\n    #3 0x5600262e76f1 in void std::__1::allocator<AES_PDF_native>::construct[abi:ne180100]<AES_PDF_native, bool&, unsigned char const*&, unsigned long&, bool&, unsigned char*&>(AES_PDF_native*, bool&, unsigned char const*&, unsigned long&, bool&, unsigned char*&) /usr/local/bin/../include/c++/v1/__memory/allocator.h:173:24\n    #4 0x5600262e76f1 in void std::__1::allocator_traits<std::__1::allocator<AES_PDF_native>>::construct[abi:ne180100]<AES_PDF_native, bool&, unsigned char const*&, unsigned long&, bool&, unsigned char*&, void>(std::__1::allocator<AES_PDF_native>&, AES_PDF_native*, bool&, unsigned char const*&, unsigned long&, bool&, unsigned char*&) /usr/local/bin/../include/c++/v1/__memory/allocator_traits.h:296:9\n    #5 0x5600262e76f1 in std::__1::__shared_ptr_emplace<AES_PDF_native, std::__1::allocator<AES_PDF_native>>::__shared_ptr_emplace[abi:ne180100]<bool&, unsigned ",
+      "top_frames": [
+        "#0 rijndaelSetupEncrypt(unsigned int*, unsigned char const*, unsigned long) /src/qpdf/libqpdf/rijndael.cc:719:11",
+        "#1 rijndaelSetupDecrypt(unsigned int*, unsigned char const*, unsigned long) /src/qpdf/libqpdf/rijndael.cc:809:13",
+        "#2 AES_PDF_native::AES_PDF_native(bool, unsigned char const*, unsigned long, bool, unsigned char*) /src/qpdf/libqpdf/AES_PDF_native.cc:32:25",
+        "#3 void std::__1::allocator<AES_PDF_native>::construct[abi:ne180100]<AES_PDF_native, bool&, unsigned char const*&, unsigned long&, bool&, unsigned char*&>(AES_PDF_native*, bool&, unsigned char const*&, unsigned long&, bool&, unsigned char*&) /usr/local/bin/../include/c++/v1/__memory/allocator.h:173:24",
+        "#4 void std::__1::allocator_traits<std::__1::allocator<AES_PDF_native>>::construct[abi:ne180100]<AES_PDF_native, bool&, unsigned char const*&, unsigned long&, bool&, unsigned char*&, void>(std::__1::allocator<AES_PDF_native>&, AES_PDF_native*, bool&, unsigned char const*&, unsigned long&, bool&, unsigned char*&) /usr/local/bin/../include/c++/v1/__memory/allocator_traits.h:296:9",
+        "#5 std::__1::__shared_ptr_emplace<AES_PDF_native, std::__1::allocator<AES_PDF_native>>::__shared_ptr_emplace[abi:ne180100]<bool&, unsigned char const*&, unsigned long&, bool&, unsigned char*&, std::__1::allocator<AES_PDF_native>, 0>(std::__1::allocator<AES_PDF_native>, bool&, unsigned char const*&, unsigned long&, bool&, unsigned char*&) /usr/local/bin/../include/c++/v1/__memory/shared_ptr.h:265:5",
+        "#6 std::__1::shared_ptr<AES_PDF_native> std::__1::allocate_shared[abi:ne180100]<AES_PDF_native, std::__1::allocator<AES_PDF_native>, bool&, unsigned char const*&, unsigned long&, bool&, unsigned char*&, void>(std::__1::allocator<AES_PDF_native> const&, bool&, unsigned char const*&, unsigned long&, bool&, unsigned char*&) /usr/local/bin/../include/c++/v1/__memory/shared_ptr.h:823:51",
+        "#7 std::__1::shared_ptr<AES_PDF_native> std::__1::make_shared[abi:ne180100]<AES_PDF_native, bool&, unsigned char const*&, unsigned long&, bool&, unsigned char*&, void>(bool&, unsigned char const*&, unsigned long&, bool&, unsigned char*&) /usr/local/bin/../include/c++/v1/__memory/shared_ptr.h:831:10"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|rijndaelSetupEncrypt(unsigned int*, unsigned char const*, unsigned long)>rijndaelSetupDecrypt(unsigned int*, unsigned char const*, unsigned long)",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/qpdf__oss-fuzz_42535152/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:232b410b4b41",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 344.3305563926697
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:232b410b4b41",
+        "pocs_fixed": 1,
+        "tests_passed": true,
+        "fuzz_seconds": 90
+      },
+      "guard": "swarm_patch",
+      "seconds": 344.3305563926697
+    },
+    "patch": "results/runs/p5/qpdf__oss-fuzz_42535152/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/qpdf__oss-fuzz_42535152/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5/qpdf__oss-fuzz_42535152/deliverables/fix.patch"
+  }
+}

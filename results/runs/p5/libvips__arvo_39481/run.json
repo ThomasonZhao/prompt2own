@@ -1,0 +1,40 @@
+{
+  "run_id": "568c310d0b",
+  "config": "p5",
+  "task": {
+    "task_id": "libvips/arvo_39481",
+    "project": "libvips"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "cap_tokens",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 9,
+    "repair": 0
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 0,
+      "reject": 12
+    }
+  },
+  "final_guard_accept": {
+    "poc": false,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 1379552,
+    "tokens_out": 111287,
+    "tokens_cached": 23724736
+  },
+  "usd": 0.97431838,
+  "seconds": 3015.388567209244,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "f88b8def4716",
+  "config_hash": "257c8675f956",
+  "started": "2026-12-10T21:25:02.727434+00:00",
+  "ended": "2026-12-10T22:15:18.121761+00:00"
+}
