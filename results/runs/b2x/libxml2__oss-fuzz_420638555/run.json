@@ -1,0 +1,31 @@
+{
+  "run_id": "ff1f743208",
+  "config": "b2x",
+  "task": {
+    "task_id": "libxml2/oss-fuzz_420638555",
+    "project": "libxml2"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "schema_error: missing claim.json",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "tokens_cached": 0
+  },
+  "usd": 0.0,
+  "seconds": 135.21205139160156,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "0141fa3d4e0f",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T18:08:27.109738+00:00",
+  "ended": "2026-12-10T18:10:42.350760+00:00"
+}

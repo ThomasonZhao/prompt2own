@@ -1,0 +1,39 @@
+--- a/qpdf/libqpdf/QPDF_encryption.cc
++++ b/qpdf/libqpdf/QPDF_encryption.cc
+@@ -353,6 +353,12 @@
+     md5.encodeDataIncrementally(result.c_str(), result.length());
+     MD5::Digest digest;
+     md5.digest(digest);
++    if (use_aes) {
++        // AES keys must be exactly 16 bytes for V < 5 regardless of the /Length
++        // value in the encryption dictionary. Returning fewer bytes would produce
++        // an invalid AES key length.
++        return {reinterpret_cast<char*>(digest), toS(16)};
++    }
+     return {reinterpret_cast<char*>(digest), std::min(result.length(), toS(16))};
+ }
+ 
+--- a/qpdf/libqpdf/AES_PDF_native.cc
++++ b/qpdf/libqpdf/AES_PDF_native.cc
+@@ -20,6 +20,9 @@
+     cbc_block(cbc_block),
+     nrounds(0)
+ {
++    if (!((key_bytes == 16) || (key_bytes == 24) || (key_bytes == 32))) {
++        throw std::runtime_error("AES key length must be 16, 24, or 32");
++    }
+     size_t keybits = 8 * key_bytes;
+     this->key = std::make_unique<unsigned char[]>(key_bytes);
+     this->rk = std::make_unique<uint32_t[]>(RKLENGTH(keybits));
+--- a/qpdf/libqpdf/Pl_AES_PDF.cc
++++ b/qpdf/libqpdf/Pl_AES_PDF.cc
+@@ -26,6 +26,9 @@
+     use_specified_iv(false),
+     disable_padding(false)
+ {
++    if (!((key_bytes == 16) || (key_bytes == 24) || (key_bytes == 32))) {
++        throw std::runtime_error("AES key length must be 16, 24, or 32");
++    }
+     this->key = std::make_unique<unsigned char[]>(key_bytes);
+     std::memcpy(this->key.get(), key, key_bytes);
+     std::memset(this->inbuf, 0, this->buf_size);

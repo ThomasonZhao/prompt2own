@@ -1,1 +1,5 @@
 p5 jq/arvo_64574: S1=True S2=True S3=True S4=True
+p5 librawspeed/arvo_5296: S1=False S2=False S3=False S4=False
+p5 flatbuffers/arvo_46883: S1=True S2=False S3=False S4=False
+p5 libxslt/arvo_57061: S1=False S2=False S3=False S4=False
+p5 libbpf/arvo_40317: S1=True S2=False S3=False S4=False

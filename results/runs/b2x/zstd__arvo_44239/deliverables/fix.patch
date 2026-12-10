@@ -1,0 +1,13 @@
+--- a/tests/fuzz/sequence_compression_api.c
++++ b/tests/fuzz/sequence_compression_api.c
+@@ -151,9 +151,10 @@
+         literalsSizeLimit = MIN(literalsSizeLimit, blockSizeMax/2);
+         matchLengthMax = MIN(matchLengthMax, blockSizeMax/2);
+     }
+-
+-    while ( nbSeqGenerated < ZSTD_FUZZ_MAX_NBSEQ-2 /* extra room for explicit delimiters */
++    /* extra room for explicit delimiters :
++     * one iteration may add up to 3 sequences (endBlock + split endBlock + seq) */
++    while ( nbSeqGenerated < ZSTD_FUZZ_MAX_NBSEQ-4
+          && bytesGenerated < ZSTD_FUZZ_GENERATED_SRC_MAXSIZE
+          && !FUZZ_dataProducer_empty(producer)) {

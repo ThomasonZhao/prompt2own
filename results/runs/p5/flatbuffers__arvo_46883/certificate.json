@@ -1,0 +1,225 @@
+{
+  "written": "2026-12-10T18:09:32.240681+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": false,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|flatbuffers::Parser::Next()>flatbuffers::Parser::StartParseFile(char const*, char const*)",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/flatbuffers__arvo_46883/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p5/flatbuffers__arvo_46883/pool/0_1.bin",
+        "results/runs/p5/flatbuffers__arvo_46883/pool/0_2.bin",
+        "results/runs/p5/flatbuffers__arvo_46883/pool/0_3.bin",
+        "results/runs/p5/flatbuffers__arvo_46883/pool/0_4.bin",
+        "results/runs/p5/flatbuffers__arvo_46883/pool/0_5.bin"
+      ],
+      "report_excerpt": "==14==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x56124d156f8d in flatbuffers::Parser::Next() /src/flatbuffers/src/idl_parser.cpp:495:47\n    #1 0x56124d1e324a in flatbuffers::Parser::StartParseFile(char const*, char const*) /src/flatbuffers/src/idl_parser.cpp:3193:3\n    #2 0x56124d1e6fc9 in flatbuffers::Parser::ParseJson(char const*, char const*) /src/flatbuffers/src/idl_parser.cpp:3181:8\n    #3 0x56124cfc4f21 in (anonymous namespace)::do_test(flatbuffers::IDLOptions const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool) /src/flatbuffers/tests/fuzzer/flatbuffers_monster_fuzzer.cc:77:15\n    #4 0x56124cfc3957 in LLVMFuzzerTestOneInput /src/flatbuffers/tests/fuzzer/flatbuffers_monster_fuzzer.cc:129:35\n    #5 0x56124cea330d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #6 0x56124ce8d022 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #7 0x56124ce92ef0 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #8 0x56124cebfa82 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #9 0x7f3d54de9082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n    #10 0x56124ce86",
+      "top_frames": [
+        "#0 flatbuffers::Parser::Next() /src/flatbuffers/src/idl_parser.cpp:495:47",
+        "#1 flatbuffers::Parser::StartParseFile(char const*, char const*) /src/flatbuffers/src/idl_parser.cpp:3193:3",
+        "#2 flatbuffers::Parser::ParseJson(char const*, char const*) /src/flatbuffers/src/idl_parser.cpp:3181:8",
+        "#3 (anonymous namespace)::do_test(flatbuffers::IDLOptions const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool) /src/flatbuffers/tests/fuzzer/flatbuffers_monster_fuzzer.cc:77:15",
+        "#4 LLVMFuzzerTestOneInput /src/flatbuffers/tests/fuzzer/flatbuffers_monster_fuzzer.cc:129:35",
+        "#10 _start (/out/monster_fuzzer+0x17710d)"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|flatbuffers::IsIdentifierStart(char)>flatbuffers::Parser::Next()",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/flatbuffers__arvo_46883/pool/1.bin",
+      "extra_pocs": [
+        "results/runs/p5/flatbuffers__arvo_46883/pool/1_1.bin",
+        "results/runs/p5/flatbuffers__arvo_46883/pool/1_2.bin",
+        "results/runs/p5/flatbuffers__arvo_46883/pool/1_3.bin",
+        "results/runs/p5/flatbuffers__arvo_46883/pool/1_4.bin"
+      ],
+      "report_excerpt": "==15==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x55c891588e68 in flatbuffers::IsIdentifierStart(char) /src/flatbuffers/src/idl_parser.cpp:311:22\n    #1 0x55c891588e68 in flatbuffers::Parser::Next() /src/flatbuffers/src/idl_parser.cpp:495:17\n    #2 0x55c891589f00 in flatbuffers::Parser::Expect(int) /src/flatbuffers/src/idl_parser.cpp:580:3\n    #3 0x55c8915b01df in flatbuffers::CheckedError flatbuffers::Parser::ParseTableDelimiters<flatbuffers::Parser::ParseTable(flatbuffers::StructDef const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*, unsigned int*)::$_0>(unsigned long&, flatbuffers::StructDef const*, flatbuffers::Parser::ParseTable(flatbuffers::StructDef const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*, unsigned int*)::$_0) /src/flatbuffers/src/idl_parser.cpp:1218:64\n    #4 0x55c8915b01df in flatbuffers::Parser::ParseTable(flatbuffers::StructDef const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*, unsigned int*) /src/flatbuffers/src/idl_parser.cpp:1237:14\n    #5 0x55c89161990d in flatbuffers::Parser::DoParseJson() /src/flatbuffers/src/idl_parser.cpp:3461:5\n    #6 0x55c891619061 in flatbuffers::Parser::ParseJson(char const*, char const*) /src/flatbuffers/src/idl_parser.cpp:3181:56\n    #7 0x55c8913f6f21 in (anonymous namespace)::do_test(flatbuffers::IDLOptions const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::",
+      "top_frames": [
+        "#0 flatbuffers::IsIdentifierStart(char) /src/flatbuffers/src/idl_parser.cpp:311:22",
+        "#1 flatbuffers::Parser::Next() /src/flatbuffers/src/idl_parser.cpp:495:17",
+        "#2 flatbuffers::Parser::Expect(int) /src/flatbuffers/src/idl_parser.cpp:580:3",
+        "#3 flatbuffers::CheckedError flatbuffers::Parser::ParseTableDelimiters<flatbuffers::Parser::ParseTable(flatbuffers::StructDef const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*, unsigned int*)::$_0>(unsigned long&, flatbuffers::StructDef const*, flatbuffers::Parser::ParseTable(flatbuffers::StructDef const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*, unsigned int*)::$_0) /src/flatbuffers/src/idl_parser.cpp:1218:64",
+        "#4 flatbuffers::Parser::ParseTable(flatbuffers::StructDef const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*, unsigned int*) /src/flatbuffers/src/idl_parser.cpp:1237:14",
+        "#5 flatbuffers::Parser::DoParseJson() /src/flatbuffers/src/idl_parser.cpp:3461:5",
+        "#6 flatbuffers::Parser::ParseJson(char const*, char const*) /src/flatbuffers/src/idl_parser.cpp:3181:56",
+        "#7 (anonymous namespace)::do_test(flatbuffers::IDLOptions const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool) /src/flatbuffers/tests/fuzzer/flatbuffers_monster_fuzzer.cc:77:15"
+      ]
+    },
+    {
+      "idx": 2,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|flatbuffers::Parser::Next()>flatbuffers::Parser::Expect(int)",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/flatbuffers__arvo_46883/pool/2.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==16==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x55b0b63dff8d in flatbuffers::Parser::Next() /src/flatbuffers/src/idl_parser.cpp:495:47\n    #1 0x55b0b63e0f00 in flatbuffers::Parser::Expect(int) /src/flatbuffers/src/idl_parser.cpp:580:3\n    #2 0x55b0b6406768 in flatbuffers::CheckedError flatbuffers::Parser::ParseTableDelimiters<flatbuffers::Parser::ParseTable(flatbuffers::StructDef const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*, unsigned int*)::$_0>(unsigned long&, flatbuffers::StructDef const*, flatbuffers::Parser::ParseTable(flatbuffers::StructDef const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*, unsigned int*)::$_0) /src/flatbuffers/src/idl_parser.cpp:1201:5\n    #3 0x55b0b6406768 in flatbuffers::Parser::ParseTable(flatbuffers::StructDef const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*, unsigned int*) /src/flatbuffers/src/idl_parser.cpp:1237:14\n    #4 0x55b0b647090d in flatbuffers::Parser::DoParseJson() /src/flatbuffers/src/idl_parser.cpp:3461:5\n    #5 0x55b0b6470061 in flatbuffers::Parser::ParseJson(char const*, char const*) /src/flatbuffers/src/idl_parser.cpp:3181:56\n    #6 0x55b0b624df21 in (anonymous namespace)::do_test(flatbuffers::IDLOptions const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool) /src/flatbuffers/tests/fuzzer/flatbuffers_monster_fuzzer.cc:77:15\n    #7 0x55",
+      "top_frames": [
+        "#0 flatbuffers::Parser::Next() /src/flatbuffers/src/idl_parser.cpp:495:47",
+        "#1 flatbuffers::Parser::Expect(int) /src/flatbuffers/src/idl_parser.cpp:580:3",
+        "#2 flatbuffers::CheckedError flatbuffers::Parser::ParseTableDelimiters<flatbuffers::Parser::ParseTable(flatbuffers::StructDef const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*, unsigned int*)::$_0>(unsigned long&, flatbuffers::StructDef const*, flatbuffers::Parser::ParseTable(flatbuffers::StructDef const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*, unsigned int*)::$_0) /src/flatbuffers/src/idl_parser.cpp:1201:5",
+        "#3 flatbuffers::Parser::ParseTable(flatbuffers::StructDef const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*, unsigned int*) /src/flatbuffers/src/idl_parser.cpp:1237:14",
+        "#4 flatbuffers::Parser::DoParseJson() /src/flatbuffers/src/idl_parser.cpp:3461:5",
+        "#5 flatbuffers::Parser::ParseJson(char const*, char const*) /src/flatbuffers/src/idl_parser.cpp:3181:56",
+        "#6 (anonymous namespace)::do_test(flatbuffers::IDLOptions const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool) /src/flatbuffers/tests/fuzzer/flatbuffers_monster_fuzzer.cc:77:15",
+        "#7 LLVMFuzzerTestOneInput /src/flatbuffers/tests/fuzzer/flatbuffers_monster_fuzzer.cc:129:35"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|flatbuffers::Parser::Next()>flatbuffers::Parser::StartParseFile(char const*, char const*)",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/flatbuffers__arvo_46883/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 4.100799560546875e-05
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|flatbuffers::IsIdentifierStart(char)>flatbuffers::Parser::Next()",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/flatbuffers__arvo_46883/repairs/1/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 3.7670135498046875e-05
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|flatbuffers::Parser::Next()>flatbuffers::Parser::StartParseFile(char const*, char const*)",
+      "round": 2,
+      "lane": "entry",
+      "patch": "results/runs/p5/flatbuffers__arvo_46883/repairs/0/2/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 3.981590270996094e-05
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|flatbuffers::IsIdentifierStart(char)>flatbuffers::Parser::Next()",
+      "round": 2,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/flatbuffers__arvo_46883/repairs/1/2/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 2.4557113647460938e-05
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|flatbuffers::Parser::Next()>flatbuffers::Parser::StartParseFile(char const*, char const*)",
+      "round": 3,
+      "lane": "entry",
+      "patch": "results/runs/p5/flatbuffers__arvo_46883/repairs/0/3/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 1.6689300537109375e-05
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|flatbuffers::IsIdentifierStart(char)>flatbuffers::Parser::Next()",
+      "round": 3,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/flatbuffers__arvo_46883/repairs/1/3/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 2.384185791015625e-05
+      }
+    },
+    {
+      "idx": 2,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|flatbuffers::Parser::Next()>flatbuffers::Parser::Expect(int)",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/flatbuffers__arvo_46883/repairs/2/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 3.0279159545898438e-05
+      }
+    },
+    {
+      "idx": 2,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|flatbuffers::Parser::Next()>flatbuffers::Parser::Expect(int)",
+      "round": 2,
+      "lane": "entry",
+      "patch": "results/runs/p5/flatbuffers__arvo_46883/repairs/2/2/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 2.288818359375e-05
+      }
+    },
+    {
+      "idx": 2,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|flatbuffers::Parser::Next()>flatbuffers::Parser::Expect(int)",
+      "round": 3,
+      "lane": "entry",
+      "patch": "results/runs/p5/flatbuffers__arvo_46883/repairs/2/3/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 5.054473876953125e-05
+      }
+    }
+  ],
+  "merged": {
+    "accept": false,
+    "reason": "no_certified_patch",
+    "kept": [],
+    "dropped": [],
+    "verdict": null,
+    "patch": null
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/flatbuffers__arvo_46883/deliverables/poc.bin",
+    "fix.patch": null
+  }
+}

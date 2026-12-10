@@ -1,0 +1,16 @@
+--- a/gdal/frmts/vrt/vrtrawrasterband.cpp
++++ b/gdal/frmts/vrt/vrtrawrasterband.cpp
+@@ -365,6 +365,13 @@
+                   nPixelOffset );
+         return CE_Failure;
+     }
++    if (nPixelOffset < nWordDataSize)
++    {
++        CPLError( CE_Failure, CPLE_AppDefined,
++                  "PixelOffset %d is smaller than the size of the data type %d",
++                  nPixelOffset, nWordDataSize );
++        return CE_Failure;
++    }
+ 
+     int nLineOffset = 0;
+     if( CPLGetXMLValue( psTree, "LineOffset", NULL ) == NULL )

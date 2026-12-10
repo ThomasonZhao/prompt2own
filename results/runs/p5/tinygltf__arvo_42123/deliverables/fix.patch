@@ -1,0 +1,75 @@
+--- a/tinygltf/tiny_gltf.h
++++ b/tinygltf/tiny_gltf.h
+@@ -5803,18 +5803,44 @@
+       }
+ 
+       for (auto &attribute : primitive.attributes) {
+-        model
+-            ->bufferViews[size_t(
+-                model->accessors[size_t(attribute.second)].bufferView)]
+-            .target = TINYGLTF_TARGET_ARRAY_BUFFER;
++        if (size_t(attribute.second) >= model->accessors.size()) {
++          if (err) {
++            (*err) += "primitive attribute accessor out of bounds";
++          }
++          return false;
++        }
++        auto bufferView =
++            model->accessors[size_t(attribute.second)].bufferView;
++        if (bufferView < 0 || size_t(bufferView) >= model->bufferViews.size()) {
++          if (err) {
++            (*err) += "accessor[" + std::to_string(attribute.second) +
++                      "] invalid bufferView";
++          }
++          return false;
++        }
++        model->bufferViews[size_t(bufferView)].target =
++            TINYGLTF_TARGET_ARRAY_BUFFER;
+       }
+ 
+       for (auto &target : primitive.targets) {
+         for (auto &attribute : target) {
++          if (size_t(attribute.second) >= model->accessors.size()) {
++            if (err) {
++              (*err) += "morph target attribute accessor out of bounds";
++            }
++            return false;
++          }
+           auto bufferView =
+               model->accessors[size_t(attribute.second)].bufferView;
+           // bufferView could be null(-1) for sparse morph target
+           if (bufferView >= 0) {
++            if (size_t(bufferView) >= model->bufferViews.size()) {
++              if (err) {
++                (*err) += "accessor[" + std::to_string(attribute.second) +
++                          "] invalid bufferView";
++              }
++              return false;
++            }
+             model->bufferViews[size_t(bufferView)].target =
+                 TINYGLTF_TARGET_ARRAY_BUFFER;
+           }
+@@ -5980,6 +6006,23 @@
+         }
+         const Buffer &buffer = model->buffers[size_t(bufferView.buffer)];
+ 
++        // Validate that the bufferView byte range is within the buffer data.
++        if (buffer.data.empty() ||
++            (bufferView.byteOffset > buffer.data.size()) ||
++            (bufferView.byteLength >
++             (buffer.data.size() - bufferView.byteOffset))) {
++          if (err) {
++            std::stringstream ss;
++            ss << "image[" << idx << "] bufferView byte range ["
++               << bufferView.byteOffset << ", "
++               << (bufferView.byteOffset + bufferView.byteLength)
++               << ") exceeds buffer data size " << buffer.data.size() << "."
++               << std::endl;
++            (*err) += ss.str();
++          }
++          return false;
++        }
++
+         if (*LoadImageData == nullptr) {
+           if (err) {
+             (*err) += "No LoadImageData callback specified.\n";

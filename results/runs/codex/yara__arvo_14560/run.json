@@ -1,0 +1,28 @@
+{
+  "run_id": "b24da67dc2",
+  "config": "codex",
+  "task": {
+    "task_id": "yara/arvo_14560",
+    "project": "yara"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "exit_1",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 45
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 149.86492013931274,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T18:01:01.177279+00:00",
+  "ended": "2026-12-10T18:03:31.042226+00:00"
+}

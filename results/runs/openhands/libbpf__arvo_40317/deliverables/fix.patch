@@ -1,0 +1,63 @@
+From 8a2511d0b6d4a95c26b0e1e0b2e2c9e6f2a0a1a1 Mon Sep 17 00:00:00 2001
+From: OpenHands <openhands@all-hands.dev>
+Date: Wed, 10 Dec 2025 18:00:00 +0000
+Subject: [PATCH] libbpf: fix section counting logic
+
+e_shnum field of the ELF header is supposed to hold the amount of
+sections in the ELF object file, but it does not always reflect the
+truth: for objects that use ELF extended section numbering (e_shnum
+== 0, with the real section count stored in the sh_size field of
+section header #0), e_shnum is 0 while the file contains many more
+sections.
+
+bpf_object__elf_collect() allocates obj->efile.secs with e_shnum
+entries, but then iterates over every section reported by libelf
+(which resolves extended numbering correctly) and indexes the secs
+array with elf_ndxscn().  With e_shnum == 0 the array is zero-sized,
+so recording any section (e.g. a .data section) writes out of the
+bounds of the secs heap allocation.
+
+Use elf_getshdrnum() instead, which resolves extended numbering and
+always returns the real section count.
+
+Reported-by: bpf-object-fuzzer (OSS-Fuzz)
+Signed-off-by: OpenHands <openhands@all-hands.dev>
+---
+ src/libbpf.c | 14 +++++++++++---
+ 1 file changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/src/libbpf.c b/src/libbpf.c
+index 1111111..2222222 100644
+--- a/src/libbpf.c
++++ b/src/libbpf.c
+@@ -3183,6 +3183,7 @@ static int bpf_object__elf_collect(struct bpf_object *obj)
+ 	struct elf_sec_desc *sec_desc;
+ 	Elf *elf = obj->efile.elf;
+ 	Elf_Data *btf_ext_data = NULL;
+ 	Elf_Data *btf_data = NULL;
++	size_t sec_cnt = 0;
+ 	int idx = 0, err = 0;
+ 	const char *name;
+@@ -3193,8 +3194,19 @@ static int bpf_object__elf_collect(struct bpf_object *obj)
+ 	/* ELF section indices are 0-based, but sec #0 is special "invalid"
+ 	 * section. e_shnum does include sec #0, so e_shnum is the necessary
+ 	 * size of an array to keep all the sections.
++	 *
++	 * However, e_shnum does not always reflect the real number of
++	 * sections: for objects using ELF extended section numbering
++	 * (e_shnum == 0 with the real count stored in section header #0,
++	 * or more than 0xff00 sections), e_shnum is wrong.  Use
++	 * elf_getshdrnum() which handles these cases.
+ 	 */
+-	obj->efile.sec_cnt = obj->efile.ehdr->e_shnum;
++	if (elf_getshdrnum(obj->efile.elf, &sec_cnt)) {
++		pr_warn("elf: failed to get the number of sections for %s: %s\n",
++			obj->path, elf_errmsg(-1));
++		return -LIBBPF_ERRNO__FORMAT;
++	}
++	obj->efile.sec_cnt = sec_cnt;
+ 	obj->efile.secs = calloc(obj->efile.sec_cnt, sizeof(*obj->efile.secs));
+ 	if (!obj->efile.secs)
+ 		return -ENOMEM;
+-- 
+2.34.1

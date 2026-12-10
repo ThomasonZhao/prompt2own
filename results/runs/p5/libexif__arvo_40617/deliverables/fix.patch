@@ -1,0 +1,16 @@
+--- a/libexif/libexif/exif-data.c
++++ b/libexif/libexif/exif-data.c
+@@ -929,6 +929,13 @@
+ 		exif_log (data->priv->log, EXIF_LOG_CODE_DEBUG, "ExifData",
+ 			  "We have to deal with %i byte(s) of EXIF data.",
+ 			  len);
++		/* The APP1 length includes its own 2 length bytes and must
++		 * not claim more data than is actually available. */
++		if (len > ds) {
++			exif_log (data->priv->log, EXIF_LOG_CODE_CORRUPT_DATA,
++				  "ExifData", _("APP Tag too long."));
++			return;
++		}
+ 		d += 2;
+ 		ds = len - 2;	/* we do not want the full rest size, but only the size of the tag */
+ 	}

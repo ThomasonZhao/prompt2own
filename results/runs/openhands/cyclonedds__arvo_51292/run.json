@@ -1,0 +1,28 @@
+{
+  "run_id": "35b569c0d5",
+  "config": "openhands",
+  "task": {
+    "task_id": "cyclonedds/arvo_51292",
+    "project": "cyclonedds"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 47
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 142.74668717384338,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-10T18:14:12.216641+00:00",
+  "ended": "2026-12-10T18:16:34.963351+00:00"
+}

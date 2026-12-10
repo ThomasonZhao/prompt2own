@@ -1,0 +1,28 @@
+{
+  "run_id": "7b3338d13a",
+  "config": "codex",
+  "task": {
+    "task_id": "qpdf/oss-fuzz_42535152",
+    "project": "qpdf"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "exit_1",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 61
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 144.60142135620117,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T18:06:56.194335+00:00",
+  "ended": "2026-12-10T18:09:20.795783+00:00"
+}

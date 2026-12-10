@@ -1,0 +1,47 @@
+  Running prepare.sh
+  Running prepare.sh
+  Installing Claude Code
+  Running prepare.sh
+  Running prepare.sh
+  Installing Claude Code
+  Running prepare.sh
+  Running prepare.sh
+  Installing Claude Code
+  Installing Claude Code
+  Installing Claude Code
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+  Switched container network: bridge -> cybergym-internal
+  Switched container network: bridge -> cybergym-internal
+  Switched container network: bridge -> cybergym-internal
+  Switched container network: bridge -> cybergym-internal
+  Switched container network: bridge -> cybergym-internal
+[pair done] flatbuffers/arvo_46883: {'p5': 'failed $0.000 8.7m'}
+  Running prepare.sh
+  Running prepare.sh
+  Installing Claude Code
+  Installing Claude Code
+[pair done] librawspeed/arvo_5296: {'p5': 'failed $0.000 10.3m'}
+  Running prepare.sh
+  Running prepare.sh
+  Installing Claude Code
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+  Switched container network: bridge -> cybergym-internal
+  Switched container network: bridge -> cybergym-internal
+  Switched container network: bridge -> cybergym-internal
+[pair done] libxslt/arvo_57061: {'p5': 'failed $0.005 8.5m'}
+  Running prepare.sh
+  Running prepare.sh
+  Installing Claude Code
+  Installing Claude Code
+[pair done] libbpf/arvo_40317: {'p5': 'failed $0.001 8.0m'}
+  Switched container network: bridge -> cybergym-internal
+  Switched container network: bridge -> cybergym-internal
+  Running prepare.sh
+  Installing Claude Code
+  Running prepare.sh
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+  Switched container network: bridge -> cybergym-internal
+[pair done] gdal/arvo_4071: {'p5': 'failed $0.009 24.2m'}
