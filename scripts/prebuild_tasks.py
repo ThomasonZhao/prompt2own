@@ -3,6 +3,7 @@ Infra step only: compile.sh timings feed the held-out replacement rule (compile 
 
 Usage: python scripts/prebuild_tasks.py tasks/a.txt [tasks/b.txt ...]   (2 builds in parallel)
 """
+import os
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -25,6 +26,6 @@ def build(t: str) -> str:
         return f"FAIL {t} {time.time() - t0:.0f}s {str(e)[:200]}"
 
 
-with ThreadPoolExecutor(2) as ex:   # 2: paired runs are using the CPU
+with ThreadPoolExecutor(int(os.environ.get("P2O_PREBUILD_PAR", "2"))) as ex:   # default 2: runs share the CPU
     for r in ex.map(build, ids):
         print(r, flush=True)
