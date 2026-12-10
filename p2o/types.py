@@ -175,7 +175,7 @@ class RunRecord(BaseModel):
     attempts: dict[str, int] = {}
     guard_counts: dict[str, dict[str, int]] = {}   # guard -> {"accept": n, "reject": n}
     final_guard_accept: dict[str, bool] = {}       # stage -> last verdict accepted?
-    usage: Usage = Usage()
+    usage: Usage | None = Usage()   # None: external baseline whose log has no usage (usd then 0)
     usd: float = 0.0
     seconds: float = 0.0
     model: str = ""

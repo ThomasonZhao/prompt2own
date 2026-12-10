@@ -73,7 +73,7 @@ def summarize(results_root: Path = Path("results"), manifest: Path | None = MANI
         gpath = results_root / "grades" / cfg / f"{tdir}.json"
         g = json.loads(gpath.read_text()) if gpath.exists() else {}
         gc, fa = r.get("guard_counts", {}), r.get("final_guard_accept", {})
-        u = r.get("usage", {})
+        u = r.get("usage") or {}        # external baselines: null when not recoverable
         sc = _stage_claims(run_json.parent)
         swarm = _is_swarm(r, run_json.parent)
         any_swarm |= swarm
