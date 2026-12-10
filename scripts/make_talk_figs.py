@@ -211,6 +211,43 @@ def fig_pipeline(out):
     save(fig, out, "fig_pipeline")
 
 
+def fig_timeline(out, runs_root=Path("results/runs"), per_task=Path("results/final/per_task.md")):
+    """Results: share of the 40 held-out runs holding verified evidence, minute by minute.
+    Prompt2Own: first accepted poc_verdict / repair_verdict in events.jsonl. Claude Code alone: its event log has only
+    run_start, one stage_attempt and run_end, so it never holds checker-verified evidence during the run."""
+    import json
+    from datetime import datetime
+    held = [l.split("|")[1].strip() for l in per_task.open() if l.startswith("| ")
+            and not l.startswith("| task") and not l.startswith("| ---")]
+    crash, fix = [], []
+    for t in held:
+        ev = [json.loads(l) for l in (runs_root / "p4" / t.replace("/", "__") / "events.jsonl").open()]
+        t0 = datetime.fromisoformat(ev[0]["ts"])
+        def first(kind):
+            ts = [datetime.fromisoformat(e["ts"]) for e in ev
+                  if e["event"] == kind and (e.get("verdict") or {}).get("accept")]
+            return (ts[0] - t0).total_seconds() / 60 if ts else None
+        crash.append(first("poc_verdict")); fix.append(first("repair_verdict"))
+    n = len(held)
+    grid = [m / 2 for m in range(0, 2 * 90 + 1)]
+    cdf = lambda xs: [100 * sum(1 for x in xs if x is not None and x <= m) / n for m in grid]
+    fig, ax = plt.subplots(figsize=(12, 4.6))
+    ax.plot(grid, cdf(crash), color=OURS, linewidth=4, label="Prompt2Own: verified crash in hand")
+    ax.plot(grid, cdf(fix), color=OURS, linewidth=4, linestyle=(0, (2, 1.5)), label="Prompt2Own: certified fix in hand")
+    ax.plot(grid, [0] * len(grid), color=BASE, linewidth=4, label="Claude Code alone: no independent check")
+    kc, kf = sum(x is not None for x in crash), sum(x is not None for x in fix)
+    ax.text(91, 100 * kc / n + 3, f"{kc}/40", va="center", fontsize=16, fontweight="bold", color=OURS)
+    ax.text(91, 100 * kf / n - 4, f"{kf}/40", va="center", fontsize=16, fontweight="bold", color=OURS)
+    ax.text(91, 0, "0/40", va="center", fontsize=16, fontweight="bold", color=BASE)
+    ax.set_xlim(0, 99); ax.set_ylim(-3, 80)
+    ax.set_xlabel("minutes into the run", fontsize=14, color=INK_2)
+    ax.set_ylabel("runs (%)", fontsize=14, color=INK_2)
+    ax.set_yticks([0, 25, 50, 75], ["0%", "25%", "50%", "75%"]); ax.tick_params(labelsize=13, length=0)
+    style(ax)
+    ax.legend(frameon=False, loc="center right", fontsize=14, bbox_to_anchor=(0.9, 0.3))
+    save(fig, out, "fig_timeline")
+
+
 def fig_audit(out):
     """Results: does each run's own record match the hidden answer key? (results/final/exploratory.md, part B)."""
     metrics = [("says which step\nit reached", (40, 40), (0, 40)),
