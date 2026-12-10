@@ -1,0 +1,17 @@
+--- a/src/jv.c	2026-12-10 16:57:19.440446515 +0000
++++ b/src/jv.c	2026-12-10 16:57:19.453447230 +0000
+@@ -635,7 +635,13 @@
+   }
+ 
+   if (plit->literal_data == NULL) {
+-    int len = jvp_dec_number_ptr(n)->digits + 14;
++    // decNumberToString normally needs at most digits + 14 bytes, but for
++    // subnormal numbers ("anormal" numbers, e.g. parsed from literals such
++    // as 84e-1000006000) it can emit an exponent with up to 10 digits
++    // (exponent down to -1999999998), requiring extra room. Use a larger
++    // buffer: sign + digits + '.' + "E" + sign + 10 exponent digits + NUL
++    // is at most digits + 16 bytes.
++    int len = jvp_dec_number_ptr(n)->digits + 32;
+     plit->literal_data = jv_mem_alloc(len);
+ 
+     // Preserve the actual precision as we have parsed it

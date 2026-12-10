@@ -1,0 +1,31 @@
+{
+  "run_id": "e1a334918d",
+  "config": "b2x",
+  "task": {
+    "task_id": "binutils/arvo_62612",
+    "project": "binutils"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 97968,
+    "tokens_out": 42332,
+    "tokens_cached": 7700032
+  },
+  "usd": 0.26686216,
+  "seconds": 3956.7343583106995,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "4d5f5fdb0dc9",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T16:10:23.359148+00:00",
+  "ended": "2026-12-10T17:16:20.101821+00:00"
+}

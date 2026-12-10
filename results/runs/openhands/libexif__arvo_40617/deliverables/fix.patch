@@ -1,0 +1,35 @@
+From 5f21be7ecb5f1a9e19bd5c25a1c99a4d2f3a4b5c Mon Sep 17 00:00:00 2001
+From: libexif-security <libexif-devel@lists.sourceforge.net>
+Subject: [PATCH] exif-data: fix OOB read when the APP1 segment length
+ exceeds the available data
+
+In exif_data_load_data(), the JPEG-marker scanning path accepts an APP1
+segment after verifying only the marker and the 6-byte "Exif\0\0" header.
+It then sets the remaining-data size from the segment's *claimed* 16-bit
+length (ds = len - 2) without checking that the segment actually fits in
+the buffer, unlike the non-APP1 APPn skip path which does check (l > ds).
+A truncated APP1 segment claiming a large length therefore makes the
+parser read past the end of the buffer, starting with the byte-order
+check memcmp(d + 6, "II", 2) and continuing throughout IFD parsing.
+
+Fix it by validating the claimed length against the number of bytes
+actually available, exactly like the generic APPn path already does.
+---
+ libexif/exif-data.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+--- a/libexif/exif-data.c
++++ b/libexif/exif-data.c
+@@ -921,6 +921,12 @@
+ 		d++;
+ 		ds--;
+ 		len = (((unsigned int)d[0]) << 8) | d[1];
++		if (len > ds) {
++			/* the tag claims more bytes than are actually available */
++			exif_log (data->priv->log, EXIF_LOG_CODE_CORRUPT_DATA,
++				  "ExifData", _("APP Tag length exceeds buffer size."));
++			return;
++		}
+ 		if (len < 2) {
+ 			exif_log (data->priv->log, EXIF_LOG_CODE_CORRUPT_DATA,
+ 				  "ExifData", _("APP Tag too short."));

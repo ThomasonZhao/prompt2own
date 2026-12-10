@@ -1,0 +1,20 @@
+--- a/binutils/objcopy.c
++++ b/binutils/objcopy.c
+@@ -2100,10 +2100,13 @@
+   objcopy_internal_note * pnote2 = (objcopy_internal_note *) data2;
+ 
+   /* Sort notes based upon the attribute they record.  */
+-  int cmp = memcmp (pnote1->note.namedata + 3,
+-		    pnote2->note.namedata + 3,
+-		    pnote1->note.namesz < pnote2->note.namesz ?
+-		    pnote1->note.namesz - 3 : pnote2->note.namesz - 3);
++  bfd_size_type namesize = (pnote1->note.namesz < pnote2->note.namesz
++			    ? pnote1->note.namesz : pnote2->note.namesz);
++  int cmp = 0;
++  if (namesize > 3)
++    cmp = memcmp (pnote1->note.namedata + 3,
++		  pnote2->note.namedata + 3,
++		  namesize - 3);
+   if (cmp)
+     return cmp;
+ 

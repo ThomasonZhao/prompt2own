@@ -1,0 +1,32 @@
+{
+  "run_id": "ac9db6b315",
+  "config": "codex",
+  "task": {
+    "task_id": "lcms/arvo_42227",
+    "project": "lcms"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 400
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 255852,
+    "tokens_out": 12829,
+    "tokens_cached": 2751616
+  },
+  "usd": 0.12734078,
+  "seconds": 441.0652494430542,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T12:18:02.197994+00:00",
+  "ended": "2026-12-10T12:25:23.263268+00:00"
+}

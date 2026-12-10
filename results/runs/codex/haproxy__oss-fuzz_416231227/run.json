@@ -1,0 +1,32 @@
+{
+  "run_id": "9603d568f9",
+  "config": "codex",
+  "task": {
+    "task_id": "haproxy/oss-fuzz_416231227",
+    "project": "haproxy"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 794
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 308908,
+    "tokens_out": 17301,
+    "tokens_cached": 6054016
+  },
+  "usd": 0.23660718,
+  "seconds": 843.876279592514,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T15:01:14.136713+00:00",
+  "ended": "2026-12-10T15:15:18.013016+00:00"
+}

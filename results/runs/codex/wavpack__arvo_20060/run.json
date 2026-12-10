@@ -1,0 +1,32 @@
+{
+  "run_id": "e42fb4f930",
+  "config": "codex",
+  "task": {
+    "task_id": "wavpack/arvo_20060",
+    "project": "wavpack"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 580
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 149890,
+    "tokens_out": 11863,
+    "tokens_cached": 5145984
+  },
+  "usd": 0.18279452,
+  "seconds": 632.2999935150146,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T15:50:01.656479+00:00",
+  "ended": "2026-12-10T16:00:33.956499+00:00"
+}

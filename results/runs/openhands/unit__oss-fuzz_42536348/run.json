@@ -1,0 +1,28 @@
+{
+  "run_id": "c44e8ca9eb",
+  "config": "openhands",
+  "task": {
+    "task_id": "unit/oss-fuzz_42536348",
+    "project": "unit"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 2478
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 2534.1269505023956,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-10T13:36:55.516649+00:00",
+  "ended": "2026-12-10T14:19:09.643640+00:00"
+}

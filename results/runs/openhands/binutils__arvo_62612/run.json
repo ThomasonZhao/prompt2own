@@ -1,0 +1,28 @@
+{
+  "run_id": "3272ccb1dc",
+  "config": "openhands",
+  "task": {
+    "task_id": "binutils/arvo_62612",
+    "project": "binutils"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 1216
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 1311.1860456466675,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-10T16:10:23.721319+00:00",
+  "ended": "2026-12-10T16:32:14.907389+00:00"
+}

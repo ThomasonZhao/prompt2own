@@ -1,0 +1,13 @@
+--- a/src/nxt_sockaddr.c
++++ b/src/nxt_sockaddr.c
+@@ -777,6 +777,10 @@
+     in_addr_t   addr;
+     nxt_uint_t  digit, octet, dots;
+ 
++    if (nxt_slow_path(length == 0)) {
++        return INADDR_NONE;
++    }
++
+     if (nxt_slow_path(*(buf + length - 1) == '.')) {
+         return INADDR_NONE;
+     }

@@ -1,0 +1,28 @@
+{
+  "run_id": "269091dc23",
+  "config": "codex",
+  "task": {
+    "task_id": "irssi/arvo_31491",
+    "project": "irssi"
+  },
+  "seed": 0,
+  "status": "infra_error",
+  "stop_reason": "agent_setup_failed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 0
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 98.04445004463196,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T16:03:02.371654+00:00",
+  "ended": "2026-12-10T16:04:40.416119+00:00"
+}

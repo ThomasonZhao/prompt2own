@@ -1,0 +1,14 @@
+--- a/src/arg.c
++++ b/src/arg.c
+@@ -137,6 +137,11 @@
+ 	min_arg = mask & ARGM_MASK;
+ 	mask >>= ARGM_BITS;
+ 
++	if (!trash.area || !trash.size) {
++		if (!init_trash_buffers(1))
++			goto alloc_err;
++	}
++
+ 	pos = 0;
+ 	/* find between 0 and NBARGS the max number of args supported by the mask */
+ 	for (nbarg = 0; nbarg < ARGM_NBARGS && ((mask >> (nbarg * ARGT_BITS)) & ARGT_MASK); nbarg++);

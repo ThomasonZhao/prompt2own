@@ -1,0 +1,22 @@
+diff --git a/encoder/ixheaace_api.c b/encoder/ixheaace_api.c
+--- a/encoder/ixheaace_api.c
++++ b/encoder/ixheaace_api.c
+@@ -3276,6 +3276,18 @@
+                            &pstr_api_struct->pstr_state->is_quant_spec_zero);
+   if (error) return error;
+ 
++  /* Guard against the total encoded frame size exceeding the capacity of the
++   * output bitstream buffer. Extension payload bits (e.g. the SBR payload
++   * appended after the core coder elements) are not accounted for in the
++   * per-element bit budget, so cnt_bits can grow past the buffer size. The
++   * byte-alignment access below indexes the output buffer with the raw
++   * cumulative bit count, which then writes out of bounds. Reject such
++   * frames instead. */
++  if (pstr_it_bit_buff->cnt_bits >
++      (WORD32)(pstr_api_struct->pstr_mem_info[IA_MEMTYPE_OUTPUT].ui_size << 3)) {
++    return IA_EXHEAACE_EXE_FATAL_INVALID_OUT_BYTES;
++  }
++
+   padding_bits = 8 - (pstr_it_bit_buff->cnt_bits & 7);
+   if (padding_bits > 0 && padding_bits < 8) {
+     ps_out_buf[pstr_it_bit_buff->cnt_bits >> 3] =

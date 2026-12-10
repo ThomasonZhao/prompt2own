@@ -1,0 +1,39 @@
+From 6b5a1d0f2c3e4a5b6c7d8e9f0a1b2c3d4e5f6a7b Mon Sep 17 00:00:00 2001
+From: openhands <openhands@all-hands.dev>
+Date: Wed, 10 Dec 2025 12:00:00 +0000
+Subject: [PATCH] rtsp: fix crash on zero-length RTP interleaved packets
+
+An interleaved RTP frame with a zero length payload ("$" + channel +
+0x00 0x00) made rtspc->rtp_len equal the length of the already buffered
+frame header (4 bytes). When RTP_PARSE_DATA was then entered, the
+DEBUGASSERT(rtp_len < rtspc->rtp_len) tripped, aborting the process.
+
+Handle a zero length payload in RTP_PARSE_LEN by treating the frame as
+complete and delivering it right away, so RTP_PARSE_DATA is never
+entered with an empty payload.
+
+Reported-by: OSS-Fuzz
+---
+ lib/rtsp.c | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/lib/rtsp.c b/lib/rtsp.c
+index 26f4735..0f8e07b 100644
+--- a/lib/rtsp.c
++++ b/lib/rtsp.c
+@@ -726,6 +726,15 @@
+         break;
+       rtp_buf = Curl_dyn_ptr(&rtspc->buf);
+       rtspc->rtp_len = RTP_PKT_LENGTH(rtp_buf) + 4;
++      if(rtspc->rtp_len == 4) {
++        /* a zero length payload means the message is already complete */
++        result = rtp_client_write(data, rtp_buf, rtspc->rtp_len);
++        Curl_dyn_free(&rtspc->buf);
++        rtspc->state = RTP_PARSE_SKIP;
++        if(result)
++          goto out;
++        break;
++      }
+       rtspc->state = RTP_PARSE_DATA;
+       break;
+     }

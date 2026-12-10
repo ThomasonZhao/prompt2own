@@ -1,0 +1,31 @@
+{
+  "run_id": "7ebddedd5a",
+  "config": "b2x",
+  "task": {
+    "task_id": "jq/arvo_64574",
+    "project": "jq"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 59174,
+    "tokens_out": 25424,
+    "tokens_cached": 2507008
+  },
+  "usd": 0.09679834,
+  "seconds": 789.0690217018127,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "0ed885f76e35",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T16:48:18.469305+00:00",
+  "ended": "2026-12-10T17:01:27.547457+00:00"
+}

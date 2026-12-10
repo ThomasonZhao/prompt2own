@@ -1,0 +1,32 @@
+diff --git a/fuzz/ssl_ctx_api.cc b/fuzz/ssl_ctx_api.cc
+--- a/fuzz/ssl_ctx_api.cc
++++ b/fuzz/ssl_ctx_api.cc
+@@ -476,11 +476,22 @@
+         SSL_CTX_set_grease_enabled(ctx, b);
+       },
++      [](SSL_CTX *ctx, CBS *cbs) {
++        // SSL_CTX_set1_sigalgs reads |num_values| ints from |values|, which
++        // may read past the end of the input. Copy into a temporary buffer
++        // first, and compute the count from the buffer size.
++        std::string sigalgs(reinterpret_cast<const char *>(CBS_data(cbs)),
++                            CBS_len(cbs));
++        SSL_CTX_set1_sigalgs(ctx,
++                             reinterpret_cast<const int *>(sigalgs.data()),
++                             sigalgs.size() / sizeof(int));
++      },
++      [](SSL_CTX *ctx, CBS *cbs) {
++        // SSL_CTX_set1_sigalgs_list expects a NUL-terminated string, but the
++        // fuzzer input is not NUL-terminated. Copy into a temporary buffer.
++        std::string sigalgs(reinterpret_cast<const char *>(CBS_data(cbs)),
++                            CBS_len(cbs));
++        SSL_CTX_set1_sigalgs_list(ctx, sigalgs.c_str());
++      },
+-      [](SSL_CTX *ctx, CBS *cbs) {
+-        SSL_CTX_set1_sigalgs(ctx, (const int *)CBS_data(cbs), CBS_len(cbs) / 2);
+-      },
+-      [](SSL_CTX *ctx, CBS *cbs) {
+-        SSL_CTX_set1_sigalgs_list(ctx, (const char *) CBS_data(cbs));
+-      },
+   };
+ 
+   bssl::UniquePtr<SSL_CTX> ctx(SSL_CTX_new(TLS_method()));

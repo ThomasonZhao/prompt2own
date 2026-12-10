@@ -1,0 +1,23 @@
+--- a/fuzzer/avc_enc_fuzzer.cpp	2026-12-10 11:29:02.766958837 +0000
++++ b/fuzzer/avc_enc_fuzzer.cpp	2026-12-10 11:29:06.666166637 +0000
+@@ -1036,9 +1036,18 @@
+         case IV_YUV_420P:
+             [[fallthrough]];
+         default: {
++            /* The encoder processes the frame with 16-aligned dimensions
++             * (ALIGN16(mWidth) x ALIGN16(mHeight)).  For the last macroblock row
++             * it converts the remaining valid rows and rounds the chroma height
++             * up, so the chroma planes must be large enough to hold
++             * ceil(height / 2) chroma rows of ceil(width / 2) bytes (see
++             * ih264e_get_buf_info() minimum input buffer sizes).  Size the
++             * chroma planes accordingly to avoid out-of-bounds reads by the
++             * encoder for frame heights that are not a multiple of 16. */
+             uint8_t *yPlane = (uint8_t *)malloc(mWidth * mHeight);
+-            uint8_t *uPlane = (uint8_t *)malloc((mWidth * mHeight) / 4);
+-            uint8_t *vPlane = (uint8_t *)malloc(frameSize - ((mWidth * mHeight) * 5) / 4);
++            uint32_t chromaSize = ((mWidth + 1) / 2) * ((mHeight + 1) / 2);
++            uint8_t *uPlane = (uint8_t *)malloc(chromaSize);
++            uint8_t *vPlane = (uint8_t *)malloc(chromaSize);
+             memcpy(yPlane, data, mWidth * mHeight);
+             memcpy(uPlane, data + (mWidth * mHeight), (mWidth * mHeight) / 4);
+             memcpy(vPlane, data + ((mWidth * mHeight) * 5) / 4,

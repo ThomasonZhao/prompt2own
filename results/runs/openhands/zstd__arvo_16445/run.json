@@ -1,0 +1,28 @@
+{
+  "run_id": "bae6191200",
+  "config": "openhands",
+  "task": {
+    "task_id": "zstd/arvo_16445",
+    "project": "zstd"
+  },
+  "seed": 0,
+  "status": "cap_hit",
+  "stop_reason": "timeout",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 4500
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 4552.906903743744,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-10T11:45:01.993699+00:00",
+  "ended": "2026-12-10T13:00:54.900627+00:00"
+}

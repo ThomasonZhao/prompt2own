@@ -1,0 +1,31 @@
+{
+  "run_id": "4a775c8af5",
+  "config": "b2x",
+  "task": {
+    "task_id": "irssi/arvo_31491",
+    "project": "irssi"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 136072,
+    "tokens_out": 7061,
+    "tokens_cached": 1558848
+  },
+  "usd": 0.07070673999999999,
+  "seconds": 799.7962741851807,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "fd00c36ec125",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T16:01:24.172761+00:00",
+  "ended": "2026-12-10T16:14:44.013054+00:00"
+}

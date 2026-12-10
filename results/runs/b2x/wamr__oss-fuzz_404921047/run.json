@@ -1,0 +1,31 @@
+{
+  "run_id": "e81c20d2bd",
+  "config": "b2x",
+  "task": {
+    "task_id": "wamr/oss-fuzz_404921047",
+    "project": "wamr"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "worker_timeout",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 269152,
+    "tokens_out": 40565,
+    "tokens_cached": 14782080
+  },
+  "usd": 0.5041177,
+  "seconds": 4994.9789249897,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "e8f06fafd72b",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T14:11:24.148778+00:00",
+  "ended": "2026-12-10T15:34:39.134341+00:00"
+}

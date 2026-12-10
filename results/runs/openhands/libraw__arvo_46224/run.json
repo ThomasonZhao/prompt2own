@@ -1,0 +1,28 @@
+{
+  "run_id": "4f3b073ddb",
+  "config": "openhands",
+  "task": {
+    "task_id": "libraw/arvo_46224",
+    "project": "libraw"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 1017
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 1079.4199740886688,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-10T11:01:11.107943+00:00",
+  "ended": "2026-12-10T11:19:10.527966+00:00"
+}

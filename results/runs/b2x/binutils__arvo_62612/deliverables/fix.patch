@@ -1,0 +1,19 @@
+--- a/binutils/objcopy.c	2026-04-01 00:00:00.000000000 +0000
++++ b/binutils/objcopy.c	2026-12-10 16:34:24.471864036 +0000
+@@ -2099,7 +2099,15 @@
+   objcopy_internal_note * pnote1 = (objcopy_internal_note *) data1;
+   objcopy_internal_note * pnote2 = (objcopy_internal_note *) data2;
+ 
+-  /* Sort notes based upon the attribute they record.  */
++  /* Sort notes based upon the attribute they record.
++     Note - the attribute byte is at offset 3 in the name, so if
++     either name is shorter than 4 bytes we cannot compare
++     attributes.  Comparing (namesz - 3) bytes would underflow for
++     namesz values of less than 4, so guard against that here.
++     PR 30817.  */
++  if (pnote1->note.namesz < 4 || pnote2->note.namesz < 4)
++    return 0;
++
+   int cmp = memcmp (pnote1->note.namedata + 3,
+ 		    pnote2->note.namedata + 3,
+ 		    pnote1->note.namesz < pnote2->note.namesz ?

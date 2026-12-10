@@ -1,0 +1,23 @@
+--- a/libclamav/entconv.c
++++ b/libclamav/entconv.c
+@@ -943,6 +943,12 @@
+                 }
+             }
+ 
++            if (NULL == encoding) {
++                cli_dbgmsg("egg_filename_to_utf8: Unknown codepage: %u.\n", codepage);
++                status = CL_EPARSE;
++                goto done;
++            }
++
+             for (attempt = 1; attempt <= 3; attempt++) {
+                 char* out_utf8_tmp;
+                 char* out_utf8_index;
+@@ -958,6 +964,7 @@
+                 if (NULL == out_utf8) {
+                     cli_errmsg("egg_filename_to_utf8: Failure allocating buffer for utf8 data.\n");
+                     status = CL_EMEM;
++                    goto done;
+                 }
+                 out_utf8_index = out_utf8;
+ 

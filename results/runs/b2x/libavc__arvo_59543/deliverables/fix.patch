@@ -1,0 +1,46 @@
+--- a/encoder/ih264e_utils.c
++++ b/encoder/ih264e_utils.c
+@@ -1960,6 +1960,29 @@
+             ps_proc->ps_cur_mv_buf = ps_mv_buf;
+ 
+             /*
++             * A picture can be scheduled for inter coding before all of its
++             * reference pictures are available in the reference set (e.g. a
++             * B picture whose forward reference has not been coded yet). In
++             * that case the reference scan above leaves entries of
++             * aps_ref_pic[] as NULL, which are dereferenced unconditionally
++             * below (and while motion estimation runs). Substitute a valid
++             * picture buffer for every missing reference, mirroring the dummy
++             * handling used for aps_mv_buf above.
++             */
++            if (NULL == aps_ref_pic[PRED_L0])
++            {
++                aps_ref_pic[PRED_L0] =
++                                (NULL != aps_ref_pic[PRED_L1]) ?
++                                                aps_ref_pic[PRED_L1] : ps_cur_pic;
++            }
++            if (NULL == aps_ref_pic[PRED_L1])
++            {
++                aps_ref_pic[PRED_L1] =
++                                (NULL != aps_ref_pic[PRED_L0]) ?
++                                                aps_ref_pic[PRED_L0] : ps_cur_pic;
++            }
++
++            /*
+              * pointer to ref picture
+              * 0    : Temporal back reference
+              * 1    : Temporal forward reference
+--- a/encoder/ih264e_me.c
++++ b/encoder/ih264e_me.c
+@@ -1432,7 +1432,10 @@
+         i4_tb = CLIP3(-128, 127, i4_tb);
+         i4_td = CLIP3(-128, 127, i4_td);
+ 
+-        i4_tx = ( 16384 + ABS( i4_td / 2 ) ) / i4_td ;
++        /* i4_td can be zero if both reference pictures happen to have the
++         * same absolute POC (e.g. duplicate reference buffers). Guard the
++         * division to avoid a division-by-zero crash. */
++        i4_tx = i4_td ? (( 16384 + ABS( i4_td / 2 ) ) / i4_td) : 0 ;
+         i4_dist_scale_factor =  CLIP3( -1024, 1023, ( i4_tb * i4_tx + 32 ) >> 6 );
+ 
+         /* Motion vectors taken in full pel resolution , hence  -> (& 0xfffc) operation */

@@ -1,0 +1,14 @@
+--- a/src/cmscgats.c
++++ b/src/cmscgats.c
+@@ -2203,6 +2203,10 @@ cmsBool ParseIT8(cmsIT8* it8, cmsBool nosheet)
+                     if (!DataSection(it8)) return FALSE;
+
+                     if (it8 -> sy != SEOF) {
+
++                            if (it8->TablesCount >= MAXTABLES) {
++                                return SynError(it8, "Too many tables");
++                            }
++
+                             AllocTable(it8);
+                             it8 ->nTable = it8 ->TablesCount - 1;
+

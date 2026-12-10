@@ -1,0 +1,17 @@
+--- a/src/arg.c
++++ b/src/arg.c
+@@ -123,6 +123,14 @@
+ 
+ 	*argp = NULL;
+ 
++	/* The trash buffer is expected to have been initialized by haproxy's
++	 * init stages, but the parser may also be invoked without them (e.g.
++	 * from an external driver). Make sure it is usable here, as copying
++	 * an argument into a NULL or empty buffer would overflow it.
++	 */
++	if (!trash.area || trash.size < 2)
++		chunk_init(&trash, my_realloc2(trash.area, 1024), 1024);
++
+ 	empty = 0;
+ 	if (!len || *in != '(') {
+ 		/* it's already not for us, stop here */

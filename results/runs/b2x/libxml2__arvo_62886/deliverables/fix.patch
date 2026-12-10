@@ -1,0 +1,21 @@
+--- a/libxml2/dict.c
++++ b/libxml2/dict.c
+@@ -520,6 +520,18 @@ xmlDictFindEntry(const xmlDict *dict, const xmlChar *prefix,
+     unsigned mask, pos, displ;
+     int found = 0;
+ 
++    /*
++     * Guard against lookups into a dictionary that was never grown:
++     * xmlDictLookupInternal() also probes the read-only subdict, which
++     * can be empty (size == 0, table == NULL). With size == 0 the mask
++     * computation below underflows (0u - 1) and indexing the NULL table
++     * results in an out-of-bounds read. Report "not found" instead.
++     */
++    if (dict->size == 0) {
++        *pfound = 0;
++        return(NULL);
++    }
++
+     mask = dict->size - 1;
+     pos = hashValue & mask;
+     entry = &dict->table[pos];

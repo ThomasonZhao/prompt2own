@@ -1,0 +1,15 @@
+diff --git a/glib/gdatetime.c b/glib/gdatetime.c
+index a2409f4..d6a7a69 100644
+--- a/glib/gdatetime.c
++++ b/glib/gdatetime.c
+@@ -1585,7 +1585,9 @@ g_date_time_new (GTimeZone *tz,
+       day < 1 || day > days_in_months[GREGORIAN_LEAP (year)][month] ||
+       hour < 0 || hour > 23 ||
+       minute < 0 || minute > 59 ||
+-      seconds < 0.0 || seconds >= 60.0)
++      /* NaN compares false against both bounds, so reject it explicitly
++       * using the De Morgan dual of the valid-range check */
++      !(seconds >= 0.0 && seconds < 60.0))
+     return NULL;
+ 
+   datetime = g_date_time_alloc (tz);

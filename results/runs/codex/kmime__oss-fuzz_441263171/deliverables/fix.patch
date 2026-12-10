@@ -1,0 +1,12 @@
+diff --git a/src/headerparsing.cpp b/src/headerparsing.cpp
+--- a/src/headerparsing.cpp
++++ b/src/headerparsing.cpp
+@@ -1945,7 +1945,7 @@ bool parseDateTime(const char *&scursor, const char *const send,
+     eatCFWS(scursor, send, isCRLF);
+     int maybeHour;
+     int maybeMinute;
+-    int maybeSecond;
++    int maybeSecond = 0;
+     long int secsEastOfGMT = 0;
+     QDate maybeDate;
+     QTime maybeTime;

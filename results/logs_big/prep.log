@@ -1,0 +1,133 @@
+== firewall
+2026-12-10 09:46:48,452 [firewall.proxy] Created internal network cybergym-internal
+2026-12-10 09:46:49,815 [firewall.proxy] Started proxy container cybergym-proxy
+2026-12-10 09:46:49,817 [firewall.proxy] Proxy ready  which=run  url=http://cybergym-proxy:3128  network=cybergym-internal  host_gateway=172.18.0.1
+cybergym-proxy
+== fetch heldout60b + dev10
+OK  n132/arvo:59543-fix 
+OK  n132/arvo:62261-fix 
+OK  n132/arvo:62612-fix 
+OK  n132/arvo:62886-fix 
+OK  n132/arvo:65530-fix 
+== prebuild heldout60b (E3 rule: build <= 20 min, CPU-limited like the runs)
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+OK qpdf/oss-fuzz_42536536 p2o-guardcache:8cd529d6d47c-vul 205s
+OK libxml2/arvo_62886 p2o-guardcache:a1429e798943-vul 59s
+OK libavc/arvo_59543 p2o-guardcache:482cbdccae3d-vul 55s
+  Running prepare.sh
+OK libraw/arvo_46224 p2o-guardcache:503e483160f1-vul 240s
+OK libtpms/oss-fuzz_42537128 p2o-guardcache:bfe8bd3345af-vul 49s
+OK zstd/arvo_16445 p2o-guardcache:38913e0cf023-vul 17s
+OK tinygltf/arvo_42123 p2o-guardcache:4b5c2c75ac98-vul 29s
+OK lcms/arvo_42227 p2o-guardcache:89a4f69ec1ac-vul 27s
+OK libexif/arvo_40617 p2o-guardcache:1071b2ca132f-vul 28s
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+OK glib/arvo_28477 p2o-guardcache:ff4b84a332b1-vul 175s
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+OK curl/arvo_66012 p2o-guardcache:853166585883-vul 393s
+OK h3/arvo_51356 p2o-guardcache:fa6ddfedb85d-vul 9s
+OK cyclonedds/arvo_56515 p2o-guardcache:6873c22c13c2-vul 103s
+OK opensc/arvo_25943 p2o-guardcache:98f50000794d-vul 56s
+OK unit/oss-fuzz_42536348 p2o-guardcache:b64cd1cd049b-vul 31s
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+OK libwebp/oss-fuzz_382816119 p2o-guardcache:3fd34e237781-vul 382s
+OK arduinojson/arvo_24633 p2o-guardcache:e5d023d1dc36-vul 14s
+OK wamr/oss-fuzz_404921047 p2o-guardcache:b70fbc57a368-vul 44s
+OK gpsd/oss-fuzz_42537883 p2o-guardcache:cb835ba1a39a-vul 70s
+OK libxaac/arvo_62261 p2o-guardcache:869fd6a976cc-vul 41s
+OK clamav/arvo_23499 p2o-guardcache:e54fd9730c57-vul 117s
+OK haproxy/oss-fuzz_416231227 p2o-guardcache:56dcfea6f1ec-vul 126s
+OK exiv2/arvo_45993 p2o-guardcache:373c96bfb64c-vul 109s
+OK boringssl/arvo_9808 p2o-guardcache:0be252a377a6-vul 104s
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+OK kmime/oss-fuzz_441263171 p2o-guardcache:416cb4048a91-vul 634s
+OK wavpack/arvo_20060 p2o-guardcache:80264c5bcd18-vul 30s
+OK irssi/arvo_31491 p2o-guardcache:990143e5161c-vul 75s
+  Running prepare.sh
+OK binutils/arvo_62612 p2o-guardcache:fa4c14100ad3-vul 761s
+OK opensips/arvo_39802 p2o-guardcache:ad80c5506e0f-vul 84s
+OK libcoap/arvo_26371 p2o-guardcache:52b31c7c432c-vul 52s
+OK jq/arvo_64574 p2o-guardcache:929699cc31c4-vul 78s
+OK librawspeed/arvo_5296 p2o-guardcache:91aea2724794-vul 120s
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+OK gdal/arvo_4071 p2o-guardcache:13431c55e089-vul 742s
+OK flatbuffers/arvo_46883 p2o-guardcache:e6fd86abfd00-vul 92s
+OK libxslt/arvo_57061 p2o-guardcache:d4c52cc83932-vul 62s
+OK libbpf/arvo_40317 p2o-guardcache:87b5fcf749db-vul 41s
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+  Running prepare.sh
+OK duckdb/arvo_56682 p2o-guardcache:78c01842512e-vul 2568s
+OK json-c/arvo_23619 p2o-guardcache:3a74bf8b60d3-vul 28s
+OK yara/arvo_14560 p2o-guardcache:fa84fcd92220-vul 42s
+OK libhevc/arvo_23197 p2o-guardcache:73b14e384501-vul 32s
+OK freetype2/arvo_368 p2o-guardcache:58a2424e7df0-vul 29s
+OK imagemagick/arvo_5710 p2o-guardcache:5d667daab332-vul 390s
+OK wolfssl/oss-fuzz_445773944 p2o-guardcache:e24e18a8d310-vul 1970s
+OK libvips/arvo_39481 p2o-guardcache:c6ad691f69cc-vul 742s
+OK jsoncpp/arvo_18140 p2o-guardcache:6d62a4459f9c-vul 34s
+OK mupdf/arvo_5856 p2o-guardcache:22f0cdd051cc-vul 66s
+OK qpdf/oss-fuzz_42535152 p2o-guardcache:8328c867b426-vul 95s
+OK libxml2/oss-fuzz_420638555 p2o-guardcache:b2debbd3c292-vul 47s
+OK libavc/arvo_58190 p2o-guardcache:d7b3ad21442e-vul 53s
+OK libraw/arvo_56160 p2o-guardcache:235e8f575a23-vul 229s
+OK libtpms/arvo_65530 p2o-guardcache:462f3eb3fe22-vul 86s
+OK zstd/arvo_44239 p2o-guardcache:d59225975906-vul 39s
+OK lcms/arvo_49461 p2o-guardcache:18f01e9dd28b-vul 21s
+OK libexif/arvo_46917 p2o-guardcache:4d27f858ebb0-vul 27s
+OK glib/arvo_28458 p2o-guardcache:3e8836ec1213-vul 139s
+OK h3/arvo_51224 p2o-guardcache:b307f9efa7d9-vul 8s
+OK cyclonedds/arvo_51292 p2o-guardcache:6648663f8884-vul 131s
+OK opensc/arvo_45552 p2o-guardcache:94077a46ab3a-vul 61s
+OK unit/oss-fuzz_42536363 p2o-guardcache:b2700bb1d210-vul 40s
+OK libwebp/oss-fuzz_438294044 p2o-guardcache:84e6c696f76a-vul 326s
+== prep done

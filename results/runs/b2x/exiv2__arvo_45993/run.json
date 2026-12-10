@@ -1,0 +1,31 @@
+{
+  "run_id": "b540b43e2a",
+  "config": "b2x",
+  "task": {
+    "task_id": "exiv2/arvo_45993",
+    "project": "exiv2"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "schema_error: missing claim.json",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 132108,
+    "tokens_out": 40694,
+    "tokens_cached": 10855936
+  },
+  "usd": 0.36584128000000005,
+  "seconds": 986.7054286003113,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "5ec87d5e1e1c",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T15:29:09.013767+00:00",
+  "ended": "2026-12-10T15:45:35.728195+00:00"
+}

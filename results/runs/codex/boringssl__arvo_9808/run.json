@@ -1,0 +1,32 @@
+{
+  "run_id": "f654eb228c",
+  "config": "codex",
+  "task": {
+    "task_id": "boringssl/arvo_9808",
+    "project": "boringssl"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 263
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 79969,
+    "tokens_out": 7437,
+    "tokens_cached": 1220800
+  },
+  "usd": 0.05233785,
+  "seconds": 321.56661915779114,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T15:34:39.561996+00:00",
+  "ended": "2026-12-10T15:40:01.128640+00:00"
+}

@@ -1,0 +1,28 @@
+{
+  "run_id": "f0aae968f4",
+  "config": "codex",
+  "task": {
+    "task_id": "clamav/arvo_23499",
+    "project": "clamav"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 1642
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 1694.391407251358,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T14:56:17.174000+00:00",
+  "ended": "2026-12-10T15:24:31.565435+00:00"
+}

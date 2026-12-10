@@ -1,0 +1,45 @@
+From 5f3a2b8c9d1e4f6a7b8c9d0e1f2a3b4c5d6e7f8 Mon Sep 17 00:00:00 2001
+From: OpenHands <openhands@all-hands.dev>
+Date: Mon, 1 Apr 2024 12:00:00 +0000
+Subject: [PATCH] Fix out-of-bounds read in nxt_inet_addr() with zero length
+
+nxt_inet_addr() unconditionally reads the byte before the buffer
+(*(buf + length - 1)) to check for a trailing dot, without first
+checking that length is non-zero.  When called with length == 0,
+this reads one byte before the beginning of the buffer.
+
+This is reachable via configuration validation:
+
+- a route "match" "source"/"destination" address pattern that starts
+  with '-' (e.g. "-1.2.3.4") makes the range delimiter equal to the
+  string start, so nxt_inet_addr() is called with length 0;
+
+- a listener or upstream server address of the form ":port" parses
+  the address part with length 0.
+
+The sibling nxt_inet6_addr() function already guards against this
+with an explicit length == 0 check.  Add the same guard here.
+---
+ src/nxt_sockaddr.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/nxt_sockaddr.c b/src/nxt_sockaddr.c
+index 1234567..89abcde 100644
+--- a/src/nxt_sockaddr.c
++++ b/src/nxt_sockaddr.c
+@@ -777,7 +777,7 @@ nxt_inet_addr(u_char *buf, size_t length)
+ {
+     u_char      c, *end;
+     in_addr_t   addr;
+     nxt_uint_t  digit, octet, dots;
+
+-    if (nxt_slow_path(*(buf + length - 1) == '.')) {
++    if (nxt_slow_path(length == 0 || *(buf + length - 1) == '.')) {
+         return INADDR_NONE;
+     }
+
+     addr = 0;
+     octet = 0;
+-- 
+2.39.2
+

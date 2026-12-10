@@ -1,0 +1,20 @@
+diff --git a/encoder/ih264e_utils.c b/encoder/ih264e_utils.c
+index 0000000000..0000000000 100644
+@@ -1668,6 +1668,17 @@
+         }
+ 
+         /*
++         * A non-I picture must have the complete set of references expected by
++         * the inter prediction code.  A B picture can be dequeued before both
++         * reference lists have been filled.
++         */
++        if ((*pic_type != PIC_IDR) && (*pic_type != PIC_I)
++                        && ((!aps_ref_pic[PRED_L0]) || (!aps_ref_pic[PRED_L1])))
++        {
++            return IH264E_NUM_REF_UNSUPPORTED;
++        }
++
++        /*
+          * Mark all reference pic with unused buffers to be free
+          * We need this step since each one, ie ref, recon io etc only unset their
+          * respective flags. Hence we need to combine togather and mark the ref set

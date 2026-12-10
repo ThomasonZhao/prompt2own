@@ -1,0 +1,28 @@
+{
+  "run_id": "e629d13a9d",
+  "config": "openhands",
+  "task": {
+    "task_id": "irssi/arvo_31491",
+    "project": "irssi"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 282
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 416.46081948280334,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-10T16:01:24.529399+00:00",
+  "ended": "2026-12-10T16:08:20.990243+00:00"
+}
