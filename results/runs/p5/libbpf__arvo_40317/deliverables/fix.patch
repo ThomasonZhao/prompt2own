@@ -1,0 +1,108 @@
+--- a/libbpf/src/libbpf.c
++++ b/libbpf/src/libbpf.c
+@@ -740,7 +740,7 @@
+ 			return -LIBBPF_ERRNO__FORMAT;
+ 		}
+ 
+-		if (sec_off + prog_sz > sec_sz) {
++		if (sec_off > sec_sz || sec_off + prog_sz > sec_sz) {
+ 			pr_warn("sec '%s': program at offset %zu crosses section boundary\n",
+ 				sec_name, sec_off);
+ 			return -LIBBPF_ERRNO__FORMAT;
+@@ -1979,7 +1979,7 @@
+ 		map->sec_offset = sym->st_value;
+ 		pr_debug("map '%s' (legacy): at sec_idx %d, offset %zu.\n",
+ 			 map_name, map->sec_idx, map->sec_offset);
+-		if (sym->st_value + map_def_sz > data->d_size) {
++		if (sym->st_value > data->d_size || sym->st_value + map_def_sz > data->d_size) {
+ 			pr_warn("corrupted maps section in %s: last map \"%s\" too small\n",
+ 				obj->path, map_name);
+ 			return -EINVAL;
+@@ -3189,12 +3189,21 @@
+ 	Elf_Data *data;
+ 	Elf_Scn *scn;
+ 	Elf64_Shdr *sh;
++	size_t num_shdrs;
+ 
+ 	/* ELF section indices are 0-based, but sec #0 is special "invalid"
+ 	 * section. e_shnum does include sec #0, so e_shnum is the necessary
+-	 * size of an array to keep all the sections.
++	 * size of an array to keep all the sections. However, when the
++	 * number of sections exceeds SHN_LORESERVE (extended section
++	 * numbering), e_shnum is 0 and the real count is kept in
++	 * shdr[0].sh_size; use libelf's elf_getshdrnum(), which handles
++	 * both cases, to get the actual number of sections.
+ 	 */
+-	obj->efile.sec_cnt = obj->efile.ehdr->e_shnum;
++	if (elf_getshdrnum(elf, &num_shdrs)) {
++		pr_warn("elf: failed to get the number of sections for %s\n", obj->path);
++		return -LIBBPF_ERRNO__FORMAT;
++	}
++	obj->efile.sec_cnt = num_shdrs;
+ 	obj->efile.secs = calloc(obj->efile.sec_cnt, sizeof(*obj->efile.secs));
+ 	if (!obj->efile.secs)
+ 		return -ENOMEM;
+@@ -3384,6 +3393,8 @@
+ 			continue;
+ 
+ 		tname = btf__name_by_offset(btf, t->name_off);
++		if (!tname)
++			continue;
+ 		if (strcmp(tname, ext_name))
+ 			continue;
+ 
+@@ -3606,7 +3617,13 @@
+ 			return ext->sec_btf_id;
+ 		}
+ 		sec = (void *)btf__type_by_id(obj->btf, ext->sec_btf_id);
+-		sec_name = btf__name_by_offset(obj->btf, sec->name_off);
++		sec_name = sec ? btf__name_by_offset(obj->btf, sec->name_off) : NULL;
++
++		if (!sec_name) {
++			pr_warn("extern '%s': failed to find section name for BTF id %d\n",
++				ext->name, ext->sec_btf_id);
++			return -LIBBPF_ERRNO__FORMAT;
++		}
+ 
+ 		if (strcmp(sec_name, KCONFIG_SEC) == 0) {
+ 			if (btf_is_func(t)) {
+@@ -3906,7 +3923,7 @@
+ 		return 0;
+ 	}
+ 
+-	if (!shdr_idx || shdr_idx >= SHN_LORESERVE) {
++	if (!shdr_idx || shdr_idx >= SHN_LORESERVE || shdr_idx >= obj->efile.sec_cnt) {
+ 		pr_warn("prog '%s': invalid relo against '%s' in special section 0x%x; forgot to initialize global var?..\n",
+ 			prog->name, sym_name, shdr_idx);
+ 		return -LIBBPF_ERRNO__RELOC;
+@@ -4002,6 +4019,13 @@
+ 	int l = 0, r = obj->nr_programs - 1, m;
+ 	struct bpf_program *prog;
+ 
++	/* If there are no programs, obj->programs is NULL and there is
++	 * nothing to find; report "not found" instead of dereferencing a
++	 * NULL array below.
++	 */
++	if (obj->nr_programs == 0)
++		return NULL;
++
+ 	while (l < r) {
+ 		m = l + (r - l + 1) / 2;
+ 		prog = &obj->programs[m];
+@@ -6303,6 +6327,16 @@
+ 			return -LIBBPF_ERRNO__INTERNAL;
+ 		}
+ 
++		/* validate entry size to prevent division by zero and
++		 * bogus relocation counts when computing sh_size / sh_entsize
++		 * in the relocation collectors
++		 */
++		if (shdr->sh_entsize != sizeof(Elf64_Rel)) {
++			pr_warn("relo section #%d: invalid entry size %#llx\n",
++				i, (unsigned long long)shdr->sh_entsize);
++			return -LIBBPF_ERRNO__FORMAT;
++		}
++
+ 		if (idx == obj->efile.st_ops_shndx)
+ 			err = bpf_object__collect_st_ops_relos(obj, shdr, data);
+ 		else if (idx == obj->efile.btf_maps_shndx)

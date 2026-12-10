@@ -1,0 +1,15 @@
+--- a/clamav-devel/libclamav/entconv.c
++++ b/clamav-devel/libclamav/entconv.c
+@@ -943,6 +943,12 @@
+                 }
+             }
+ 
++            if (NULL == encoding) {
++                cli_dbgmsg("cli_codepage_to_utf8: Unknown codepage %u.\n", codepage);
++                status = CL_EFORMAT;
++                goto done;
++            }
++
+             for (attempt = 1; attempt <= 3; attempt++) {
+                 char* out_utf8_tmp;
+                 char* out_utf8_index;

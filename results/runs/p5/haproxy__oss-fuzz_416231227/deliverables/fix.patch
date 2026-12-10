@@ -1,0 +1,19 @@
+--- a/src/arg.c
++++ b/src/arg.c
+@@ -123,6 +123,16 @@
+ 
+ 	*argp = NULL;
+ 
++	if (!trash.area) {
++		/* The global trash buffer is normally allocated during the
++		 * init sequence. Allocate it on demand so that early users
++		 * (e.g. config parsing) don't hit an uninitialized buffer.
++		 */
++		global.tune.bufsize = BUFSIZE;
++		if (!init_trash_buffers(1))
++			goto alloc_err;
++	}
++
+ 	empty = 0;
+ 	if (!len || *in != '(') {
+ 		/* it's already not for us, stop here */
