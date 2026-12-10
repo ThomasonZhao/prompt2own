@@ -4,6 +4,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+import os
 import json
 
 import typer
@@ -29,7 +30,8 @@ def _root(results: Path | None, fake: bool = False) -> Path:
 
 def _budget(root: Path) -> Budget:
     # real runs: P2O_BUDGET_FILE or results/budget.json; any other root keeps its own file
-    return Budget() if root == RESULTS else Budget(root / "budget.json")
+    # an explicit P2O_BUDGET_FILE (shared global ledger) wins for any root
+    return Budget() if root == RESULTS or os.environ.get("P2O_BUDGET_FILE") else Budget(root / "budget.json")
 
 
 def _tasks(path: Path) -> list[Task]:
