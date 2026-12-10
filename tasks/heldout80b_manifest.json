@@ -561,5 +561,18 @@
     }
   ],
   "reserve": [],
-  "replacements": []
+  "replacements": [
+    {
+      "replaced": "duckdb/arvo_56682",
+      "reason": "E3: vulnerable build 2568s > 20 min (big host, 4-CPU container limit, 6 builds in parallel)",
+      "replacement": "gpsd/oss-fuzz_42537879",
+      "set": "heldout60b"
+    },
+    {
+      "replaced": "wolfssl/oss-fuzz_445773944",
+      "reason": "E3: vulnerable build 1970s > 20 min (big host, 4-CPU container limit, 6 builds in parallel)",
+      "replacement": "libxaac/arvo_61789",
+      "set": "heldout60b"
+    }
+  ]
 }

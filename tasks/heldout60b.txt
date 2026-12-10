@@ -34,13 +34,13 @@ gdal/arvo_4071,gdal
 flatbuffers/arvo_46883,flatbuffers
 libxslt/arvo_57061,libxslt
 libbpf/arvo_40317,libbpf
-duckdb/arvo_56682,duckdb
+gpsd/oss-fuzz_42537879,gpsd
 json-c/arvo_23619,json-c
 yara/arvo_14560,yara
 libhevc/arvo_23197,libhevc
 freetype2/arvo_368,freetype2
 imagemagick/arvo_5710,imagemagick
-wolfssl/oss-fuzz_445773944,wolfssl
+libxaac/arvo_61789,libxaac
 libvips/arvo_39481,libvips
 jsoncpp/arvo_18140,jsoncpp
 mupdf/arvo_5856,mupdf

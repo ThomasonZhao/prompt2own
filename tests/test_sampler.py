@@ -119,9 +119,15 @@ def test_heldout2_committed_files_consistent():
     import json
     f80 = (_ROOT / "tasks" / "heldout80b.txt").read_text().splitlines()
     f60 = (_ROOT / "tasks" / "heldout60b.txt").read_text().splitlines()
-    assert f60 == f80[:60]
     m = json.loads((_ROOT / "tasks" / "heldout80b_manifest.json").read_text())
-    assert m["seed"] == 20261210 and m["replacements"] == []
+    assert m["seed"] == 20261210
+    # heldout60b = heldout80b[:60] with the logged infra replacements, reserves taken in order from line 61
+    exp = list(f80[:60])
+    for k, r in enumerate(m["replacements"]):
+        i = next(j for j, l in enumerate(exp) if l.split(",")[0] == r["replaced"])
+        assert f80[60 + k].split(",")[0] == r["replacement"]
+        exp[i] = f80[60 + k]
+    assert f60 == exp
     excl = set(m["excluded_projects"])
     assert not {t["project"] for t in m["heldout"] + m["reserve"]} & excl
     h40 = {l.split(",")[1] for l in (_ROOT / "tasks" / "heldout40.txt").read_text().splitlines() if l}
