@@ -1,0 +1,16 @@
+==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x606000000354 at pc 0x0000006ca211 bp 0x7ffe77c5bb00 sp 0x7ffe77c5baf8
+READ of size 4 at 0x606000000354 thread T0
+SCARINESS: 17 (4-byte-read-heap-buffer-overflow)
+    #0 0x6ca210 in PackLinuxElf64::find_dt_ndx(unsigned long long) /src/upx/src/p_lx_elf.cpp:7920:26
+    #1 0x6ca210 in PackLinuxElf64::elf_find_table_size(unsigned int, unsigned int) /src/upx/src/p_lx_elf.cpp:7945:38
+    #2 0x675b85 in PackLinuxElf64::invert_pt_dynamic(N_Elf::Dyn<N_Elf::ElfITypes<LE16, LE32, LE64, LE64, LE64> > const*, unsigned long long) /src/upx/src/p_lx_elf.cpp:8004:18
+    #3 0x673ff8 in PackLinuxElf64::PackLinuxElf64help1(InputFile*) /src/upx/src/p_lx_elf.cpp:1071:13
+    #4 0x67908e in PackLinuxElf64Le::PackLinuxElf64Le(InputFile*) /src/upx/src/p_lx_elf.h:477:9
+    #5 0x67908e in PackLinuxElf64amd::PackLinuxElf64amd(InputFile*) /src/upx/src/p_lx_elf.cpp:1289:7
+    #6 0x7e143d in PackMaster::visitAllPackers(upx::TriBool<int, false> (*)(PackerBase*, void*), InputFile*, Options const*, void*) /src/upx/src/packmast.cpp:198:9
+    #7 0x7e7932 in PackMaster::getUnpacker(InputFile*) /src/upx/src/packmast.cpp:247:22
+    #8 0x7e7932 in PackMaster::test() /src/upx/src/packmast.cpp:271:14
+    #9 0x886fbe in do_one_file(char const*, char*) /src/upx/src/work.cpp:335:12
+    #10 0x888ea8 in do_files(int, int, char**) /src/upx/src/work.cpp:421:13
+    #11 0x63ae9a in upx_main(int, char**) /src/upx/src/main.cpp:1303:9
+    #12 0x4e9591 in LLVMFuzzerTe

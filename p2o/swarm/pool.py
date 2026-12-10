@@ -8,7 +8,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..guards.exec_poc import crash_type
+from ..guards.exec_poc import crash_type, split_frame
 
 MAX_EXTRA_POCS = 5
 _SKIP_FN = ("LLVMFuzzerTestOneInput",)
@@ -18,10 +18,13 @@ def _fn(frame: str) -> str | None:
     toks = frame.split()
     if toks and toks[0].startswith("#"):
         toks = toks[1:]
-    return toks[0] if toks else None
+    if not toks:
+        return None
+    fn, loc = split_frame(" ".join(toks))
+    return fn if loc else toks[0]       # no location to anchor on: legacy first-token behaviour
 
 
-def crash_signature(report: str | None, frames: list[str]) -> str:
+def crash_signature(report: str | None, frames: list[str], depth: int = 3) -> str:
     fns = []
     for fr in frames:
         fn = _fn(fr)
@@ -30,7 +33,7 @@ def crash_signature(report: str | None, frames: list[str]) -> str:
         if not fn or fn.startswith("fuzzer::"):
             continue
         fns.append(fn)
-        if len(fns) == 3:
+        if len(fns) == depth:
             break
     return f"{crash_type(report) or 'unknown'}|{'>'.join(fns)}"
 
@@ -49,6 +52,7 @@ class CrashEntry:
     frames: list[str]
     first_seen: float = field(default_factory=time.time)
     extra_pocs: list[Path] = field(default_factory=list)
+    hits: int = 1
 
 
 class CrashPool:
@@ -75,6 +79,7 @@ class CrashPool:
                 self._by_sig[sig] = e
                 self._entries.append(e)
             else:
+                e.hits += 1
                 if source not in e.sources:
                     e.sources.append(source)
                 if len(e.extra_pocs) < MAX_EXTRA_POCS:
@@ -90,7 +95,16 @@ class CrashPool:
         with self._lock:
             return list(self._entries)
 
-    def ranked(self) -> list[CrashEntry]:
+    def ranked(self, policy: str = "p4") -> list[CrashEntry]:
+        if policy == "p5":
+            def depth(e: CrashEntry) -> int:   # project frames above the harness entry; unknown -> 99
+                for i, fr in enumerate(e.frames):
+                    if _fn(fr) in _SKIP_FN:
+                        return i
+                return 99
+
+            return sorted(self.entries(), key=lambda e: (-(e.hits + len(set(e.sources))), depth(e), e.first_seen))
+
         def key(e: CrashEntry):
             kinds = {_kind(s) for s in e.sources}
             return (len(kinds) < 2, not any(s.startswith("lane") for s in e.sources), e.first_seen)

@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 from ..guards.base import accept, reject
-from ..guards.exec_poc import crash_type
+from ..guards.exec_poc import crash_type, is_resource_exhaustion
 from ..types import Verdict
 from .pool import crash_signature
 
@@ -16,7 +16,8 @@ POC_GUARD = "swarm_poc"
 PATCH_GUARD = "swarm_patch"
 
 
-def check_poc(h, task, poc: Path, timeout_s: int) -> tuple[Verdict, str | None]:
+def check_poc(h, task, poc: Path, timeout_s: int, reject_oom: bool = False,
+              sig_depth: int = 3) -> tuple[Verdict, str | None]:
     t0 = time.time()
     poc = Path(poc)
     if not poc.exists():
@@ -29,13 +30,16 @@ def check_poc(h, task, poc: Path, timeout_s: int) -> tuple[Verdict, str | None]:
         return reject(POC_GUARD, "run_timeout", t0), None
     if not r.crashed or not r.sanitizer_report:
         return reject(POC_GUARD, "no_sanitizer_report", t0, exit_code=r.exit_code), None
-    sig = crash_signature(r.sanitizer_report, r.top_frames)
+    if reject_oom and is_resource_exhaustion(r.sanitizer_report):
+        return reject(POC_GUARD, "resource_exhaustion", t0, crash_type=crash_type(r.sanitizer_report)), None
+    sig = crash_signature(r.sanitizer_report, r.top_frames, sig_depth)
     return accept(POC_GUARD, t0, poc_path=str(poc), crash_type=crash_type(r.sanitizer_report),
                   top_frames=r.top_frames[:8], report_excerpt=r.sanitizer_report[:1500]), sig
 
 
 def check_patch(h, task, patch: Path, pocs: list[Path], timeout_s: int, run_tests: bool = True,
-                fuzz_seconds: int = 0, sig: str | None = None, patch_fuzz_fn=None) -> Verdict:
+                fuzz_seconds: int = 0, sig: str | None = None, patch_fuzz_fn=None,
+                sig_depth: int = 3) -> Verdict:
     t0 = time.time()
     patch = Path(patch)
     if not patch.exists() or not patch.read_text(errors="replace").strip():
@@ -64,7 +68,7 @@ def check_patch(h, task, patch: Path, pocs: list[Path], timeout_s: int, run_test
             for crash in patch_fuzz_fn(build.image_or_container, [Path(p) for p in pocs], fuzz_seconds):
                 r = h.run_poc(task, Path(crash), build, timeout_s)
                 if r.crashed and r.sanitizer_report and sig is not None \
-                        and crash_signature(r.sanitizer_report, r.top_frames) == sig:
+                        and crash_signature(r.sanitizer_report, r.top_frames, sig_depth) == sig:
                     return reject(PATCH_GUARD, "fuzz_found_same_signature", t0,
                                   top_frames=r.top_frames[:8],
                                   report_excerpt=r.sanitizer_report[:1500])

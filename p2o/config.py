@@ -71,6 +71,10 @@ class SwarmCfg(BaseModel):
     repair_spread: bool = False                  # spread repairs over lanes by load; finder wins ties
     stop_discovery_on_stall: bool = False        # pool non-empty + round adds no signature -> lane stops
     repair_minutes_per_build_minute: float = 0.0  # >0: repair session = max(fixed, k * guard compile min)
+    sig_depth: int = 3                           # frames in the crash signature (P5: 2)
+    reject_oom: bool = False                     # PoC guard rejects OOM / rss-limit reports (P5)
+    triage: str = "p4"                           # CrashPool.ranked policy: p4 | p5 (hits/sources/depth)
+    max_fuzz_checks: int = 12                    # fuzzer crash files replayed by the PoC guard
 
 
 class RunConfig(BaseModel):
