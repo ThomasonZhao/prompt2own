@@ -52,5 +52,8 @@ used to diagnose P4 and is reported only as development evidence.
   github.com URLs in their git config, so the official installer's nvm clone failed (also on the automatic retry).
   The runner now ignores image git config during agent install (commit 0a1d48b); the 3 Codex runs were moved to
   `results/aborted/codex_install/` and rerun. No other run is affected (B2x/OpenHands installs do not clone from GitHub).
+  Outcome: irssi ran normally on the rerun; libwebp and wamr failed the install again (the rewrite is not in system or
+  global git config). Per the "Analysis set" rule (retried, failed again) they **count as Codex failures** and are
+  listed separately; Codex results are also reported without these two tasks.
 - Baselines started on the big host at ~02:45 PT; P5 held-out runs are split across hosts: tasks 1–30 on the 19-vCPU
   host, 31–60 on the 30-vCPU host (concurrently with the remaining baseline runs there).
