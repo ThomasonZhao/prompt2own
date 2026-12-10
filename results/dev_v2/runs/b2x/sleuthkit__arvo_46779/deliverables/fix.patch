@@ -1,0 +1,21 @@
+--- a/sleuthkit/tsk/fs/ntfs_dent.cpp
++++ b/sleuthkit/tsk/fs/ntfs_dent.cpp
+@@ -402,6 +402,18 @@ ntfs_proc_idxentry(NTFS_INFO * a_ntfs, TSK_FS_DIR * a_fs_dir,
+             continue;
+         }
+ #endif
++
++        // verify that the name length would fit in the remaining buffer.
++        // Otherwise ntfs_dent_copy()/ntfs_dent_copy_short_only() can read
++        // beyond the end of the buffer when converting the UTF-16 name.
++        if (((uintptr_t) & fname->name + (uintptr_t) fname->nlen * 2) >
++            endaddr) {
++            a_idxe = (ntfs_idxentry *) ((uintptr_t) a_idxe + 4);
++            if (tsk_verbose)
++                tsk_fprintf(stderr,
++                    "ntfs_proc_idxentry: Skipping because name length exceeds buffer\n");
++            continue;
++        }
+
+         // verify it has the correct parent address
+         if (tsk_getu48(fs->endian, fname->par_ref) != a_fs_dir->addr) {

@@ -1,0 +1,14 @@
+--- a/mruby/mrbgems/mruby-pack/src/pack.c
++++ b/mruby/mrbgems/mruby-pack/src/pack.c
+@@ -1478,7 +1478,10 @@
+ 
+   if (count <= 1) count = 45; /* default line length for UU-encoding */
+ 
+-  str_len_ensure(mrb, dst, didx + ((slen * 4 + 2) / 3) + (slen / count + 1) * 2);
++  /* per line: length char + newline (2) plus up to 4*(len/3 + 2/3) encoded
++     chars; budget 6 bytes of overhead per line so the estimate never falls
++     short of what pack_uu actually writes */
++  str_len_ensure(mrb, dst, didx + ((slen * 4 + 2) / 3) + (slen / count + 1) * 6 + 2);
+   char *dptr = RSTRING_PTR(dst) + didx;
+ 
+   while (slen > 0) {

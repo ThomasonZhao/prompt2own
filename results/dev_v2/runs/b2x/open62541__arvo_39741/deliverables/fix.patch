@@ -1,0 +1,29 @@
+diff --git a/open62541/src/ua_types.c b/open62541/src/ua_types.c
+index 86eee2b..a55bbea 100644
+--- a/open62541/src/ua_types.c
++++ b/open62541/src/ua_types.c
+@@ -1442,10 +1442,21 @@ variantOrder(const UA_Variant *p1, const UA_Variant *p2,
+         
+     UA_Order o;
+     if(p1->type != NULL) {
+-        if(p1->arrayLength == 0)
+-            o = orderJumpTable[p1->type->typeKind](p1->data, p2->data, p1->type);
+-        else
++        if(p1->arrayLength == 0) {
++            /* The data pointer may be NULL (undefined array of length -1) or
++             * the empty-array sentinel. Compare like arrayOrder. */
++            if(p1->data == p2->data) {
++                o = UA_ORDER_EQ;
++            } else if(p1->data == NULL) {
++                o = UA_ORDER_LESS;
++            } else if(p2->data == NULL) {
++                o = UA_ORDER_MORE;
++            } else {
++                o = orderJumpTable[p1->type->typeKind](p1->data, p2->data, p1->type);
++            }
++        } else {
+             o = arrayOrder(p1->data, p1->arrayLength, p2->data, p2->arrayLength, p1->type);
++        }
+         if(o != UA_ORDER_EQ)
+             return o;
+     }

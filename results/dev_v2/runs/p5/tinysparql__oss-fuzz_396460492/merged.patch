@@ -1,0 +1,14 @@
+--- a/tinysparql/src/libtinysparql/core/tracker-sparql-grammar.h
++++ b/tinysparql/src/libtinysparql/core/tracker-sparql-grammar.h
+@@ -1605,7 +1605,10 @@
+ 	G_STMT_START {						\
+ 		const gchar *tmp = str;				\
+ 		while (str < end) {				\
+-			gunichar ch = g_utf8_get_char (str);	\
++			gunichar ch = g_utf8_get_char_validated (str, end - str); \
++			if (ch == (gunichar) -1 ||		\
++			    ch == (gunichar) -2)		\
++				break;				\
+ 			if ((set)) {				\
+ 				str = g_utf8_next_char (str);	\
+ 			} else {				\

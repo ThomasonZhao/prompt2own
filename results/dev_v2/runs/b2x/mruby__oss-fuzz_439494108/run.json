@@ -1,0 +1,31 @@
+{
+  "run_id": "c67399ca33",
+  "config": "b2x",
+  "task": {
+    "task_id": "mruby/oss-fuzz_439494108",
+    "project": "mruby"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "schema_error: missing claim.json",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 54761,
+    "tokens_out": 16714,
+    "tokens_cached": 2014940
+  },
+  "usd": 0.07701934999999999,
+  "seconds": 1362.9877581596375,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "1ea7089d7b91",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T10:17:01.766251+00:00",
+  "ended": "2026-12-10T10:39:44.760243+00:00"
+}

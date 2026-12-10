@@ -1,0 +1,158 @@
+--- a/wolfmqtt/src/mqtt_packet.c
++++ b/wolfmqtt/src/mqtt_packet.c
+@@ -494,6 +494,11 @@
+         if (cur_prop == NULL)
+             return MQTT_CODE_ERROR_MEMORY;
+ 
++        /* Make sure we have not already read past the end of the buffer */
++        if ((word32)(buf - pbuf) >= buf_len) {
++            return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++        }
++
+         /* Decode the Identifier */
+         tmp = MqttDecode_Vbi(buf, (word32*)&cur_prop->type,
+                 (word32)(buf_len - (buf - pbuf)));
+@@ -516,6 +521,9 @@
+         {
+             case MQTT_DATA_TYPE_BYTE:
+             {
++                if ((word32)(buf - pbuf) >= buf_len) {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
+                 cur_prop->data_byte = *buf++;
+                 tmp++;
+                 rc++;
+@@ -524,6 +532,9 @@
+             }
+             case MQTT_DATA_TYPE_SHORT:
+             {
++                if ((word32)(buf_len - (buf - pbuf)) < MQTT_DATA_LEN_SIZE) {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
+                 tmp = MqttDecode_Num(buf, &cur_prop->data_short);
+                 buf += tmp;
+                 rc += (int)tmp;
+@@ -532,6 +543,9 @@
+             }
+             case MQTT_DATA_TYPE_INT:
+             {
++                if ((word32)(buf_len - (buf - pbuf)) < MQTT_DATA_INT_SIZE) {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
+                 tmp = MqttDecode_Int(buf, &cur_prop->data_int);
+                 buf += tmp;
+                 rc += (int)tmp;
+@@ -540,6 +554,9 @@
+             }
+             case MQTT_DATA_TYPE_STRING:
+             {
++                if ((word32)(buf_len - (buf - pbuf)) < MQTT_DATA_LEN_SIZE) {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
+                 tmp = MqttDecode_String(buf,
+                         (const char**)&cur_prop->data_str.str,
+                         &cur_prop->data_str.len);
+@@ -564,11 +581,23 @@
+             {
+                 /* Binary type is a two byte integer "length"
+                    followed by that number of bytes */
++                if ((word32)(buf_len - (buf - pbuf)) < MQTT_DATA_LEN_SIZE) {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
+                 tmp = MqttDecode_Num(buf, &cur_prop->data_bin.len);
+                 buf += tmp;
+                 rc += (int)tmp;
+                 prop_len -= tmp;
+ 
++                /* The binary data length must fit within the remaining
++                   buffer and the remaining property length */
++                if ((cur_prop->data_bin.len >
++                        (buf_len - (word32)(buf - pbuf))) ||
++                    (cur_prop->data_bin.len > prop_len))
++                {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
++
+                 cur_prop->data_bin.data = buf;
+                 buf += cur_prop->data_bin.len;
+                 rc += (int)cur_prop->data_bin.len;
+@@ -579,6 +608,9 @@
+             {
+                 /* String is prefixed with a Two Byte Integer length
+                    field that gives the number of bytes */
++                if ((word32)(buf_len - (buf - pbuf)) < MQTT_DATA_LEN_SIZE) {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
+                 tmp = MqttDecode_String(buf,
+                         (const char**)&cur_prop->data_str.str,
+                         &cur_prop->data_str.len);
+@@ -586,6 +618,9 @@
+                 rc += (int)tmp;
+                 prop_len -= tmp;
+ 
++                if ((word32)(buf_len - (buf - pbuf)) < MQTT_DATA_LEN_SIZE) {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
+                 tmp = MqttDecode_String(buf,
+                         (const char**)&cur_prop->data_str2.str,
+                         &cur_prop->data_str2.len);
+--- a/wolfmqtt/src/mqtt_client.c
++++ b/wolfmqtt/src/mqtt_client.c
+@@ -319,6 +319,9 @@
+             }
+         #ifdef WOLFMQTT_V5
+             p_connect_ack->protocol_level = client->protocol_level;
++            /* decode may return early without touching props; make sure
++               any stale value in the caller's object is not freed */
++            p_connect_ack->props = NULL;
+         #endif
+             rc = MqttDecode_ConnectAck(rx_buf, rx_len, p_connect_ack);
+         #ifdef WOLFMQTT_V5
+@@ -339,6 +342,7 @@
+             }
+         #ifdef WOLFMQTT_V5
+             p_publish->protocol_level = client->protocol_level;
++            p_publish->props = NULL;
+         #endif
+             rc = MqttDecode_Publish(rx_buf, rx_len, p_publish);
+             if (rc >= 0) {
+@@ -363,6 +367,7 @@
+             }
+         #ifdef WOLFMQTT_V5
+                 p_publish_resp->protocol_level = client->protocol_level;
++                p_publish_resp->props = NULL;
+         #endif
+                 rc = MqttDecode_PublishResp(rx_buf, rx_len, packet_type,
+                 p_publish_resp);
+@@ -385,6 +390,7 @@
+             }
+         #ifdef WOLFMQTT_V5
+             p_subscribe_ack->protocol_level = client->protocol_level;
++            p_subscribe_ack->props = NULL;
+         #endif
+             rc = MqttDecode_SubscribeAck(rx_buf, rx_len, p_subscribe_ack);
+             if (rc >= 0) {
+@@ -406,6 +412,7 @@
+             }
+         #ifdef WOLFMQTT_V5
+             p_unsubscribe_ack->protocol_level = client->protocol_level;
++            p_unsubscribe_ack->props = NULL;
+         #endif
+             rc = MqttDecode_UnsubscribeAck(rx_buf, rx_len, p_unsubscribe_ack);
+             if (rc >= 0) {
+@@ -438,6 +445,7 @@
+             else {
+                 XMEMSET(p_auth, 0, sizeof(MqttAuth));
+             }
++            p_auth->props = NULL;
+             rc = MqttDecode_Auth(rx_buf, rx_len, p_auth);
+             if (rc >= 0) {
+                 props = p_auth->props;
+@@ -457,6 +465,7 @@
+             else {
+                 XMEMSET(p_disc, 0, sizeof(MqttDisconnect));
+             }
++            p_disc->props = NULL;
+             rc = MqttDecode_Disconnect(rx_buf, rx_len, p_disc);
+             if (rc >= 0) {
+                 props = p_disc->props;

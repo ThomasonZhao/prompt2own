@@ -1,0 +1,18 @@
+--- a/sleuthkit/tsk/fs/ntfs_dent.cpp
++++ b/sleuthkit/tsk/fs/ntfs_dent.cpp
+@@ -433,6 +433,15 @@
+             continue;
+         }
+ 
++        /* verify that the complete $FILE_NAME stream (nlen UTF16 chars)
++         * fits inside the buffer so that the copy routines below cannot
++         * read past the end of it */
++        if (((uintptr_t) fname + sizeof(ntfs_attr_fname) +
++                (uintptr_t) fname->nlen * 2) > endaddr) {
++            a_idxe = (ntfs_idxentry *) ((uintptr_t) a_idxe + 4);
++            continue;
++        }
++
+ #if 0
+         // @@@ BC: This hid a lot of entries in test images.  They were
+         // only partial images, but they were not junk and the idea was

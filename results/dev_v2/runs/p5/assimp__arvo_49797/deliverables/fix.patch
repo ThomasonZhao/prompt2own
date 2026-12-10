@@ -1,0 +1,96 @@
+--- a/assimp/contrib/openddlparser/code/OpenDDLParser.cpp
++++ b/assimp/contrib/openddlparser/code/OpenDDLParser.cpp
+@@ -71,9 +71,15 @@
+     return Grammar::PrimitiveTypeToken[(size_t)type];
+ }
+ 
+-static void logInvalidTokenError(char *in, const std::string &exp, OpenDDLParser::logCallback callback) {
++static void logInvalidTokenError(char *in, char *end, const std::string &exp, OpenDDLParser::logCallback callback) {
++    if (nullptr == in || in >= end) {
++        return;
++    }
+     if (callback) {
+-        std::string full(in);
++        // 'in' points into the (not necessarily zero-terminated) parse buffer, so the
++        // string must be bounded by 'end' instead of relying on strlen.
++        const size_t len(std::min<size_t>(50u, size_t(end - in)));
++        std::string full(in, in + len);
+         std::string part(full.substr(0, 50));
+         std::stringstream stream;
+         stream << "Invalid token \"" << *in << "\" "
+@@ -303,7 +309,7 @@
+                 }
+ 
+                 if (*in != Grammar::CommaSeparator[0] && *in != Grammar::ClosePropertyToken[0]) {
+-                    logInvalidTokenError(in, Grammar::ClosePropertyToken, m_logCallback);
++                    logInvalidTokenError(in, end, Grammar::ClosePropertyToken, m_logCallback);
+                     return nullptr;
+                 }
+ 
+@@ -338,18 +344,22 @@
+ 
+     bool error(false);
+     in = lookForNextToken(in, end);
+-    if (*in == *Grammar::OpenBracketToken) {
++    if (in != end && *in == *Grammar::OpenBracketToken) {
+         // loop over all children ( data and nodes )
+         do {
+             in = parseStructureBody(in, end, error);
+             if (in == nullptr) {
+                 return nullptr;
+             }
++            if (in == end) {
++                error = true;
++                return nullptr;
++            }
+         } while (*in != *Grammar::CloseBracketToken);
+         ++in;
+     } else {
+         ++in;
+-        logInvalidTokenError(in, std::string(Grammar::OpenBracketToken), m_logCallback);
++        logInvalidTokenError(in, end, std::string(Grammar::OpenBracketToken), m_logCallback);
+         error = true;
+         return nullptr;
+     }
+@@ -418,8 +428,12 @@
+         }
+ 
+         in = lookForNextToken(in, end);
++        if (in == end) {
++            error = true;
++            return nullptr;
++        }
+         if (*in != '}') {
+-            logInvalidTokenError(in, std::string(Grammar::CloseBracketToken), m_logCallback);
++            logInvalidTokenError(in, end, std::string(Grammar::CloseBracketToken), m_logCallback);
+             return nullptr;
+         } else {
+             //in++;
+--- a/assimp/code/AssetLib/OFF/OFFLoader.cpp
++++ b/assimp/code/AssetLib/OFF/OFFLoader.cpp
+@@ -281,6 +281,7 @@
+ 
+     // load faces with their indices
+     faces = mesh->mFaces;
++    unsigned int numFacesOut = 0;
+     for (unsigned int i = 0; i < numFaces; ) {
+         if(!GetNextLine(buffer,line)) {
+             ASSIMP_LOG_ERROR("OFF: The number of faces in the header is incorrect");
+@@ -291,7 +292,6 @@
+         idx = strtoul10(sz,&sz);
+         if(!idx || idx > 9) {
+ 	    ASSIMP_LOG_ERROR("OFF: Faces with zero indices aren't allowed");
+-            --mesh->mNumFaces;
+             continue;
+ 	}
+ 	faces->mNumIndices = idx;
+@@ -307,7 +307,9 @@
+         }
+         ++i;
+         ++faces;
++        ++numFacesOut;
+     }
++    mesh->mNumFaces = numFacesOut;
+ 
+     // generate the output node graph
+     pScene->mRootNode = new aiNode();

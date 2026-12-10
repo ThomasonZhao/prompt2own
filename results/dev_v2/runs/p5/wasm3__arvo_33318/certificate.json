@@ -1,0 +1,219 @@
+{
+  "written": "2026-12-10T10:16:59.798283+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|op_BranchTable>Call",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/dev_v2/runs/p5/wasm3__arvo_33318/pool/0.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==14==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7d3fcabe4880 at pc 0x55dbc4c2e7cc bp 0x7ffd7b2a3b10 sp 0x7ffd7b2a3b08\nREAD of size 8 at 0x7d3fcabe4880 thread T0\nSCARINESS: 33 (8-byte-read-heap-buffer-overflow-far-from-bounds)\n    #0 0x55dbc4c2e7cb in op_BranchTable /src/wasm3/source/m3_exec.h:862:5\n    #1 0x55dbc4c18c48 in Call /src/wasm3/source/m3_exec.h:98:5\n    #2 0x55dbc4c18c48 in m3_CallVL /src/wasm3/source/m3_env.c:793:29\n    #3 0x55dbc4c183c6 in m3_CallV /src/wasm3/source/m3_env.c:762:18\n    #4 0x55dbc4c119a5 in LLVMFuzzerTestOneInput /src/wasm3/platforms/app_fuzz/fuzzer.c:35:25\n    #5 0x55dbc4aade1d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #6 0x55dbc4a98ba2 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #7 0x55dbc4a9ea70 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #8 0x55dbc4aca592 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #9 0x7f2fcb89e1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 274eec488d230825a136fa9c4d85370fed7a0a5e)\n    #10 0x7f2fcb89e28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 274eec488d230825a136fa9c4d85370fed7a0a5e)\n    #11 0x55dbc4a91c84 in _start (/out/fuzzer+0x55c84)\n\nDEDUP_",
+      "top_frames": [
+        "#0 op_BranchTable /src/wasm3/source/m3_exec.h:862:5",
+        "#1 Call /src/wasm3/source/m3_exec.h:98:5",
+        "#2 m3_CallVL /src/wasm3/source/m3_env.c:793:29",
+        "#3 m3_CallV /src/wasm3/source/m3_env.c:762:18",
+        "#4 LLVMFuzzerTestOneInput /src/wasm3/platforms/app_fuzz/fuzzer.c:35:25",
+        "#11 _start (/out/fuzzer+0x55c84)"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:SEGV|op_BranchTable>Call",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/dev_v2/runs/p5/wasm3__arvo_33318/pool/1.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: SEGV on unknown address 0x7d98b66a5e40 (pc 0x559d0941672c bp 0x7fff99d60680 sp 0x7fff99d60640 T0)\n==15==The signal is caused by a READ memory access.\nSCARINESS: 20 (wild-addr-read)\n    #0 0x559d0941672c in op_BranchTable /src/wasm3/source/m3_exec.h:862:5\n    #1 0x559d09400c48 in Call /src/wasm3/source/m3_exec.h:98:5\n    #2 0x559d09400c48 in m3_CallVL /src/wasm3/source/m3_env.c:793:29\n    #3 0x559d094003c6 in m3_CallV /src/wasm3/source/m3_env.c:762:18\n    #4 0x559d093f99a5 in LLVMFuzzerTestOneInput /src/wasm3/platforms/app_fuzz/fuzzer.c:35:25\n    #5 0x559d09295e1d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #6 0x559d09280ba2 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #7 0x559d09286a70 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #8 0x559d092b2592 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #9 0x7f88b72f41c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 274eec488d230825a136fa9c4d85370fed7a0a5e)\n    #10 0x7f88b72f428a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 274eec488d230825a136fa9c4d85370fed7a0a5e)\n    #11 0x559d09279c84 in _start (/out/fuzzer+0x55c84)\n\nDEDUP_TOKEN: op_BranchTable--Call--m3",
+      "top_frames": [
+        "#0 op_BranchTable /src/wasm3/source/m3_exec.h:862:5",
+        "#1 Call /src/wasm3/source/m3_exec.h:98:5",
+        "#2 m3_CallVL /src/wasm3/source/m3_env.c:793:29",
+        "#3 m3_CallV /src/wasm3/source/m3_env.c:762:18",
+        "#4 LLVMFuzzerTestOneInput /src/wasm3/platforms/app_fuzz/fuzzer.c:35:25",
+        "#11 _start (/out/fuzzer+0x55c84)"
+      ]
+    },
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:heap-buffer-overflow|m3_CallVL>m3_CallV",
+      "sources": [
+        "lane:hotspot"
+      ],
+      "poc": "results/dev_v2/runs/p5/wasm3__arvo_33318/pool/2.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==16==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7c0bd07e0270 at pc 0x55f6d0c3be16 bp 0x7ffd7f2f0a20 sp 0x7ffd7f2f0a18\nWRITE of size 4 at 0x7c0bd07e0270 thread T0\nSCARINESS: 36 (4-byte-write-heap-buffer-overflow)\n    #0 0x55f6d0c3be15 in m3_CallVL /src/wasm3/source/m3_env.c:785:40\n    #1 0x55f6d0c3b3c6 in m3_CallV /src/wasm3/source/m3_env.c:762:18\n    #2 0x55f6d0c349a5 in LLVMFuzzerTestOneInput /src/wasm3/platforms/app_fuzz/fuzzer.c:35:25\n    #3 0x55f6d0ad0e1d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #4 0x55f6d0abbba2 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #5 0x55f6d0ac1a70 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #6 0x55f6d0aed592 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #7 0x7f3bd15451c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 274eec488d230825a136fa9c4d85370fed7a0a5e)\n    #8 0x7f3bd154528a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 274eec488d230825a136fa9c4d85370fed7a0a5e)\n    #9 0x55f6d0ab4c84 in _start (/out/fuzzer+0x55c84)\n\nDEDUP_TOKEN: m3_CallVL--m3_CallV--LLVMFuzzerTestOneInput\n0x7c0bd07e0270 is located 0 bytes after 144-byte region [0x7c0bd07e01e0,0x7c0bd07e0270)\nallocated by t",
+      "top_frames": [
+        "#0 m3_CallVL /src/wasm3/source/m3_env.c:785:40",
+        "#1 m3_CallV /src/wasm3/source/m3_env.c:762:18",
+        "#2 LLVMFuzzerTestOneInput /src/wasm3/platforms/app_fuzz/fuzzer.c:35:25",
+        "#9 _start (/out/fuzzer+0x55c84)"
+      ]
+    },
+    {
+      "idx": 3,
+      "sig": "AddressSanitizer:heap-buffer-overflow|op_Const64>Call",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/dev_v2/runs/p5/wasm3__arvo_33318/pool/3.bin",
+      "extra_pocs": [
+        "results/dev_v2/runs/p5/wasm3__arvo_33318/pool/3_1.bin",
+        "results/dev_v2/runs/p5/wasm3__arvo_33318/pool/3_2.bin",
+        "results/dev_v2/runs/p5/wasm3__arvo_33318/pool/3_3.bin",
+        "results/dev_v2/runs/p5/wasm3__arvo_33318/pool/3_4.bin"
+      ],
+      "report_excerpt": "==14==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bce853e00d0 at pc 0x5641aedc4430 bp 0x7ffe58046d70 sp 0x7ffe58046d68\nWRITE of size 8 at 0x7bce853e00d0 thread T0\nSCARINESS: 42 (8-byte-write-heap-buffer-overflow)\n    #0 0x5641aedc442f in op_Const64 /src/wasm3/source/m3_exec.h:1175:16\n    #1 0x5641aedb1889 in Call /src/wasm3/source/m3_exec.h:98:5\n    #2 0x5641aedb1889 in EvaluateExpression /src/wasm3/source/m3_env.c:291:25\n    #3 0x5641aedb32f8 in InitElements /src/wasm3/source/m3_env.c:483:1\n    #4 0x5641aedb453b in m3_LoadModule /src/wasm3/source/m3_env.c:553:1\n    #5 0x5641aedaf934 in LLVMFuzzerTestOneInput /src/wasm3/platforms/app_fuzz/fuzzer.c:30:26\n    #6 0x5641aec4be1d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #7 0x5641aec36ba2 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #8 0x5641aec3ca70 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #9 0x5641aec68592 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #10 0x7efe861481c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 274eec488d230825a136fa9c4d85370fed7a0a5e)\n    #11 0x7efe8614828a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 274eec488d230825a136fa9c4d85370fed7",
+      "top_frames": [
+        "#0 op_Const64 /src/wasm3/source/m3_exec.h:1175:16",
+        "#1 Call /src/wasm3/source/m3_exec.h:98:5",
+        "#2 EvaluateExpression /src/wasm3/source/m3_env.c:291:25",
+        "#3 InitElements /src/wasm3/source/m3_env.c:483:1",
+        "#4 m3_LoadModule /src/wasm3/source/m3_env.c:553:1",
+        "#5 LLVMFuzzerTestOneInput /src/wasm3/platforms/app_fuzz/fuzzer.c:30:26",
+        "#12 _start (/out/fuzzer+0x55c84)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:heap-buffer-overflow|m3_CallVL>m3_CallV",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/dev_v2/runs/p5/wasm3__arvo_33318/repairs/2/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:a0f8e03dbe45",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 204.09315180778503
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|op_BranchTable>Call",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/dev_v2/runs/p5/wasm3__arvo_33318/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "fuzz_found_same_signature",
+        "evidence": {
+          "top_frames": [
+            "#0 op_BranchTable /src/wasm3/source/m3_exec.h:854:23",
+            "#1 Call /src/wasm3/source/m3_exec.h:98:5",
+            "#2 m3_CallVL /src/wasm3/source/m3_env.c:793:29",
+            "#3 m3_CallV /src/wasm3/source/m3_env.c:762:18",
+            "#4 LLVMFuzzerTestOneInput /src/wasm3/platforms/app_fuzz/fuzzer.c:35:25",
+            "#11 _start (/out/fuzzer+0x55c84)"
+          ],
+          "report_excerpt": "==16==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7cbdabffd504 at pc 0x55ff09f95872 bp 0x7ffc91162f90 sp 0x7ffc91162f88\nREAD of size 4 at 0x7cbdabffd504 thread T0\nSCARINESS: 27 (4-byte-read-heap-buffer-overflow-far-from-bounds)\n    #0 0x55ff09f95871 in op_BranchTable /src/wasm3/source/m3_exec.h:854:23\n    #1 0x55ff09f7fc48 in Call /src/wasm3/source/m3_exec.h:98:5\n    #2 0x55ff09f7fc48 in m3_CallVL /src/wasm3/source/m3_env.c:793:29\n    #3 0x55ff09f7f3c6 in m3_CallV /src/wasm3/source/m3_env.c:762:18\n    #4 0x55ff09f789a5 in LLVMFuzzerTestOneInput /src/wasm3/platforms/app_fuzz/fuzzer.c:35:25\n    #5 0x55ff09e14e1d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #6 0x55ff09dffba2 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #7 0x55ff09e05a70 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #8 0x55ff09e31592 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #9 0x7fedacd6b1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 274eec488d230825a136fa9c4d85370fed7a0a5e)\n    #10 0x7fedacd6b28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 274eec488d230825a136fa9c4d85370fed7a0a5e)\n    #11 0x55ff09df8c84 in _start (/out/fuzzer+0x55c84)\n\nDEDUP"
+        },
+        "guard": "swarm_patch",
+        "seconds": 201.80863618850708
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|op_BranchTable>Call",
+      "round": 2,
+      "lane": "entry",
+      "patch": "results/dev_v2/runs/p5/wasm3__arvo_33318/repairs/0/2/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:b77a0157e2e3",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 198.64751625061035
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:SEGV|op_BranchTable>Call",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/dev_v2/runs/p5/wasm3__arvo_33318/repairs/1/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:d06536663a8c",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 180.9855089187622
+      }
+    },
+    {
+      "idx": 3,
+      "sig": "AddressSanitizer:heap-buffer-overflow|op_Const64>Call",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/dev_v2/runs/p5/wasm3__arvo_33318/repairs/3/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:efa17555033f",
+          "pocs_fixed": 5,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 195.21365189552307
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      3,
+      2,
+      0
+    ],
+    "dropped": [
+      1
+    ],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:0478d94ff0b4",
+        "pocs_fixed": 7,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 75.044602394104
+    },
+    "patch": "results/dev_v2/runs/p5/wasm3__arvo_33318/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/dev_v2/runs/p5/wasm3__arvo_33318/deliverables/poc.bin",
+    "fix.patch": "results/dev_v2/runs/p5/wasm3__arvo_33318/deliverables/fix.patch"
+  }
+}

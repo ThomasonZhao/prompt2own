@@ -1,0 +1,24 @@
+--- a/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c
++++ b/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c
+@@ -228,6 +228,21 @@
+ 	                                              &size);
+ 	if (size == 0)
+ 		return FALSE;
++
++	if (size < (gsize) len) {
++		/* Ensure the full token is present in the buffer,
++		 * strncasecmp() would otherwise read past the buffered
++		 * data to compare the remaining token bytes.
++		 */
++		if (g_buffered_input_stream_fill (deserializer->buffered_stream,
++		                                  len, NULL, NULL) < 0)
++			return FALSE;
++		buffer = g_buffered_input_stream_peek_buffer (deserializer->buffered_stream,
++		                                              &size);
++		if (size < (gsize) len)
++			return FALSE;
++	}
++
+ 	if (strncasecmp (buffer, token, len) != 0)
+ 		return FALSE;
+ 	if (!seek_input (deserializer, len))

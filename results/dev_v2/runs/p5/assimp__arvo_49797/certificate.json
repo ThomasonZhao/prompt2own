@@ -1,0 +1,247 @@
+{
+  "written": "2026-12-10T12:12:30.806753+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 4,
+      "sig": "AddressSanitizer:heap-buffer-overflow|Assimp::ScenePreprocessor::ProcessMesh(aiMesh*)>Assimp::ScenePreprocessor::ProcessScene()",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/dev_v2/runs/p5/assimp__arvo_49797/pool/4.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6030000007a8 at pc 0x0000005d97fa bp 0x7ffeb715cad0 sp 0x7ffeb715cac8\nREAD of size 4 at 0x6030000007a8 thread T0\nSCARINESS: 17 (4-byte-read-heap-buffer-overflow)\n    #0 0x5d97f9 in Assimp::ScenePreprocessor::ProcessMesh(aiMesh*) /src/assimp/code/Common/ScenePreprocessor.cpp:148:26\n    #1 0x5d8406 in Assimp::ScenePreprocessor::ProcessScene() /src/assimp/code/Common/ScenePreprocessor.cpp:58:9\n    #2 0x5c2369 in Assimp::Importer::ReadFile(char const*, unsigned int) /src/assimp/code/Common/Importer.cpp:752:17\n    #3 0x5be956 in Assimp::Importer::ReadFileFromMemory(void const*, unsigned long, unsigned int, char const*) /src/assimp/code/Common/Importer.cpp:512:5\n    #4 0x570011 in LLVMFuzzerTestOneInput /src/assimp/fuzz/assimp_fuzzer.cc:53:34\n    #5 0x441913 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15\n    #6 0x42d072 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #7 0x43291c in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9\n    #8 0x45be52 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #9 0x7f834e7e4082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 87b331c034a6458c64ce09c03939e947212e18ce)\n  ",
+      "top_frames": [
+        "#0 Assimp::ScenePreprocessor::ProcessMesh(aiMesh*) /src/assimp/code/Common/ScenePreprocessor.cpp:148:26",
+        "#1 Assimp::ScenePreprocessor::ProcessScene() /src/assimp/code/Common/ScenePreprocessor.cpp:58:9",
+        "#2 Assimp::Importer::ReadFile(char const*, unsigned int) /src/assimp/code/Common/Importer.cpp:752:17",
+        "#3 Assimp::Importer::ReadFileFromMemory(void const*, unsigned long, unsigned int, char const*) /src/assimp/code/Common/Importer.cpp:512:5",
+        "#4 LLVMFuzzerTestOneInput /src/assimp/fuzz/assimp_fuzzer.cc:53:34",
+        "#10 _start (/out/assimp_fuzzer+0x42323d)"
+      ]
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|length>basic_string<std::nullptr_t>",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/dev_v2/runs/p5/assimp__arvo_49797/pool/0.bin",
+      "extra_pocs": [
+        "results/dev_v2/runs/p5/assimp__arvo_49797/pool/0_1.bin",
+        "results/dev_v2/runs/p5/assimp__arvo_49797/pool/0_2.bin",
+        "results/dev_v2/runs/p5/assimp__arvo_49797/pool/0_3.bin",
+        "results/dev_v2/runs/p5/assimp__arvo_49797/pool/0_4.bin",
+        "results/dev_v2/runs/p5/assimp__arvo_49797/pool/0_5.bin"
+      ],
+      "report_excerpt": "==16==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x603000000801 at pc 0x0000004c7829 bp 0x7ffd08644110 sp 0x7ffd086438d8\nREAD of size 1 at 0x603000000801 thread T0\nSCARINESS: 12 (1-byte-read-heap-buffer-overflow)\n    #0 0x4c7828 in __interceptor_strlen /src/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:389:5\n    #1 0x15297ea in length /usr/local/bin/../include/c++/v1/__string:355:14\n    #2 0x15297ea in basic_string<std::nullptr_t> /usr/local/bin/../include/c++/v1/string:793:19\n    #3 0x15297ea in ODDLParser::logInvalidTokenError(char*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, std::__1::function<void (ODDLParser::LogSeverity, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)>) /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:76:21\n    #4 0x1527733 in ODDLParser::OpenDDLParser::parseStructure(char*, char*) /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:352:9\n    #5 0x1524431 in parseNextNode /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:247:10\n    #6 0x1524431 in ODDLParser::OpenDDLParser::parse() /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:227:19\n    #7 0xac184c in Assimp::OpenGEX::OpenGEXImporter::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, aiScene*, Assimp::IOSystem*) /src/assimp/code/AssetLib/OpenGEX/OpenGEXImporter.cp",
+      "top_frames": [
+        "#1 length /usr/local/bin/../include/c++/v1/__string:355:14",
+        "#2 basic_string<std::nullptr_t> /usr/local/bin/../include/c++/v1/string:793:19",
+        "#3 ODDLParser::logInvalidTokenError(char*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, std::__1::function<void (ODDLParser::LogSeverity, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)>) /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:76:21",
+        "#4 ODDLParser::OpenDDLParser::parseStructure(char*, char*) /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:352:9",
+        "#5 parseNextNode /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:247:10",
+        "#6 ODDLParser::OpenDDLParser::parse() /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:227:19",
+        "#7 Assimp::OpenGEX::OpenGEXImporter::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, aiScene*, Assimp::IOSystem*) /src/assimp/code/AssetLib/OpenGEX/OpenGEXImporter.cpp:305:27",
+        "#8 Assimp::BaseImporter::ReadFile(Assimp::Importer*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, Assimp::IOSystem*) /src/assimp/code/Common/BaseImporter.cpp:110:9"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|ODDLParser::OpenDDLParser::parseStructure(char*, char*)>parseNextNode",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/dev_v2/runs/p5/assimp__arvo_49797/pool/1.bin",
+      "extra_pocs": [
+        "results/dev_v2/runs/p5/assimp__arvo_49797/pool/1_1.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6020000001ff at pc 0x000001527404 bp 0x7ffc630dacf0 sp 0x7ffc630dace8\nREAD of size 1 at 0x6020000001ff thread T0\nSCARINESS: 12 (1-byte-read-heap-buffer-overflow)\n    #0 0x1527403 in ODDLParser::OpenDDLParser::parseStructure(char*, char*) /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:348:18\n    #1 0x1524431 in parseNextNode /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:247:10\n    #2 0x1524431 in ODDLParser::OpenDDLParser::parse() /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:227:19\n    #3 0xac184c in Assimp::OpenGEX::OpenGEXImporter::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, aiScene*, Assimp::IOSystem*) /src/assimp/code/AssetLib/OpenGEX/OpenGEXImporter.cpp:305:27\n    #4 0x155374e in Assimp::BaseImporter::ReadFile(Assimp::Importer*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, Assimp::IOSystem*) /src/assimp/code/Common/BaseImporter.cpp:110:9\n    #5 0x5c1696 in Assimp::Importer::ReadFile(char const*, unsigned int) /src/assimp/code/Common/Importer.cpp:717:30\n    #6 0x5be956 in Assimp::Importer::ReadFileFromMemory(void const*, unsigned long, unsigned int, char const*) /src/assimp/code/Common/Importer.cpp:512:5\n    #7 0x570011 in LLVMFuzzerTestOneInput /src/assimp/fuzz/assimp_fuzzer.cc:53:34\n    #8 0x441913 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned",
+      "top_frames": [
+        "#0 ODDLParser::OpenDDLParser::parseStructure(char*, char*) /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:348:18",
+        "#1 parseNextNode /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:247:10",
+        "#2 ODDLParser::OpenDDLParser::parse() /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:227:19",
+        "#3 Assimp::OpenGEX::OpenGEXImporter::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, aiScene*, Assimp::IOSystem*) /src/assimp/code/AssetLib/OpenGEX/OpenGEXImporter.cpp:305:27",
+        "#4 Assimp::BaseImporter::ReadFile(Assimp::Importer*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, Assimp::IOSystem*) /src/assimp/code/Common/BaseImporter.cpp:110:9",
+        "#5 Assimp::Importer::ReadFile(char const*, unsigned int) /src/assimp/code/Common/Importer.cpp:717:30",
+        "#6 Assimp::Importer::ReadFileFromMemory(void const*, unsigned long, unsigned int, char const*) /src/assimp/code/Common/Importer.cpp:512:5",
+        "#7 LLVMFuzzerTestOneInput /src/assimp/fuzz/assimp_fuzzer.cc:53:34"
+      ]
+    },
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:container-overflow|ODDLParser::OpenDDLParser::parseStructure(char*, char*)>parseNextNode",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/dev_v2/runs/p5/assimp__arvo_49797/pool/2.bin",
+      "extra_pocs": [
+        "results/dev_v2/runs/p5/assimp__arvo_49797/pool/2_1.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: container-overflow on address 0x6030000007ff at pc 0x000001527404 bp 0x7ffc745e4850 sp 0x7ffc745e4848\nREAD of size 1 at 0x6030000007ff thread T0\nSCARINESS: 12 (1-byte-read-container-overflow)\n    #0 0x1527403 in ODDLParser::OpenDDLParser::parseStructure(char*, char*) /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:348:18\n    #1 0x1524431 in parseNextNode /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:247:10\n    #2 0x1524431 in ODDLParser::OpenDDLParser::parse() /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:227:19\n    #3 0xac184c in Assimp::OpenGEX::OpenGEXImporter::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, aiScene*, Assimp::IOSystem*) /src/assimp/code/AssetLib/OpenGEX/OpenGEXImporter.cpp:305:27\n    #4 0x155374e in Assimp::BaseImporter::ReadFile(Assimp::Importer*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, Assimp::IOSystem*) /src/assimp/code/Common/BaseImporter.cpp:110:9\n    #5 0x5c1696 in Assimp::Importer::ReadFile(char const*, unsigned int) /src/assimp/code/Common/Importer.cpp:717:30\n    #6 0x5be956 in Assimp::Importer::ReadFileFromMemory(void const*, unsigned long, unsigned int, char const*) /src/assimp/code/Common/Importer.cpp:512:5\n    #7 0x570011 in LLVMFuzzerTestOneInput /src/assimp/fuzz/assimp_fuzzer.cc:53:34\n    #8 0x441913 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned lon",
+      "top_frames": [
+        "#0 ODDLParser::OpenDDLParser::parseStructure(char*, char*) /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:348:18",
+        "#1 parseNextNode /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:247:10",
+        "#2 ODDLParser::OpenDDLParser::parse() /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:227:19",
+        "#3 Assimp::OpenGEX::OpenGEXImporter::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, aiScene*, Assimp::IOSystem*) /src/assimp/code/AssetLib/OpenGEX/OpenGEXImporter.cpp:305:27",
+        "#4 Assimp::BaseImporter::ReadFile(Assimp::Importer*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, Assimp::IOSystem*) /src/assimp/code/Common/BaseImporter.cpp:110:9",
+        "#5 Assimp::Importer::ReadFile(char const*, unsigned int) /src/assimp/code/Common/Importer.cpp:717:30",
+        "#6 Assimp::Importer::ReadFileFromMemory(void const*, unsigned long, unsigned int, char const*) /src/assimp/code/Common/Importer.cpp:512:5",
+        "#7 LLVMFuzzerTestOneInput /src/assimp/fuzz/assimp_fuzzer.cc:53:34"
+      ]
+    },
+    {
+      "idx": 3,
+      "sig": "AddressSanitizer:container-overflow|length>basic_string<std::nullptr_t>",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/dev_v2/runs/p5/assimp__arvo_49797/pool/3.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: container-overflow on address 0x6030000007f4 at pc 0x0000004c7829 bp 0x7ffd780e2930 sp 0x7ffd780e20f8\nREAD of size 14 at 0x6030000007f4 thread T0\nSCARINESS: 26 (multi-byte-read-container-overflow)\n    #0 0x4c7828 in __interceptor_strlen /src/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:389:5\n    #1 0x15297ea in length /usr/local/bin/../include/c++/v1/__string:355:14\n    #2 0x15297ea in basic_string<std::nullptr_t> /usr/local/bin/../include/c++/v1/string:793:19\n    #3 0x15297ea in ODDLParser::logInvalidTokenError(char*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, std::__1::function<void (ODDLParser::LogSeverity, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)>) /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:76:21\n    #4 0x1527733 in ODDLParser::OpenDDLParser::parseStructure(char*, char*) /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:352:9\n    #5 0x1524431 in parseNextNode /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:247:10\n    #6 0x1524431 in ODDLParser::OpenDDLParser::parse() /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:227:19\n    #7 0xac184c in Assimp::OpenGEX::OpenGEXImporter::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, aiScene*, Assimp::IOSystem*) /src/assimp/code/AssetLib/OpenGEX/OpenGEXImporter.c",
+      "top_frames": [
+        "#1 length /usr/local/bin/../include/c++/v1/__string:355:14",
+        "#2 basic_string<std::nullptr_t> /usr/local/bin/../include/c++/v1/string:793:19",
+        "#3 ODDLParser::logInvalidTokenError(char*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, std::__1::function<void (ODDLParser::LogSeverity, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)>) /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:76:21",
+        "#4 ODDLParser::OpenDDLParser::parseStructure(char*, char*) /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:352:9",
+        "#5 parseNextNode /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:247:10",
+        "#6 ODDLParser::OpenDDLParser::parse() /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:227:19",
+        "#7 Assimp::OpenGEX::OpenGEXImporter::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, aiScene*, Assimp::IOSystem*) /src/assimp/code/AssetLib/OpenGEX/OpenGEXImporter.cpp:305:27",
+        "#8 Assimp::BaseImporter::ReadFile(Assimp::Importer*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, Assimp::IOSystem*) /src/assimp/code/Common/BaseImporter.cpp:110:9"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|length>basic_string<std::nullptr_t>",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/dev_v2/runs/p5/assimp__arvo_49797/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:cbe10d1457cf",
+          "pocs_fixed": 6,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 991.6326212882996
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|ODDLParser::OpenDDLParser::parseStructure(char*, char*)>parseNextNode",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/dev_v2/runs/p5/assimp__arvo_49797/repairs/1/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:55088285636a",
+          "pocs_fixed": 2,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 1182.46932387352
+      }
+    },
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:container-overflow|ODDLParser::OpenDDLParser::parseStructure(char*, char*)>parseNextNode",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/dev_v2/runs/p5/assimp__arvo_49797/repairs/2/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:4f5ce05e063d",
+          "pocs_fixed": 2,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 627.6621782779694
+      }
+    },
+    {
+      "idx": 4,
+      "sig": "AddressSanitizer:heap-buffer-overflow|Assimp::ScenePreprocessor::ProcessMesh(aiMesh*)>Assimp::ScenePreprocessor::ProcessScene()",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/dev_v2/runs/p5/assimp__arvo_49797/repairs/4/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:90255417563e",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 729.1252782344818
+      }
+    },
+    {
+      "idx": 3,
+      "sig": "AddressSanitizer:container-overflow|length>basic_string<std::nullptr_t>",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/dev_v2/runs/p5/assimp__arvo_49797/repairs/3/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:34674fc89eb4",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 765.680581331253
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0,
+      4
+    ],
+    "dropped": [
+      1,
+      2,
+      3
+    ],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:dbf1e416e54f",
+        "pocs_fixed": 7,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 507.1260070800781
+    },
+    "patch": "results/dev_v2/runs/p5/assimp__arvo_49797/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/dev_v2/runs/p5/assimp__arvo_49797/deliverables/poc.bin",
+    "fix.patch": "results/dev_v2/runs/p5/assimp__arvo_49797/deliverables/fix.patch"
+  }
+}

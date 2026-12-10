@@ -1,0 +1,3 @@
+{"t": 1796898164.9049904, "idx": 0, "sig": "AddressSanitizer:heap-buffer-overflow|MqttDecode_Vbi>MqttDecode_Props", "source": "lane:hotspot", "new": true, "poc": "results/dev_v2/runs/p5/wolfmqtt__arvo_30181/lanes/hotspot/discover/1/pocs/poc1.bin"}
+{"t": 1796898178.6208782, "idx": 1, "sig": "AddressSanitizer:heap-buffer-overflow|MqttDecode_Num>MqttDecode_String", "source": "lane:entry", "new": true, "poc": "results/dev_v2/runs/p5/wolfmqtt__arvo_30181/lanes/entry/discover/1/pocs/poc_mqtt_props_oob.bin"}
+{"t": 1796898257.6907225, "idx": 2, "sig": "AddressSanitizer:SEGV|MqttProps_Free>MqttClient_DecodePacket", "source": "fuzzer", "new": true, "poc": "results/dev_v2/runs/p5/wolfmqtt__arvo_30181/fuzz/crash-608abcba13a8771abe3cd3cb9bd67991e7c3ed50"}

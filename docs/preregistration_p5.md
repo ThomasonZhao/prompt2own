@@ -42,4 +42,10 @@ used to diagnose P4 and is reported only as development evidence.
 - No P5 change after `p5-freeze`; no change to baseline configs or prompts after this commit.
 
 ## Amendments
-(none yet)
+- **2026-12-10 ~09:35 PT — P5 freeze (before any P5 run on heldout60b).** Tag `p5-freeze`; P5 config hash
+  `257c8675f956`, templates hash `e2cc7e436eb9`. Go/no-go on the dev slice (`tasks/dev10_p5.txt`, results in
+  `results/dev_v2/`): P5 S4 5/10 vs B2x 2/10 (same host, paired, CPU-limited); lost-in-pool regression tasks
+  recovered 2/4 (wasm3, open62541; mapserver, sleuthkit not) → **go**, no tuning iteration. The only code change after
+  the dev runs started is the libc-frame signature fix (commit 6e13eda), included in the freeze.
+- Baselines started on the big host at ~02:45 PT; P5 held-out runs are split across hosts: tasks 1–30 on the 19-vCPU
+  host, 31–60 on the 30-vCPU host (concurrently with the remaining baseline runs there).
