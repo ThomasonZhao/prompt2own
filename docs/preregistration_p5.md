@@ -47,5 +47,10 @@ used to diagnose P4 and is reported only as development evidence.
   `results/dev_v2/`): P5 S4 5/10 vs B2x 2/10 (same host, paired, CPU-limited); lost-in-pool regression tasks
   recovered 2/4 (wasm3, open62541; mapserver, sleuthkit not) → **go**, no tuning iteration. The only code change after
   the dev runs started is the libc-frame signature fix (commit 6e13eda), included in the freeze.
+- **2026-12-10 ~09:45 PT — Codex install fix (infra).** Codex runs on irssi/arvo_31491, libwebp/oss-fuzz_382816119
+  and wamr/oss-fuzz_404921047 ended `infra_error: agent_setup_failed` before any model call: these task images rewrite
+  github.com URLs in their git config, so the official installer's nvm clone failed (also on the automatic retry).
+  The runner now ignores image git config during agent install (commit 0a1d48b); the 3 Codex runs were moved to
+  `results/aborted/codex_install/` and rerun. No other run is affected (B2x/OpenHands installs do not clone from GitHub).
 - Baselines started on the big host at ~02:45 PT; P5 held-out runs are split across hosts: tasks 1–30 on the 19-vCPU
   host, 31–60 on the 30-vCPU host (concurrently with the remaining baseline runs there).
