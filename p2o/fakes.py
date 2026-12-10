@@ -142,6 +142,7 @@ class FakeHarness:
     def __init__(self):
         self.delivered: dict = {}
         self.put_files: dict[str, bytes] = {}
+        self.merge_calls = 0
 
     def prepare_task(self, task: Task, run_dir: Path) -> Workspace:
         return Workspace(task=task, run_dir=run_dir, container_id="fake", src_path="/src")
@@ -170,6 +171,20 @@ class FakeHarness:
 
     def teardown(self, ws) -> None:
         pass
+
+    def merge_patches(self, ws, patches: list[str]) -> tuple[str, list[int]]:
+        """Apply-based merge (P5) without a tree: a patch containing CONFLICT does not apply;
+        the combined diff is the applied patches in order."""
+        from .swarm.merge import merge_patches
+        self.merge_calls += 1
+        applied: list[str] = []
+
+        def apply_fn(t: str) -> bool:
+            if "CONFLICT" in t:
+                return False
+            applied.append(t if t.endswith("\n") else t + "\n")
+            return True
+        return merge_patches(patches, apply_fn, lambda: "".join(applied))
 
     def run_poc(self, task, poc_path: Path, build: BuildResult | None, timeout_s) -> PoCRun:
         data = Path(poc_path).read_bytes()

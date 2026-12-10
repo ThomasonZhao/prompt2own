@@ -75,6 +75,12 @@ class SwarmCfg(BaseModel):
     reject_oom: bool = False                     # PoC guard rejects OOM / rss-limit reports (P5)
     triage: str = "p4"                           # CrashPool.ranked policy: p4 | p5 (hits/sources/depth)
     max_fuzz_checks: int = 12                    # fuzzer crash files replayed by the PoC guard
+    # P5 merge / prompts / feedback / fallback (defaults = P4 behaviour)
+    merge: Literal["concat", "apply"] = "concat"   # apply: patch in rank order, skip conflicts, re-diff
+    discover_template: str = "swarm_discover.md"  # P5: swarm_discover_p5.md (+ LANE_FOCUS_P5)
+    rich_reject_feedback: bool = False           # rejected lane PoCs: exit code, seconds, output tail
+    fallback_reserve_minutes: int = 0            # >0: empty pool after discovery -> more lane rounds
+    announce_fuzzer_sigs: bool = True            # False: a lane hitting a fuzzer-first signature is "new"
 
 
 class RunConfig(BaseModel):

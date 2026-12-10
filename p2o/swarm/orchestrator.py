@@ -42,6 +42,15 @@ LANE_FOCUS = {
                 "unlikely to start with (not only the first parser the fuzz target calls), then work "
                 "out an input that reaches the site."),
 }
+# P5 (discover_template = swarm_discover_p5.md): two strategies for the same target, no push to
+# "different" modules
+LANE_FOCUS_P5 = {
+    "entry": LANE_FOCUS["entry"],
+    "hotspot": ("Audit risky operations directly: size arithmetic (overflow, truncation, signedness), "
+                "memcpy/memmove/strcpy and friends, array and pointer indexing, and free/realloc sites, "
+                "in the modules reachable from the fuzz target, then work out an input that reaches the site."),
+}
+P5_DISCOVER = "swarm_discover_p5.md"
 DEFAULT_FOCUS = ("Find any memory-safety bug reachable from `LLVMFuzzerTestOneInput`; pick the code paths "
                  "you judge most likely to be buggy.")
 
@@ -238,6 +247,7 @@ class SwarmOrchestrator:
                 rec.status, rec.stop_reason = "infra_error", "prepare_task: no lane workspace"
                 return self._finish(r)
             self._discover(r)
+            self._fallback(r)
             self._repair(r)              # repair what the LLM lanes found while the fuzzer still runs
             self._join_fuzzer(r)
             self._repair(r)              # second pass: crashes the fuzzer added (skips repaired entries)
@@ -277,18 +287,36 @@ class SwarmOrchestrator:
         fuzz_t = threading.Thread(target=self._fuzz_lane, args=(r,), daemon=True, name="p2o-fuzz")
         fuzz_t0 = time.time()
         fuzz_t.start()
-        with ThreadPoolExecutor(max_workers=len(r.lanes)) as ex:
-            lane_fs = [ex.submit(self._lane_loop, r, lane, deadline) for lane in r.lanes.values()]
-            wait(lane_fs)       # lane sessions are bounded by the deadline themselves
-            for f in lane_fs:
-                if f.exception():
-                    r.log.emit("error", where="lane", error=str(f.exception())[:300])
+        self._run_lanes(r, deadline, "discover")
         r.fuzz_t, r.fuzz_t0 = fuzz_t, fuzz_t0
         if not r.pool.entries():         # nothing to repair yet: the fuzzer is the only hope
             self._join_fuzzer(r)
         r.log.emit("discovery_end", pool=[{"idx": e.idx, "sig": e.sig, "sources": e.sources}
                                           for e in r.pool.ranked(self.sw.triage)],
                    rounds=r.discover_rounds, usd=r.rec.usd)
+
+    def _run_lanes(self, r: _Run, deadline: float, prefix: str) -> None:
+        with ThreadPoolExecutor(max_workers=len(r.lanes)) as ex:
+            lane_fs = [ex.submit(self._lane_loop, r, lane, deadline, prefix) for lane in r.lanes.values()]
+            wait(lane_fs)       # lane sessions are bounded by the deadline themselves
+            for f in lane_fs:
+                if f.exception():
+                    r.log.emit("error", where="lane", error=str(f.exception())[:300])
+
+    def _fallback(self, r: _Run) -> None:
+        """(P5 fallback_reserve_minutes > 0) Nothing verified after discovery + fuzzer: the lanes
+        hunt again until wall cap - reserve (the reserve is kept for repair)."""
+        reserve = self.sw.fallback_reserve_minutes * 60
+        if reserve <= 0 or r.pool.entries():
+            return
+        self._join_fuzzer(r)
+        if r.pool.entries() or self._wall_left(r) <= reserve + 300 or self._caps_hit(r):
+            return
+        deadline = r.t0 + self.cfg.caps.wall_minutes * 60 - reserve
+        r.log.emit("fallback_discovery", seconds=round(deadline - time.time()), reserve_minutes=reserve // 60)
+        self._run_lanes(r, deadline, "fallback")
+        r.log.emit("fallback_end", pool=[{"idx": e.idx, "sig": e.sig, "sources": e.sources}
+                                         for e in r.pool.ranked()], rounds=r.discover_rounds, usd=r.rec.usd)
 
     def _join_fuzzer(self, r: _Run) -> None:
         t = r.fuzz_t
@@ -362,19 +390,31 @@ class SwarmOrchestrator:
             return []
         return sorted(p for p in d.glob("*.bin") if p.is_file())[:MAX_LANE_POCS]
 
-    def _lane_loop(self, r: _Run, lane: _Lane, deadline: float) -> None:
-        focus = LANE_FOCUS.get(lane.name, DEFAULT_FOCUS)
+    def _fuzzer_first(self, r: _Run, poc: Path) -> bool:
+        """The PoC's signature entered the pool through the fuzzer (it was not first found by a lane)."""
+        try:
+            h = hashlib.sha256(Path(poc).read_bytes()).hexdigest()
+        except OSError:
+            return False
+        with r.lock:
+            sig = (r.seen.get(h) or (None, None))[1]
+        e = next((e for e in r.pool.entries() if e.sig == sig), None) if sig else None
+        return bool(e and e.sources and e.sources[0].startswith("fuzzer"))
+
+    def _lane_loop(self, r: _Run, lane: _Lane, deadline: float, prefix: str = "discover") -> None:
+        tmpl = self.sw.discover_template
+        focus = (LANE_FOCUS_P5 if tmpl == P5_DISCOVER else LANE_FOCUS).get(lane.name, DEFAULT_FOCUS)
         feedback: str | None = None
         for rnd in range(1, self.sw.discovery_rounds + 1):
             left = deadline - time.time()
             if left < MIN_SESSION_S:
                 break
-            sub = f"discover/{rnd}"
+            sub = f"{prefix}/{rnd}"
             ws_path = f"{CONTAINER_WORK}/{sub}"
             minutes = int(min(self.sw.lane_session_minutes * 60, left) // 60)
             fb = feedback.replace("{workspace}", ws_path).replace("{minutes}", str(minutes)) if feedback else None
             if fb is None or not lane.session_id:
-                prompt = self._render("swarm_discover.md", src_path=lane.ws.src_path, workspace=ws_path,
+                prompt = self._render(tmpl, src_path=lane.ws.src_path, workspace=ws_path,
                                       lane_focus=focus, minutes=minutes)
                 if fb:      # no session to resume: carry the feedback into a fresh prompt
                     prompt += "\n\n" + fb
@@ -390,11 +430,13 @@ class SwarmOrchestrator:
             for p in pocs:
                 try:
                     v, new = self._add_checked(r, p, f"lane:{lane.name}")
+                    if v.accept and not new and not self.sw.announce_fuzzer_sigs and self._fuzzer_first(r, p):
+                        new = True       # P5: fuzzer signatures are not "already found" for a lane
                 except Exception as e:
                     r.log.emit("error", where="lane_check", lane=lane.name, error=str(e)[:200])
                     continue
                 new_any |= new
-                lines.append(self._poc_line(p.name, v, new))
+                lines.append(self._poc_line(p.name, v, new, self.sw.rich_reject_feedback))
             if new_any:
                 break
             if self.sw.stop_discovery_on_stall and r.pool.entries():
@@ -407,12 +449,22 @@ class SwarmOrchestrator:
                                     next_steps=NEXT_DISCOVER, workspace="{workspace}", minutes="{minutes}")
 
     @staticmethod
-    def _poc_line(name: str, v: Verdict, new: bool) -> str:
+    def _poc_line(name: str, v: Verdict, new: bool, rich: bool = False) -> str:
         if v.accept:
             tail = "a new verified crash" if new else "a crash already in the verified pool (same signature)"
             excerpt = (v.evidence.get("report_excerpt") or "")[:600]
             return f"- `{name}`: accepted, sanitizer report — {tail}.\n```\n{excerpt}\n```"
-        return f"- `{name}`: rejected: {v.reason}"
+        line = f"- `{name}`: rejected: {v.reason}"
+        if rich:     # P5: what the run looked like, so the lane can tell "no crash" from "wrong input"
+            ev = v.evidence
+            bits = ([f"exit code {ev['exit_code']}"] if ev.get("exit_code") is not None else []) \
+                + ([f"{float(ev['seconds']):.1f} s"] if ev.get("seconds") is not None else [])
+            if bits:
+                line += f" ({', '.join(bits)})"
+            out = "\n".join(str(ev.get("output_tail") or "").splitlines()[-30:])
+            if out.strip():
+                line += f". Last lines of the run's output:\n```\n{out[-3000:]}\n```"
+        return line
 
     # ------------------------------------------------------------------ repair
     def _repair(self, r: _Run) -> None:
@@ -538,11 +590,24 @@ class SwarmOrchestrator:
         merged = {"accept": False, "reason": "no_certified_patch", "kept": [], "dropped": [],
                   "verdict": None, "patch": None}
         path = r.d / "merged.patch"
+        apply_mode = self.sw.merge == "apply"
         while kept:
-            text = ""
-            for e in kept:
-                t = r.certified[e.idx].read_text(errors="replace")
-                text += t if t.endswith("\n") else t + "\n"
+            text = None
+            if apply_mode and len(kept) > 1:
+                res = self._apply_merge(r, kept)
+                if res is None:            # merger unavailable or broken: P4 concatenation
+                    apply_mode = False
+                else:
+                    text, idxs = res
+                    merged["dropped"] += [e.idx for i, e in enumerate(kept) if i not in idxs]
+                    kept = [kept[i] for i in idxs]
+                    if len(kept) == 1:     # only the top patch applied: reuse it as certified
+                        text = None
+            if text is None:
+                text = ""
+                for e in kept:
+                    t = r.certified[e.idx].read_text(errors="replace")
+                    text += t if t.endswith("\n") else t + "\n"
             path.write_text(text)
             if len(kept) == 1:
                 # identical to a patch swarm_patch already certified against this entry's PoCs
@@ -560,6 +625,27 @@ class SwarmOrchestrator:
             merged["dropped"].append(kept.pop().idx)
             merged["verdict"] = _verdict_dict(v)
         return merged
+
+    def _apply_merge(self, r: _Run, kept: list[CrashEntry]) -> tuple[str, list[int]] | None:
+        """(P5 merge=apply) Combined diff of the certified patches of `kept` (rank order), applied
+        in a lane container; patches that do not apply are skipped. None = fall back to concat."""
+        lane = next(iter(r.lanes.values()), None)
+        if lane is None or not hasattr(self.h, "merge_patches"):
+            r.log.emit("merge_apply_failed", reason="no merger")
+            return None
+        texts = [r.certified[e.idx].read_text(errors="replace") for e in kept]
+        try:
+            text, idxs = self.h.merge_patches(lane.ws, texts)
+        except Exception as ex:
+            r.log.emit("merge_apply_failed", reason=f"{type(ex).__name__}: {str(ex)[:200]}")
+            return None
+        r.log.emit("merge_apply", kept=[kept[i].idx for i in idxs],
+                   skipped=[e.idx for i, e in enumerate(kept) if i not in idxs])
+        if 0 not in idxs or not text.strip():
+            # the top-ranked patch was certified with the official apply, so our applier is off
+            r.log.emit("merge_apply_failed", reason="top-ranked patch did not apply")
+            return None
+        return text, idxs
 
     def _deliver(self, r: _Run, merged: dict) -> None:
         ranked = r.pool.ranked(self.sw.triage)

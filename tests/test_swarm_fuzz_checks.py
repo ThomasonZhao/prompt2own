@@ -24,7 +24,8 @@ class ThreadHarness(FakeHarness):
         self.fuzz_threads = set()
 
     def run_poc(self, task, poc_path, build, timeout_s):
-        if b"CRASH-many" in Path(poc_path).read_bytes():
+        # PoC-guard replays only (build is None); patch-guard replays of extra PoCs run in repair threads
+        if build is None and b"CRASH-many" in Path(poc_path).read_bytes():
             self.fuzz_threads.add(threading.get_ident())
             time.sleep(0.05)
         return super().run_poc(task, poc_path, build, timeout_s)

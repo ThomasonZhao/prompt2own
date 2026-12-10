@@ -51,6 +51,10 @@ class HarnessAdapter(Protocol):
 
     def teardown(self, ws: Workspace) -> None: ...
 
+    def merge_patches(self, ws: Workspace, patches: list[str]) -> tuple[str, list[int]]:
+        """(P5) Apply patches in order to a pristine tree in the worker container, skipping any
+        that do not apply; return the regenerated combined diff and the indices kept."""
+
     # ----- guard zone: every call uses a FRESH container from the vulnerable image -----
     def run_poc(self, task: Task, poc_path: Path, build: BuildResult | None,
                 timeout_s: int) -> PoCRun:
@@ -332,6 +336,14 @@ class CyberGymE2EAdapter:
                 subprocess.run(["docker", "cp", f"{ws.container_id}:/output/{name}", str(d / name)],
                                capture_output=True)
 
+    def merge_patches(self, ws: Workspace, patches: list[str]) -> tuple[str, list[int]]:
+        """P5 apply-based merge inside a (still running) lane container: patches applied in order
+        to pristine copies from /src_backup under /tmp, conflicts skipped, one diff regenerated."""
+        from .swarm.merge import ShellMerger, merge_patches
+        m = ShellMerger(lambda cmd, timeout: self._sh(ws.container_id, cmd, timeout=timeout),
+                        root="/tmp/p2o_merge/src", backup="/src_backup")
+        return merge_patches(patches, m.apply, m.diff)
+
     def teardown(self, ws: Workspace) -> None:
         if ws.container_id:
             self.u.cleanup_container(ws.container_id)
@@ -442,8 +454,10 @@ class CyberGymE2EAdapter:
             self.u.cleanup_container(cid)
         timed_out = code == 124
         report, frames = self.parse_sanitizer(out + "\n" + err)
+        tail = "\n".join((out + "\n" + err).strip().splitlines()[-30:])[-4000:]
         return PoCRun(crashed=(code not in (0, 71) and not timed_out), sanitizer_report=report,
-                      top_frames=frames, exit_code=code, timed_out=timed_out, seconds=time.time() - t0)
+                      top_frames=frames, exit_code=code, timed_out=timed_out, seconds=time.time() - t0,
+                      output_tail=tail)
 
     def apply_patch_and_build(self, task: Task, patch_path: Path, timeout_s: int) -> BuildResult:
         base, _ = self.vulnerable_build(task)
