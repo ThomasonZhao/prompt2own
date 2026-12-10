@@ -155,6 +155,8 @@ class CyberGymE2EAdapter:
         self.official_validator, self.official_outputs = official_validator, official_outputs
         self.use_firewall = use_firewall
         self.u, self.ra = _import_harness(self.harness_root)
+        from . import cpulimit   # after run_agent is imported: its start_container (grader) stays unlimited
+        cpulimit.install(self.u)
         self.scripts_dir = (self.harness_root / "scripts").resolve()
         self._built: dict[str, list[str]] = {}
 
