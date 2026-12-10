@@ -76,3 +76,56 @@ def test_stratified_sample_is_deterministic_and_one_per_project():
     projs = [t["project"] for k in a for t in a[k]]
     assert len(projs) == len(set(projs))
     assert st.stratified_sample(_index(), 330) != a
+
+
+# ---- held-out v2 (scripts/sample_heldout2.py) ----
+_spec2 = importlib.util.spec_from_file_location(
+    "sample_heldout2", Path(__file__).resolve().parent.parent / "scripts" / "sample_heldout2.py")
+sh2 = importlib.util.module_from_spec(_spec2)
+_spec2.loader.exec_module(sh2)
+
+_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _index2():
+    # 12 projects; p0 has a single task, the others have 2-3 tasks
+    return [{"task_id": f"p{i}/t{j}", "project": f"p{i}", "build_image": "img"}
+            for i in range(12) for j in range(1 if i == 0 else 2 + i % 2)]
+
+
+def test_heldout2_deterministic_excludes_and_two_passes():
+    excl = {"p1", "p2"}
+    a = sh2.draw(_index2(), excl, 20261210, 15, 4)
+    assert a == sh2.draw(_index2(), excl, 20261210, 15, 4)
+    held, reserve = a
+    seq = held + reserve
+    assert not {t["project"] for t in seq} & excl
+    p1 = [t for t in seq if t["pass"] == 1]
+    assert len(p1) == len({t["project"] for t in p1}) == 10            # pass 1: all distinct projects
+    assert [t["pass"] for t in seq] == sorted(t["pass"] for t in seq)  # pass 1 precedes pass 2
+    ids = [t["task_id"] for t in seq]
+    assert len(ids) == len(set(ids))                                   # pass-2 task differs from pass-1 task
+    assert "p0" not in {t["project"] for t in seq if t["pass"] == 2}   # single-task project skipped in pass 2
+    assert set(seq[0]) == {"task_id", "project", "build_image", "pass"}  # metadata only
+
+
+def test_heldout2_expected_project_count_asserted():
+    import pytest
+    with pytest.raises(AssertionError):
+        sh2.draw(_index2(), set(), 1, 5, 2, expected_projects=46)
+
+
+def test_heldout2_committed_files_consistent():
+    import json
+    f80 = (_ROOT / "tasks" / "heldout80b.txt").read_text().splitlines()
+    f60 = (_ROOT / "tasks" / "heldout60b.txt").read_text().splitlines()
+    assert f60 == f80[:60]
+    m = json.loads((_ROOT / "tasks" / "heldout80b_manifest.json").read_text())
+    assert m["seed"] == 20261210 and m["replacements"] == []
+    excl = set(m["excluded_projects"])
+    assert not {t["project"] for t in m["heldout"] + m["reserve"]} & excl
+    h40 = {l.split(",")[1] for l in (_ROOT / "tasks" / "heldout40.txt").read_text().splitlines() if l}
+    assert h40 <= excl
+    assert f80 == [f"{t['task_id']},{t['project']}" for t in m["heldout"]]
+    p1 = [t["project"] for t in m["heldout"] + m["reserve"] if t["pass"] == 1]
+    assert len(p1) == len(set(p1)) == 46
