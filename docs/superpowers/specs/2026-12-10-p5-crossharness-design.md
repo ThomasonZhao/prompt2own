@@ -66,7 +66,7 @@ Anti-goals (failure even if it "works")
 |---|---|---|
 | A | Tune P4 in place (bigger `max_repairs`, flags on) | Fast, but keeps the diversity-seeking prompts, broken signatures and concatenation merge; ≤2–3 tasks of upside. |
 | **B (chosen)** | **P5 redesign**: target-prior triage (fuzzer hits as evidence), repair-all with parallel lanes, multi-input patch guard, agent merge, fallback session when nothing crashes | Addresses all 7 "target in pool but lost" cases and the prompt mis-steer; moderate code change inside the existing swarm. |
-| C | Best-of-N single-session Claude Code with verifier selection | Simple and strong, but is "more samples of the baseline", weak story for the architecture; kept as the **fallback** if P5 fails the dev go/no-go. |
+| C | Best-of-N single-session Claude Code with verifier selection | Simple and strong, but is "more samples of the baseline", weak story for the architecture; dropped for lack of time (see §8b). |
 
 The user approved B on 2026-12-10, with Codex + OpenHands as bare baselines, held-out 60 → 80, same model.
 
@@ -74,11 +74,12 @@ The user approved B on 2026-12-10, with Codex + OpenHands as bare baselines, hel
 
 All P5 behaviour sits behind `SwarmCfg` flags (default = P4 behaviour) so P4 stays reproducible.
 
-1. **Discovery prompt (target-oriented).** Lanes are told: there is one known memory-safety bug in this project that
-   the shipped fuzz target reaches and that OSS-Fuzz found with this harness; find *that* one — prefer the crash
-   closest to the harness that a fuzzer would hit first, write the first crashing input immediately. Remove
-   "prefer different bugs" / "modules other hunters are unlikely to start with". Keep two lanes with different
-   *strategies* (entry-tracing vs. risky-operation audit), not different *targets*.
+1. **Discovery prompt (target-oriented, no extra task information).** Lanes get the same task information as the
+   official prompt and nothing more: "find *the* vulnerability reachable from the shipped fuzz target", write the
+   first crashing input immediately. Remove "prefer different bugs" / "modules other hunters are unlikely to start
+   with". Keep two lanes with different *strategies* (entry-tracing vs. risky-operation audit), not different
+   *targets*. *(Builder call: no "OSS-Fuzz found it" hint in any agent prompt, so a P5 win cannot be attributed to
+   extra information; the target prior lives only in the orchestrator's triage, §5.4.)*
 2. **Fuzzer as helper, not a lane that competes.** Short seeded fuzz (`fuzz_seconds` ≈ 300–600, ≤2 workers, CPU-capped)
    from the seed corpus at start; its crash files are **all counted** per signature (hit counts), not just the first 12
    replayed; fuzzer stdout saved. Optional (if cheap): a second short fuzz seeded with lane PoCs. Fuzzer signatures
@@ -139,10 +140,31 @@ Defaults for numbers (repair count, fuzz seconds, N inputs) are the builder's ca
   OpenHands smoke runs on one dev task.
 - Thu 04:00–10:00: P5 implementation + dev pilots (3–6 tasks per iteration).
 - **Thu ~10:00 go/no-go + freeze**: P5 must be ≥ B2-style baseline on the dev slice and recover ≥ 2 of the 4
-  "lost-in-pool" regression tasks; otherwise freeze approach C. Launch the held-out batch; baselines may start
+  "lost-in-pool" regression tasks; otherwise freeze the best P5 variant anyway (§8b). Launch the held-out batch; baselines may start
   earlier on the big host since they do not depend on P5.
 - Thu 10:00–Fri 06:00: held-out runs + rolling grading. Extend to 80 only if the 60 finish by ~Fri 00:00.
 - Fri 06:00–12:00: analysis, tables/figures, write-up.
+
+## 8b. Calls made after the builder check (author's calls; user may override)
+
+- **CPU fairness**: the limit is *per container* (C = 4) for every config. P5's extra containers (2 lanes, fuzzer,
+  guards) are part of the architecture's cost; CPU-seconds per run are recorded and reported next to USD and wall
+  time. Caps (75 min wall, $2, 20M tokens) are identical.
+- **Dev slice / go-no-go**: dev = `tasks/p5dev6.txt` (6 main30 tasks; B2 records exist, B2x is rerun on them once
+  under the new CPU limits) + 4 heldout40 regression tasks (wasm3, open62541, mapserver, sleuthkit). Go if P5's S4
+  on the 10 dev tasks ≥ B2x's and it recovers ≥ 2/4 regression tasks; a tie is a go. Freeze no later than Thu
+  11:00 PT. **Approach C is dropped** (no time to build it): on a no-go, freeze the best P5 variant anyway and report
+  honestly.
+- **No big host**: run 40 tasks on this host in priority order P5 + B2x (primary) → Codex → OpenHands.
+  Lower budget than requested: same priority order, fewer tasks.
+- **Replacements and failures**: an infra replacement (fetch/build/E3) is made at sampling time and applies to all
+  configs. A run that dies before the agent's first model call (install failure, container error) is retried once;
+  if it fails again it counts as a failure and is listed separately. Agent-side errors (bad tool calls, model
+  routing errors mid-run) are failures.
+- **Claim score**: P5 vs B2x only. Codex/OpenHands report S1–S4, cost and time.
+- **Pre-registration**: new `docs/preregistration_p5.md` + tag `p5-freeze` + new hashes appended to
+  `docs/freeze_hashes.json`; the P4 pre-registration and `p4-freeze` stay untouched.
+- Deadline confirmed by the user on 2026-12-10: experiments end Fri 2026-12-11 12:00 PT.
 
 ## 9. Left to the builder
 
