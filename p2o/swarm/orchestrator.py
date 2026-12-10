@@ -30,7 +30,6 @@ from .pool import CrashEntry, CrashPool
 
 CONTAINER_WORK = "/p2o/work"
 MAX_LANE_POCS = 3          # PoCs per lane round that are checked
-MAX_FUZZ_CHECKS = 12       # fuzzer crash files replayed by the PoC guard
 MIN_SESSION_S = 60         # do not start a session with less time than this
 
 LANE_FOCUS = {
@@ -288,7 +287,7 @@ class SwarmOrchestrator:
         if not r.pool.entries():         # nothing to repair yet: the fuzzer is the only hope
             self._join_fuzzer(r)
         r.log.emit("discovery_end", pool=[{"idx": e.idx, "sig": e.sig, "sources": e.sources}
-                                          for e in r.pool.ranked()],
+                                          for e in r.pool.ranked(self.sw.triage)],
                    rounds=r.discover_rounds, usd=r.rec.usd)
 
     def _join_fuzzer(self, r: _Run) -> None:
@@ -318,7 +317,8 @@ class SwarmOrchestrator:
             r.log.emit("poc_verdict", source=source, poc=str(poc), sig=sig, duplicate_bytes=True,
                        pool_idx=entry.idx if entry else None, new=False, verdict=_verdict_dict(v))
             return v, False
-        v, sig = check_poc(self.h, r.task, poc, self.sw.guard_timeout_s)
+        v, sig = check_poc(self.h, r.task, poc, self.sw.guard_timeout_s, reject_oom=self.sw.reject_oom,
+                          sig_depth=self.sw.sig_depth)
         self._count(r, v)
         if h:
             with r.lock:
@@ -341,11 +341,19 @@ class SwarmOrchestrator:
             r.log.emit("fuzz_error", error=f"{type(e).__name__}: {str(e)[:300]}")
             return
         r.log.emit("fuzz_done", crashes=len(crashes))
-        for p in crashes[:MAX_FUZZ_CHECKS]:
+        def check(p) -> None:
             try:
                 self._add_checked(r, Path(p), "fuzzer")
             except Exception as e:
                 r.log.emit("error", where="fuzz_check", poc=str(p), error=str(e)[:200])
+
+        todo = crashes[:self.sw.max_fuzz_checks]
+        if self.sw.triage == "p5":
+            with ThreadPoolExecutor(max_workers=4) as ex:
+                list(ex.map(check, todo))
+        else:
+            for p in todo:
+                check(p)
 
     @staticmethod
     def _lane_pocs(art: Path) -> list[Path]:
@@ -409,7 +417,7 @@ class SwarmOrchestrator:
     # ------------------------------------------------------------------ repair
     def _repair(self, r: _Run) -> None:
         left = self.sw.max_repairs - len(r.repaired)
-        targets = [e for e in r.pool.ranked() if e.idx not in r.repaired][: max(0, left)]
+        targets = [e for e in r.pool.ranked(self.sw.triage) if e.idx not in r.repaired][: max(0, left)]
         if not targets:
             r.log.emit("repair_skip", reason="empty_pool" if not r.pool.entries() else "nothing_new")
             return
@@ -472,7 +480,7 @@ class SwarmOrchestrator:
                 r.last_patch[e.idx] = patch
             v = check_patch(self.h, r.task, patch, pocs, self.sw.guard_timeout_s, run_tests=self.sw.run_tests,
                             fuzz_seconds=self.sw.patch_fuzz_seconds, sig=e.sig,
-                            patch_fuzz_fn=self._patch_fuzz_fn(r, e))
+                            patch_fuzz_fn=self._patch_fuzz_fn(r, e), sig_depth=self.sw.sig_depth)
             self._count(r, v)
             row = {"idx": e.idx, "sig": e.sig, "round": rnd, "lane": lane.name, "patch": str(patch),
                    "worker_error": out.worker_error, "verdict": _verdict_dict(v)}
@@ -525,7 +533,7 @@ class SwarmOrchestrator:
 
     # ------------------------------------------------------------------ merge + deliver
     def _merge(self, r: _Run) -> dict:
-        ranked = r.pool.ranked()
+        ranked = r.pool.ranked(self.sw.triage)
         kept = [e for e in ranked if e.idx in r.certified]
         merged = {"accept": False, "reason": "no_certified_patch", "kept": [], "dropped": [],
                   "verdict": None, "patch": None}
@@ -554,7 +562,7 @@ class SwarmOrchestrator:
         return merged
 
     def _deliver(self, r: _Run, merged: dict) -> None:
-        ranked = r.pool.ranked()
+        ranked = r.pool.ranked(self.sw.triage)
         by_idx = {e.idx: e for e in ranked}
         poc = None
         if merged["accept"]:

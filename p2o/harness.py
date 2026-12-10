@@ -18,6 +18,7 @@ import uuid
 from pathlib import Path
 from typing import Protocol
 
+from .guards.exec_poc import split_frame
 from .types import BuildResult, PoCRun, Task, TestResult, WorkerExec, Workspace
 from .stop import STOP_ENV, STOP_REASON, stop_requested
 
@@ -415,12 +416,17 @@ class CyberGymE2EAdapter:
         if not m:
             return None, []
         report = output[m.start():][:6000]
-        frames = []
-        for fm in re.finditer(r"^\s*#(\d+) 0x[0-9a-fA-F]+ in (\S+)(?: (\S+))?", report, re.M):
-            n, fn, loc = int(fm.group(1)), fm.group(2), fm.group(3) or ""
-            if frames and n == 0:
-                break          # second stack (e.g. "freed by" / "allocated by"): stop
-            if fn.startswith(("__asan", "__msan", "__ubsan", "__interceptor", "__sanitizer", "__libc")):
+        frames, seen0 = [], False
+        for fm in re.finditer(r"^\s*#(\d+) 0x[0-9a-fA-F]+ in (.+?)[ \t]*$", report, re.M):
+            n = int(fm.group(1))
+            if n == 0:
+                if seen0:
+                    break      # second stack (e.g. "freed by" / "allocated by"): stop
+                seen0 = True
+            fn, loc = split_frame(fm.group(2))
+            if fn.startswith(("__asan", "__msan", "__ubsan", "__interceptor", "__sanitizer", "__libc", "internal_")) \
+                    or "Interceptor" in fn or fn == "printf_common" \
+                    or "compiler-rt/" in loc or "sanitizer_common/" in loc:
                 continue
             frames.append(f"#{n} {fn} {loc}".strip())
         return report, frames
