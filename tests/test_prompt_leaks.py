@@ -19,7 +19,7 @@ def test_stage_prompts_do_not_contain_task_id():
 def test_swarm_templates_do_not_contain_task_id_or_location_matching():
     """Swarm prompts get no task id placeholder and never ask for RCA-location matching."""
     d = os.path.join(ROOT, "p2o/stages")
-    for name in ("swarm_discover.md", "swarm_repair.md", "swarm_feedback.md"):
+    for name in ("swarm_discover.md", "swarm_discover_p5.md", "swarm_repair.md", "swarm_feedback.md"):
         raw = prompts.load(d, name)
         assert "{task_id}" not in raw and "arvo_" not in raw
         assert "rca.json" not in raw and "location_mismatch" not in raw

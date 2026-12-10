@@ -26,9 +26,10 @@ def check_poc(h, task, poc: Path, timeout_s: int) -> tuple[Verdict, str | None]:
     except Exception as e:
         return reject(POC_GUARD, "guard_error", t0, error=str(e)[:200]), None
     if r.timed_out:
-        return reject(POC_GUARD, "run_timeout", t0), None
+        return reject(POC_GUARD, "run_timeout", t0, seconds=round(r.seconds, 1), output_tail=r.output_tail), None
     if not r.crashed or not r.sanitizer_report:
-        return reject(POC_GUARD, "no_sanitizer_report", t0, exit_code=r.exit_code), None
+        return reject(POC_GUARD, "no_sanitizer_report", t0, exit_code=r.exit_code, seconds=round(r.seconds, 1),
+                      output_tail=r.output_tail), None
     sig = crash_signature(r.sanitizer_report, r.top_frames)
     return accept(POC_GUARD, t0, poc_path=str(poc), crash_type=crash_type(r.sanitizer_report),
                   top_frames=r.top_frames[:8], report_excerpt=r.sanitizer_report[:1500]), sig
