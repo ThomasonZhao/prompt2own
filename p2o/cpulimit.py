@@ -8,13 +8,32 @@ blocks of C cores handed out round-robin over `cpu_count // C` blocks; blocks ma
 """
 from __future__ import annotations
 
+import fcntl
 import itertools
 import logging
 import os
 import subprocess
 
 log = logging.getLogger(__name__)
-_slots = itertools.count().__next__     # atomic under the GIL; shared by every wrapped module
+SLOT_FILE = "/tmp/p2o_cpuslot"          # host-wide counter: separate runner processes must not all start at block 0
+
+
+def _slots(path: str | None = None) -> int:
+    """Next round-robin slot, shared by every process on the host (flock'd counter file)."""
+    path = path or os.environ.get("P2O_CPUSLOT_FILE", SLOT_FILE)
+    try:
+        with open(path, "a+") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            f.seek(0)
+            n = int(f.read().strip() or 0)
+            f.seek(0), f.truncate()
+            f.write(str(n + 1))
+            return n
+    except (OSError, ValueError):
+        return next(_local)
+
+
+_local = itertools.count()
 _MARK = "_p2o_cpulimit"
 
 

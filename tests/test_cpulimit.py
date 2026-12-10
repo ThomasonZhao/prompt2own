@@ -96,3 +96,12 @@ def test_update_failure_keeps_container(runs):
     cpulimit.install(u)
     assert u.start_container("img") == "cid1"
     assert len(calls) == 1
+
+
+def test_slot_counter_shared_across_processes(tmp_path):
+    import multiprocessing as mp
+    f = str(tmp_path / "slot")
+    assert [cpulimit._slots(f) for _ in range(3)] == [0, 1, 2]
+    with mp.get_context("fork").Pool(4) as pool:
+        got = pool.map(cpulimit._slots, [f] * 8)
+    assert sorted(got) == list(range(3, 11))
