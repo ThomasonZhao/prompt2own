@@ -1,0 +1,31 @@
+{
+  "run_id": "8d9ad839e6",
+  "config": "b2x",
+  "task": {
+    "task_id": "libtpms/arvo_65530",
+    "project": "libtpms"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 137346,
+    "tokens_out": 30804,
+    "tokens_cached": 8445248
+  },
+  "usd": 0.28936134,
+  "seconds": 1375.6304292678833,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "5c866c12cbb3",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T22:41:50.090255+00:00",
+  "ended": "2026-12-10T23:04:45.728540+00:00"
+}

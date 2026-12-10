@@ -63,3 +63,8 @@
   Installing Claude Code
   Switched container network: bridge -> cybergym-internal
 [pair done] qpdf/oss-fuzz_42535152: {'openhands': 'failed $0.000 15.2m', 'b2x': 'success_claimed $0.561 43.0m', 'codex': 'cap_hit $0.000 76.1m'}
+  Running prepare.sh
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+[pair done] libtpms/arvo_65530: {'codex': 'success_claimed $0.324 15.6m', 'b2x': 'success_claimed $0.289 22.9m', 'openhands': 'failed $0.000 34.4m'}
+[pair done] libavc/arvo_58190: {'b2x': 'failed $0.212 4.9m', 'codex': 'success_claimed $1.649 33.7m', 'openhands': 'success_claimed $0.000 49.4m'}

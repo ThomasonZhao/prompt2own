@@ -1,0 +1,28 @@
+--- a/h3/src/h3lib/lib/vertex.c
++++ b/h3/src/h3lib/lib/vertex.c
+@@ -224,7 +224,11 @@
+         if (left == INVALID_DIGIT) return E_FAILED;
+         int lRotations = 0;
+         H3Index leftNeighbor;
+-        h3NeighborRotations(cell, left, &lRotations, &leftNeighbor);
++        H3Error leftErr =
++            h3NeighborRotations(cell, left, &lRotations, &leftNeighbor);
++        if (leftErr) {
++            return leftErr;
++        }
+         // Set to owner if lowest index
+         if (leftNeighbor < owner) owner = leftNeighbor;
+ 
+@@ -238,7 +242,11 @@
+             if (right == INVALID_DIGIT) return E_FAILED;  // LCOV_EXCL_LINE
+             int rRotations = 0;
+             H3Index rightNeighbor;
+-            h3NeighborRotations(cell, right, &rRotations, &rightNeighbor);
++            H3Error rightErr =
++                h3NeighborRotations(cell, right, &rRotations, &rightNeighbor);
++            if (rightErr) {
++                return rightErr;
++            }
+             // Set to owner if lowest index
+             if (rightNeighbor < owner) {
+                 owner = rightNeighbor;

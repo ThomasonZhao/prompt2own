@@ -1,0 +1,32 @@
+--- a/src/tpm2/crypto/openssl/CryptPrime.c
+@@ -373,19 +373,26 @@
+ 			    Crypt_Int* prime
+ 			   )
+ {
++    /* Access the most significant word through a plain crypt_uword_t
++     * pointer, like RsaAdjustPrimeCandidate_PreRev155() does, instead of
++     * indexing prime->d[] directly. The static type of Crypt_Int only
++     * declares a small d[] array, so a direct subscript access beyond that
++     * array is flagged as out-of-bounds by UBSan even though the actual
++     * allocation is large enough. */
++    crypt_uword_t *mswp = &prime->d[0] + (prime->size - 1);
+     // If the radix is 32, the compiler should turn this into a simple assignment
+-    uint32_t msw = prime->d[prime->size - 1] >> ((RADIX_BITS == 64) ? 32 : 0);
++    uint32_t msw = *mswp >> ((RADIX_BITS == 64) ? 32 : 0);
+     // Multiplying 0xff...f by 0x4AFB gives 0xff..f - 0xB5050...0
+     uint32_t adjusted = (msw >> 16) * 0x4AFB;
+     adjusted += ((msw & 0xFFFF) * 0x4AFB) >> 16;
+     adjusted += 0xB5050000UL;
+ #if RADIX_BITS == 64
+     // Save the low-order 32 bits
+-    prime->d[prime->size - 1] &= 0xFFFFFFFFUL;
++    *mswp &= 0xFFFFFFFFUL;
+     // replace the upper 32-bits
+-    prime->d[prime->size -1] |= ((crypt_uword_t)adjusted << 32);
++    *mswp |= ((crypt_uword_t)adjusted << 32);
+ #else
+-    prime->d[prime->size - 1] = (crypt_uword_t)adjusted;
++    *mswp = (crypt_uword_t)adjusted;
+ #endif
+     // make sure the number is odd
+     prime->d[0] |= 1;
