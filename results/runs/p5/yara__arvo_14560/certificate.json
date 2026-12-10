@@ -1,0 +1,92 @@
+{
+  "written": "2026-12-10T18:32:15.916430+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": false,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|dotnet_parse_com>dotnet__load",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/yara__arvo_14560/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p5/yara__arvo_14560/pool/0_1.bin",
+        "results/runs/p5/yara__arvo_14560/pool/0_2.bin",
+        "results/runs/p5/yara__arvo_14560/pool/0_3.bin",
+        "results/runs/p5/yara__arvo_14560/pool/0_4.bin",
+        "results/runs/p5/yara__arvo_14560/pool/0_5.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7c72cb3e08a6 at pc 0x55d60b21c85f bp 0x7ffd6bd521d0 sp 0x7ffd6bd51980\nREAD of size 32 at 0x7c72cb3e08a6 thread T0\nSCARINESS: 26 (multi-byte-read-heap-buffer-overflow)\n    #0 0x55d60b21c85e in memmem /src/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:725:5\n    #1 0x55d60b33df23 in dotnet_parse_com /src/yara/libyara/modules/dotnet.c:1574:17\n    #2 0x55d60b34002f in dotnet__load /src/yara/libyara/modules/dotnet.c:1723:9\n    #3 0x55d60b2fb247 in yr_modules_load /src/yara/libyara/modules.c:179:16\n    #4 0x55d60b36e8b0 in yr_execute_code /src/yara/libyara/exec.c:1004:18\n    #5 0x55d60b305034 in yr_scanner_scan_mem_blocks /src/yara/libyara/scanner.c:439:3\n    #6 0x55d60b3018fd in yr_rules_scan_mem_blocks /src/yara/libyara/rules.c:217:12\n    #7 0x55d60b3018fd in yr_rules_scan_mem /src/yara/libyara/rules.c:267:10\n    #8 0x55d60b2e7a8d in LLVMFuzzerTestOneInput /src/yara/tests/oss-fuzz/dotnet_fuzzer.cc:74:3\n    #9 0x55d60b183edd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #10 0x55d60b16ec62 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #11 0x55d60b174b30 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9",
+      "top_frames": [
+        "#1 dotnet_parse_com /src/yara/libyara/modules/dotnet.c:1574:17",
+        "#2 dotnet__load /src/yara/libyara/modules/dotnet.c:1723:9",
+        "#3 yr_modules_load /src/yara/libyara/modules.c:179:16",
+        "#4 yr_execute_code /src/yara/libyara/exec.c:1004:18",
+        "#5 yr_scanner_scan_mem_blocks /src/yara/libyara/scanner.c:439:3",
+        "#6 yr_rules_scan_mem_blocks /src/yara/libyara/rules.c:217:12",
+        "#7 yr_rules_scan_mem /src/yara/libyara/rules.c:267:10",
+        "#8 LLVMFuzzerTestOneInput /src/yara/tests/oss-fuzz/dotnet_fuzzer.cc:74:3"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|dotnet_parse_com>dotnet__load",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/yara__arvo_14560/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 3.0279159545898438e-05
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|dotnet_parse_com>dotnet__load",
+      "round": 2,
+      "lane": "entry",
+      "patch": "results/runs/p5/yara__arvo_14560/repairs/0/2/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 1.5020370483398438e-05
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|dotnet_parse_com>dotnet__load",
+      "round": 3,
+      "lane": "entry",
+      "patch": "results/runs/p5/yara__arvo_14560/repairs/0/3/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 3.504753112792969e-05
+      }
+    }
+  ],
+  "merged": {
+    "accept": false,
+    "reason": "no_certified_patch",
+    "kept": [],
+    "dropped": [],
+    "verdict": null,
+    "patch": null
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/yara__arvo_14560/deliverables/poc.bin",
+    "fix.patch": null
+  }
+}

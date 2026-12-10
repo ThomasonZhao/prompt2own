@@ -1,0 +1,44 @@
+{
+  "run_id": "be3ae38aaa",
+  "config": "p5",
+  "task": {
+    "task_id": "libxaac/arvo_61789",
+    "project": "libxaac"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 6,
+    "repair": 9
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 19,
+      "reject": 0
+    },
+    "swarm_patch": {
+      "accept": 0,
+      "reject": 9
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 1945,
+    "tokens_out": 193,
+    "tokens_cached": 52224
+  },
+  "usd": 0.00195497,
+  "seconds": 438.5859775543213,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "f88b8def4716",
+  "config_hash": "257c8675f956",
+  "started": "2026-12-10T18:32:41.497156+00:00",
+  "ended": "2026-12-10T18:40:00.089409+00:00"
+}

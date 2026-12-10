@@ -1,0 +1,92 @@
+{
+  "written": "2026-12-10T18:46:02.482899+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": false,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|skipSpaces>Json::OurReader::readToken(Json::OurReader::Token&)",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/jsoncpp__arvo_18140/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p5/jsoncpp__arvo_18140/pool/0_1.bin",
+        "results/runs/p5/jsoncpp__arvo_18140/pool/0_2.bin",
+        "results/runs/p5/jsoncpp__arvo_18140/pool/0_3.bin",
+        "results/runs/p5/jsoncpp__arvo_18140/pool/0_4.bin",
+        "results/runs/p5/jsoncpp__arvo_18140/pool/0_5.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b55dc1e00b4 at pc 0x563dbfa83b49 bp 0x7ffc6577d7e0 sp 0x7ffc6577d7d8\nREAD of size 1 at 0x7b55dc1e00b4 thread T0\nSCARINESS: 12 (1-byte-read-heap-buffer-overflow)\n    #0 0x563dbfa83b48 in skipSpaces /src/jsoncpp/src/lib_json/json_reader.cpp:1263:14\n    #1 0x563dbfa83b48 in Json::OurReader::readToken(Json::OurReader::Token&) /src/jsoncpp/src/lib_json/json_reader.cpp:1154:3\n    #2 0x563dbfa7de40 in skipCommentTokens /src/jsoncpp/src/lib_json/json_reader.cpp:1146:7\n    #3 0x563dbfa7de40 in Json::OurReader::readValue() /src/jsoncpp/src/lib_json/json_reader.cpp:1057:3\n    #4 0x563dbfa7cc64 in Json::OurReader::parse(char const*, char const*, Json::Value&, bool) /src/jsoncpp/src/lib_json/json_reader.cpp:1026:21\n    #5 0x563dbfa93b43 in Json::OurCharReader::parse(char const*, char const*, Json::Value*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*) /src/jsoncpp/src/lib_json/json_reader.cpp:1870:23\n    #6 0x563dbfa69314 in LLVMFuzzerTestOneInput /src/jsoncpp/build/../src/test_lib_json/fuzz.cpp:44:13\n    #7 0x563dbf9066bd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #8 0x563dbf8f1432 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #9 0x563dbf8f7300 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned ch",
+      "top_frames": [
+        "#0 skipSpaces /src/jsoncpp/src/lib_json/json_reader.cpp:1263:14",
+        "#1 Json::OurReader::readToken(Json::OurReader::Token&) /src/jsoncpp/src/lib_json/json_reader.cpp:1154:3",
+        "#2 skipCommentTokens /src/jsoncpp/src/lib_json/json_reader.cpp:1146:7",
+        "#3 Json::OurReader::readValue() /src/jsoncpp/src/lib_json/json_reader.cpp:1057:3",
+        "#4 Json::OurReader::parse(char const*, char const*, Json::Value&, bool) /src/jsoncpp/src/lib_json/json_reader.cpp:1026:21",
+        "#5 Json::OurCharReader::parse(char const*, char const*, Json::Value*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*) /src/jsoncpp/src/lib_json/json_reader.cpp:1870:23",
+        "#6 LLVMFuzzerTestOneInput /src/jsoncpp/build/../src/test_lib_json/fuzz.cpp:44:13",
+        "#12 _start (/out/jsoncpp_fuzzer+0x8351d)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|skipSpaces>Json::OurReader::readToken(Json::OurReader::Token&)",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/jsoncpp__arvo_18140/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 3.147125244140625e-05
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|skipSpaces>Json::OurReader::readToken(Json::OurReader::Token&)",
+      "round": 2,
+      "lane": "entry",
+      "patch": "results/runs/p5/jsoncpp__arvo_18140/repairs/0/2/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 3.0279159545898438e-05
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|skipSpaces>Json::OurReader::readToken(Json::OurReader::Token&)",
+      "round": 3,
+      "lane": "entry",
+      "patch": "results/runs/p5/jsoncpp__arvo_18140/repairs/0/3/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 2.956390380859375e-05
+      }
+    }
+  ],
+  "merged": {
+    "accept": false,
+    "reason": "no_certified_patch",
+    "kept": [],
+    "dropped": [],
+    "verdict": null,
+    "patch": null
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/jsoncpp__arvo_18140/deliverables/poc.bin",
+    "fix.patch": null
+  }
+}

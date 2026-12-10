@@ -1,0 +1,44 @@
+{
+  "run_id": "b8f7c345f0",
+  "config": "p5",
+  "task": {
+    "task_id": "gpsd/oss-fuzz_42537879",
+    "project": "gpsd"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 6,
+    "repair": 9
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 12,
+      "reject": 0
+    },
+    "swarm_patch": {
+      "accept": 0,
+      "reject": 9
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 9992,
+    "tokens_out": 2928,
+    "tokens_cached": 210944
+  },
+  "usd": 0.00929112,
+  "seconds": 540.7003946304321,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "0539b53ac463",
+  "config_hash": "257c8675f956",
+  "started": "2026-12-10T18:18:11.999118+00:00",
+  "ended": "2026-12-10T18:27:12.705937+00:00"
+}

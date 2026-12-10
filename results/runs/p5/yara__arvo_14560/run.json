@@ -1,0 +1,44 @@
+{
+  "run_id": "755c15493d",
+  "config": "p5",
+  "task": {
+    "task_id": "yara/arvo_14560",
+    "project": "yara"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 6,
+    "repair": 3
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 21,
+      "reject": 0
+    },
+    "swarm_patch": {
+      "accept": 0,
+      "reject": 3
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 3193,
+    "tokens_out": 588,
+    "tokens_cached": 77568
+  },
+  "usd": 0.00309999,
+  "seconds": 429.00968527793884,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "f88b8def4716",
+  "config_hash": "257c8675f956",
+  "started": "2026-12-10T18:25:10.043659+00:00",
+  "ended": "2026-12-10T18:32:19.062299+00:00"
+}
