@@ -186,6 +186,9 @@ def _harness():
         official_install = run_agent.install
 
         def install(container_id, agent_id, scripts_dir=None, model_id=None, env=None):
+            # Some task images rewrite github.com URLs to /deps/git/... in their git config (insteadOf), which
+            # breaks the official installer's `git clone` of nvm (Codex). Ignore image git config while installing.
+            env = {**(env or {}), "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"}
             official_install(container_id, agent_id, scripts_dir=scripts_dir, model_id=model_id, env=env)
             if agent_id == "openhands":
                 code, _, err = utils.exec_run(container_id, OPENHANDS_DEP_FIX, "Pinning mcp<2 (OpenHands deps)",
