@@ -131,3 +131,15 @@ def test_p4_default_signature_unchanged_for_plain_c():
     rep = "==1==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x1"
     frames = ["#0 foo a.c:1", "#1 bar /src/b.c:2", "#2 baz", "#3 qux c.c:3", "#4 LLVMFuzzerTestOneInput f.c:3"]
     assert crash_signature(rep, frames) == "AddressSanitizer:heap-buffer-overflow|foo>bar>baz"
+
+
+def test_assert_signature_skips_libc_frames():
+    """open62541-style assertion: raise/abort/__assert_fail are libc, the signature is the project code."""
+    rep = "==887==ERROR: AddressSanitizer: ABRT on unknown address 0x000000000377"
+    frames = ["#0 raise (/lib/x86_64-linux-gnu/libc.so.6+0x4300b)",
+              "#1 abort (/lib/x86_64-linux-gnu/libc.so.6+0x22858)",
+              "#3 __assert_fail (/lib/x86_64-linux-gnu/libc.so.6+0x33fd5)",
+              "#4 UA_decodeBinaryInternal /src/open62541/src/ua_types_encoding_binary.c:1712:5",
+              "#5 UA_decodeBinary /src/open62541/src/ua_types_encoding_binary.c:1750:12",
+              "#6 LLVMFuzzerTestOneInput /src/open62541/tests/fuzz/fuzz_binary_decode.cc:30:5"]
+    assert crash_signature(rep, frames, 2) == "AddressSanitizer:ABRT|UA_decodeBinaryInternal>UA_decodeBinary"

@@ -24,13 +24,22 @@ def _fn(frame: str) -> str | None:
     return fn if loc else toks[0]       # no location to anchor on: legacy first-token behaviour
 
 
+_LIBC_FN = {"raise", "abort", "gsignal", "__assert_fail", "__assert_fail_base", "__GI_raise", "__GI_abort",
+            "__GI___assert_fail", "pthread_kill", "__pthread_kill_implementation", "__pthread_kill_internal"}
+
+
+def _is_libc(frame: str, fn: str) -> bool:
+    """libc / shared-object frames (assert -> abort -> raise): never part of a project crash signature."""
+    return fn in _LIBC_FN or ".so" in frame.split(fn, 1)[-1] and "/lib" in frame
+
+
 def crash_signature(report: str | None, frames: list[str], depth: int = 3) -> str:
     fns = []
     for fr in frames:
         fn = _fn(fr)
         if fn in _SKIP_FN:       # the harness entry: frames below it are the fuzzing engine's driver
             break
-        if not fn or fn.startswith("fuzzer::"):
+        if not fn or fn.startswith("fuzzer::") or _is_libc(fr, fn):
             continue
         fns.append(fn)
         if len(fns) == depth:
