@@ -250,7 +250,8 @@ def fig_timeline(out, runs_root=Path("results/runs"), per_task=Path("results/fin
     ax.set_xlim(0, 126); ax.set_ylim(-4, 82)
     ax.set_xticks([0, 30, 60, 90], ["0", "30", "60", "90 min"]); ax.tick_params(axis="x", labelsize=16, length=0)
     ax.set_yticks([]); ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.set_xlabel("time into the run", fontsize=16, color=INK_2)
+    ax.spines["bottom"].set_bounds(0, 90)
+    ax.set_xlabel("time into the run", fontsize=16, color=INK_2, x=90 / 126 / 2)
     save(fig, out, "fig_timeline")
 
 
