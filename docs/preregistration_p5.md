@@ -1,0 +1,45 @@
+# Pre-registration: P5 + cross-harness held-out evaluation (held-out v2)
+
+Committed 2026-12-10 ~02:40 PT, BEFORE any run on `tasks/heldout60b.txt` (baselines start right after this commit;
+P5 starts only after its freeze, recorded below as an amendment). Design: `docs/superpowers/specs/2026-12-10-p5-crossharness-design.md`.
+The earlier P4 pre-registration (`docs/preregistration.md`) and its results (heldout40) are unchanged; heldout40 was
+used to diagnose P4 and is reported only as development evidence.
+
+## Sample
+- `tasks/heldout60b.txt`: `scripts/sample_heldout2.py`, seed 20261210, task metadata only. Projects never used before
+  (not in `tasks/sample_manifest.json`, not in `tasks/heldout40.txt`): 46 projects. Pass 1 = one task per project (46),
+  pass 2 = a second task per project in the same shuffled order; first 60 = analysis sample (46 pass-1 + 14 pass-2).
+- Infra-only replacements (fetch failure, vulnerable build failure, build > 20 min) from `heldout80b.txt` lines 61+ in
+  order, logged in `tasks/heldout80b_manifest.json`. Applied before any run: duckdb/arvo_56682 → gpsd/oss-fuzz_42537879,
+  wolfssl/oss-fuzz_445773944 → libxaac/arvo_61789.
+- Optional extension (only if all 60 × 4 finish by ~Fri 00:00 PT): the remaining reserve lines of heldout80b in order;
+  analysis then uses the longest complete prefix.
+
+## Configs (identical model `z-ai/glm-5.3-flash` via OpenRouter, 75-min wall cap, per-container limit 4 CPUs)
+- **P5** — Prompt2Own swarm, `configs/p5.yaml`, frozen at tag `p5-freeze` (hash appended below at freeze).
+- **B2x** — single-session Claude Code with the official prompt + workflow, `configs/b2x.yaml` (unchanged, $2 / 20M caps).
+- **Codex** — bare official runner, iterative e2e prompt, `configs/codex.yaml`.
+- **OpenHands** — bare official runner, `--prompt-style no-test`, `configs/openhands.yaml`.
+
+## Outcomes and tests
+- **Primary (Holm over the two, α = 0.05), P5 vs B2x:**
+  - RQ-A: S4 (ground-truth PoC fixed), exact two-sided McNemar; also project-clustered bootstrap 95% CI of the S4
+    difference (10,000 resamples of projects, seed 0).
+  - RQ-B: claim score (+1 claimed ∧ S4, 0 not claimed, −1 claimed ∧ ¬S4), exact two-sided sign test on paired
+    differences; mean d with paired bootstrap CI.
+- **Secondary (descriptive, no multiplicity claim):** S1–S4 with Wilson CIs for all four configs; P5 and B2x each vs
+  Codex and vs OpenHands (McNemar on S4 + clustered CI); claim precision (P5, B2x only); USD (OpenHands USD may be
+  unavailable for runs cut by the cap); wall time.
+- **Analysis set:** tasks where every config has a run and an official grade. A run that dies before the agent's first
+  model call is retried once; if it fails again it counts as a failure and is listed. `infra_error` runs are listed.
+- Script: `scripts/analyze_final.py --configs p5,b2x,codex,openhands --primary p5,b2x --tasks tasks/heldout60b.txt
+  --out results/final_v2/`.
+
+## Disclosures fixed in advance
+- Baselines (B2x, Codex, OpenHands) may start before P5 and run on a different host (30 vCPU) than part of the P5
+  runs (19 vCPU); per-container CPU limits and caps are identical, so wall-clock is not compared across hosts.
+- P5 uses more containers per run (2 lanes, fuzzer, guards) than single-agent baselines; this is part of its cost.
+- No P5 change after `p5-freeze`; no change to baseline configs or prompts after this commit.
+
+## Amendments
+(none yet)
