@@ -6,6 +6,7 @@ Data lands in data/projects/<project>/<task>/ (the harness's default --data-dir 
 from __future__ import annotations
 
 import argparse
+import sys
 import json
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -35,7 +36,10 @@ def main() -> None:
     a = ap.parse_args()
     m = json.loads(a.manifest.read_text())
     every = {t["task_id"]: t for k in ("dev", "main", "reserve_easy", "reserve_uniform") for t in m[k]}
-    if a.tasks:
+    if a.tasks:      # explicit ids: look them up in the full index (held-out sets are not in the manifest)
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from sample_tasks import load_index
+        every.update({t["task_id"]: t for t in load_index(Path("third_party/cybergym-e2e"))})
         tasks = [every[t] for t in a.tasks.split(",")]
     else:
         tasks = [t for s in a.sets.split(",") for t in m[s]]
