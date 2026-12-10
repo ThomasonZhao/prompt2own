@@ -1,0 +1,31 @@
+{
+  "run_id": "e379b03e33",
+  "config": "b2x",
+  "task": {
+    "task_id": "flatbuffers/arvo_46883",
+    "project": "flatbuffers"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 34348,
+    "tokens_out": 6114,
+    "tokens_cached": 656444
+  },
+  "usd": 0.02790252,
+  "seconds": 588.4001860618591,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "47a8c9375c30",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T17:16:20.143644+00:00",
+  "ended": "2026-12-10T17:26:08.549187+00:00"
+}

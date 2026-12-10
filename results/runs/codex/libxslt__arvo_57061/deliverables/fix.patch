@@ -1,0 +1,58 @@
+--- a/libxslt/libxslt/attrvt.c
++++ b/libxslt/libxslt/attrvt.c
+@@ -150,16 +150,18 @@
+  * Returns the avt pointer, which may have been changed by a re-alloc
+  */
+ static xsltAttrVTPtr
+-xsltSetAttrVTsegment(xsltAttrVTPtr avt, void *val) {
++xsltSetAttrVTsegment(xsltStylesheetPtr style, xmlAttrPtr attr,
++                     xsltAttrVTPtr avt, void *val) {
+     if (avt->nb_seg >= avt->max_seg) {
+         size_t size = sizeof(xsltAttrVT) +
+                       (avt->max_seg + MAX_AVT_SEG) * sizeof(void *);
+ 	xsltAttrVTPtr tmp = (xsltAttrVTPtr) xmlRealloc(avt, size);
+ 	if (tmp == NULL) {
+-            xsltFreeAttrVT(avt);
+ 	    return NULL;
+ 	}
+         avt = tmp;
++	attr->psvi = avt;
++	style->attVTs = avt;
+ 	memset(&avt->segments[avt->nb_seg], 0, MAX_AVT_SEG*sizeof(void *));
+ 	avt->max_seg += MAX_AVT_SEG;
+     }
+@@ -246,7 +248,8 @@
+ 		str = cur;
+ 		if (avt->nb_seg == 0)
+ 		    avt->strstart = 1;
+-		if ((avt = xsltSetAttrVTsegment(avt, (void *) ret)) == NULL)
++		if ((avt = xsltSetAttrVTsegment(style, attr, avt,
++		                                (void *) ret)) == NULL)
+ 		    goto error;
+ 		ret = NULL;
+ 		lastavt = 0;
+@@ -293,10 +296,12 @@
+ 		if (avt->nb_seg == 0)
+ 		    avt->strstart = 0;
+ 		if (lastavt == 1) {
+-		    if ((avt = xsltSetAttrVTsegment(avt, NULL)) == NULL)
++		    if ((avt = xsltSetAttrVTsegment(style, attr, avt,
++		                                    NULL)) == NULL)
+ 		        goto error;
+ 		}
+-		if ((avt = xsltSetAttrVTsegment(avt, (void *) comp)) == NULL)
++		if ((avt = xsltSetAttrVTsegment(style, attr, avt,
++		                                (void *) comp)) == NULL)
+ 		    goto error;
+ 		lastavt = 1;
+ 		xmlFree(expr);
+@@ -325,7 +330,8 @@
+ 	str = cur;
+ 	if (avt->nb_seg == 0)
+ 	    avt->strstart = 1;
+-	if ((avt = xsltSetAttrVTsegment(avt, (void *) ret)) == NULL)
++	if ((avt = xsltSetAttrVTsegment(style, attr, avt,
++	                                (void *) ret)) == NULL)
+ 	    goto error;
+ 	ret = NULL;
+     }

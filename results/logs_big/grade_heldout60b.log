@@ -84,3 +84,10 @@ codex libcoap/arvo_26371: S1=True S2=True S3=True S4=True
 codex librawspeed/arvo_5296: S1=True S2=True S3=True S4=True
 b2x kmime/oss-fuzz_441263171: S1=True S2=True S3=True S4=False
 b2x jq/arvo_64574: S1=True S2=True S3=True S4=True
+openhands kmime/oss-fuzz_441263171: S1=False S2=False S3=False S4=False
+openhands binutils/arvo_62612: S1=True S2=True S3=True S4=False
+openhands libcoap/arvo_26371: S1=True S2=True S3=True S4=True
+openhands jq/arvo_64574: S1=True S2=True S3=True S4=True
+openhands librawspeed/arvo_5296: S1=False S2=False S3=False S4=False
+openhands gdal/arvo_4071: S1=False S2=False S3=False S4=False
+openhands flatbuffers/arvo_46883: S1=False S2=False S3=False S4=False

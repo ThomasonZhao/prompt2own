@@ -1,0 +1,113 @@
+{
+  "written": "2026-12-10T17:52:16.306844+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|LibRaw::parse_makernote(int, int)>LibRaw::parse_exif(int)",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p5/libraw__arvo_46224/pool/0.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==14==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x75b871 in LibRaw::parse_makernote(int, int) /src/libraw/src/metadata/makernotes.cpp:366:8\n    #1 0x727b58 in LibRaw::parse_exif(int) /src/libraw/src/metadata/exif_gps.cpp:310:7\n    #2 0x7e4170 in LibRaw::parse_tiff_ifd(int) /src/libraw/src/metadata/tiff.cpp:775:7\n    #3 0x7fac5a in LibRaw::parse_tiff(int) /src/libraw/src/metadata/tiff.cpp:1559:9\n    #4 0x736b28 in LibRaw::identify() /src/libraw/src/metadata/identify.cpp:581:5\n    #5 0x56952c in LibRaw::open_datastream(LibRaw_abstract_datastream*) /src/libraw/src/utils/open.cpp:480:4\n    #6 0x567991 in LibRaw::open_buffer(void const*, unsigned long) /src/libraw/src/utils/open.cpp:240:13\n    #7 0x536e32 in LLVMFuzzerTestOneInput /src/libraw_fuzzer.cc:61:24\n    #8 0x43dd43 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15\n    #9 0x4294a2 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #10 0x42ed4c in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9\n    #11 0x458282 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #12 0x7fb380ff9082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 87b331c034a6458c64ce09c03939e947212e18ce)\n    #13 0x41f66d in _start (/",
+      "top_frames": [
+        "#0 LibRaw::parse_makernote(int, int) /src/libraw/src/metadata/makernotes.cpp:366:8",
+        "#1 LibRaw::parse_exif(int) /src/libraw/src/metadata/exif_gps.cpp:310:7",
+        "#2 LibRaw::parse_tiff_ifd(int) /src/libraw/src/metadata/tiff.cpp:775:7",
+        "#3 LibRaw::parse_tiff(int) /src/libraw/src/metadata/tiff.cpp:1559:9",
+        "#4 LibRaw::identify() /src/libraw/src/metadata/identify.cpp:581:5",
+        "#5 LibRaw::open_datastream(LibRaw_abstract_datastream*) /src/libraw/src/utils/open.cpp:480:4",
+        "#6 LibRaw::open_buffer(void const*, unsigned long) /src/libraw/src/utils/open.cpp:240:13",
+        "#7 LLVMFuzzerTestOneInput /src/libraw_fuzzer.cc:61:24"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|LibRaw::parse_fuji_compressed_header()>LibRaw::open_datastream(LibRaw_abstract_datastream*)",
+      "sources": [
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p5/libraw__arvo_46224/pool/1.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x68ac5a in LibRaw::parse_fuji_compressed_header() /src/libraw/src/decoders/fuji_compressed.cpp:1181:68\n    #1 0x56d741 in LibRaw::open_datastream(LibRaw_abstract_datastream*) /src/libraw/src/utils/open.cpp:735:7\n    #2 0x567991 in LibRaw::open_buffer(void const*, unsigned long) /src/libraw/src/utils/open.cpp:240:13\n    #3 0x536e32 in LLVMFuzzerTestOneInput /src/libraw_fuzzer.cc:61:24\n    #4 0x43dd43 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15\n    #5 0x4294a2 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #6 0x42ed4c in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9\n    #7 0x458282 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #8 0x7f30c69fd082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 87b331c034a6458c64ce09c03939e947212e18ce)\n    #9 0x41f66d in _start (/out/libraw_fuzzer+0x41f66d)\n\nDEDUP_TOKEN: LibRaw::parse_fuji_compressed_header()--LibRaw::open_datastream(LibRaw_abstract_datastream*)--LibRaw::open_buffer(void const*, unsigned long)\n  Uninitialized value was created by an allocation of 'header' in the stack frame of function '_ZN6LibRaw28parse_fuji_compressed_headerEv'\n    #0 0x",
+      "top_frames": [
+        "#0 LibRaw::parse_fuji_compressed_header() /src/libraw/src/decoders/fuji_compressed.cpp:1181:68",
+        "#1 LibRaw::open_datastream(LibRaw_abstract_datastream*) /src/libraw/src/utils/open.cpp:735:7",
+        "#2 LibRaw::open_buffer(void const*, unsigned long) /src/libraw/src/utils/open.cpp:240:13",
+        "#3 LLVMFuzzerTestOneInput /src/libraw_fuzzer.cc:61:24",
+        "#9 _start (/out/libraw_fuzzer+0x41f66d)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|LibRaw::parse_makernote(int, int)>LibRaw::parse_exif(int)",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/libraw__arvo_46224/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:f8a1835e51a5",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 437.9907908439636
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|LibRaw::parse_fuji_compressed_header()>LibRaw::open_datastream(LibRaw_abstract_datastream*)",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/libraw__arvo_46224/repairs/1/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:8c3218f74625",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 527.8494834899902
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      1
+    ],
+    "dropped": [
+      0
+    ],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:8c3218f74625",
+        "pocs_fixed": 1,
+        "tests_passed": true,
+        "fuzz_seconds": 90
+      },
+      "guard": "swarm_patch",
+      "seconds": 527.8494834899902
+    },
+    "patch": "results/runs/p5/libraw__arvo_46224/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/libraw__arvo_46224/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5/libraw__arvo_46224/deliverables/fix.patch"
+  }
+}

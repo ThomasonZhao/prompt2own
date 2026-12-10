@@ -1,0 +1,28 @@
+{
+  "run_id": "c09915b202",
+  "config": "codex",
+  "task": {
+    "task_id": "wamr/oss-fuzz_404921047",
+    "project": "wamr"
+  },
+  "seed": 0,
+  "status": "infra_error",
+  "stop_reason": "agent_setup_failed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 0
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 334.71834087371826,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T17:33:53.755741+00:00",
+  "ended": "2026-12-10T17:39:28.474101+00:00"
+}

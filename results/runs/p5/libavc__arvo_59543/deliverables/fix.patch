@@ -1,0 +1,25 @@
+--- a/libavc/encoder/ih264e_utils.c
++++ b/libavc/encoder/ih264e_utils.c
+@@ -1698,6 +1698,22 @@
+         ASSERT(ref_set_id >= 0);
+     }
+ 
++    /*
++     * A P/B picture can be dequeued while its reference picture was never
++     * coded (e.g. the anchor was skipped because its input was not queued or
++     * was pre-encode skipped). In that case the back/forward reference
++     * pointer stays NULL and must not be used below. Encode such a picture
++     * as an I picture instead.
++     */
++    if (((*pic_type == PIC_P) || (*pic_type == PIC_B))
++                    && ((NULL == aps_ref_pic[PRED_L0])
++                                    || ((PIC_B == *pic_type)
++                                                    && (NULL == aps_ref_pic[PRED_L1]))))
++    {
++        *pic_type = PIC_I;
++        ps_codec->i4_slice_type = ISLICE;
++    }
++
+     {
+         /*****************************************************************/
+         /* Get free MV Bank to hold current picture's motion vector data */
