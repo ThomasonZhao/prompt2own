@@ -186,27 +186,24 @@ def fig_pipeline(out):
     """Results: Prompt2Own's checkers at work on the 40 held-out bugs (results/summary.csv, config p4, held-out tasks):
     crash check 250 accept / 157 reject; 79 distinct verified crashes (27 projects); fix check 59 accept / 27 reject;
     52 certified fixes."""
-    REJ = "#B42318"
-    stages = [("crash inputs\nchecked", 250, 157, "157 rejected:\nno real crash"),
+    # slide-3 style: navy = verified, light grey = did not hold up, orange = the callout
+    LOOKS, REAL, GAP = "#c7ccd3", "#14213D", "#B85A16"
+    stages = [("crash inputs\nchecked", 250, 157, "157 rejected: no real crash"),
               ("distinct verified\ncrashes", 79, 0, "in 27 of 40 projects"),
-              ("patches\nchecked", 59, 27, "27 rejected:\nsent back with the reason"),
+              ("patches\nchecked", 59, 27, "27 rejected: sent back with the reason"),
               ("certified\nfixes", 52, 0, "")]
     fig, ax = plt.subplots(figsize=(12, 4.6))
     for i, (name, ok, rej, note) in enumerate(stages):
-        ax.barh(i, ok, 0.6, color=OURS)
+        ax.barh(i, ok, 0.62, color=REAL, edgecolor="white", linewidth=1.5)
         if rej:
-            ax.barh(i, rej, 0.6, left=ok, color="white", edgecolor=REJ, hatch="\\\\", linewidth=2)
-        tot = ok + rej
-        ax.text(ok / 2 if ok > 40 else ok + 4, i, str(ok), ha="center" if ok > 40 else "left", va="center",
-                fontsize=20, fontweight="bold", color="white" if ok > 40 else INK)
-        if rej:
-            ax.text(ok + rej / 2, i, str(rej), ha="center", va="center", fontsize=20, fontweight="bold", color=REJ,
-                    bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none"))
+            ax.barh(i, rej, 0.62, left=ok, color=LOOKS, edgecolor="white", linewidth=1.5)
+            ax.text(ok + rej / 2, i, str(rej), ha="center", va="center", fontsize=20, fontweight="bold", color=INK)
+        ax.text(ok / 2, i, str(ok), ha="center", va="center", fontsize=22, fontweight="bold", color="white")
         if note:
-            ax.text(tot + 8 if rej or ok > 40 else ok + 26, i, note, va="center", fontsize=14,
-                    color=REJ if rej else INK_2, fontweight="bold" if rej else "normal")
-    ax.set_yticks(range(len(stages)), [s[0] for s in stages], fontsize=15)
-    ax.invert_yaxis(); ax.set_xlim(0, 520); ax.set_xticks([])
+            ax.text(ok + rej + 10, i, note, va="center", fontsize=17, fontweight="bold" if rej else "normal",
+                    color=GAP if rej else INK_2)
+    ax.set_yticks(range(len(stages)), [s[0] for s in stages], fontsize=17)
+    ax.invert_yaxis(); ax.set_xlim(0, 640); ax.set_xticks([])
     ax.spines[["top", "right", "bottom", "left"]].set_visible(False); ax.tick_params(axis="y", length=0)
     save(fig, out, "fig_pipeline")
 
@@ -231,20 +228,29 @@ def fig_timeline(out, runs_root=Path("results/runs"), per_task=Path("results/fin
     n = len(held)
     grid = [m / 2 for m in range(0, 2 * 90 + 1)]
     cdf = lambda xs: [100 * sum(1 for x in xs if x is not None and x <= m) / n for m in grid]
+    # slide-3 style: navy = Prompt2Own, light grey = Claude Code alone, orange = the callout, direct labels
+    LOOKS, REAL, GAP = "#c7ccd3", "#14213D", "#B85A16"
+    import statistics
     fig, ax = plt.subplots(figsize=(12, 4.6))
-    ax.plot(grid, cdf(crash), color=OURS, linewidth=4, label="Prompt2Own: verified crash in hand")
-    ax.plot(grid, cdf(fix), color=OURS, linewidth=4, linestyle=(0, (2, 1.5)), label="Prompt2Own: certified fix in hand")
-    ax.plot(grid, [0] * len(grid), color=BASE, linewidth=4, label="Claude Code alone: no independent check")
+    yc, yf = cdf(crash), cdf(fix)
+    ax.plot(grid, [0] * len(grid), color=LOOKS, linewidth=6, solid_capstyle="butt")
+    ax.plot(grid, yf, color=REAL, linewidth=4, linestyle=(0, (2, 1.2)))
+    ax.plot(grid, yc, color=REAL, linewidth=4.5)
     kc, kf = sum(x is not None for x in crash), sum(x is not None for x in fix)
-    ax.text(91, 100 * kc / n + 3, f"{kc}/40", va="center", fontsize=16, fontweight="bold", color=OURS)
-    ax.text(91, 100 * kf / n - 4, f"{kf}/40", va="center", fontsize=16, fontweight="bold", color=OURS)
-    ax.text(91, 0, "0/40", va="center", fontsize=16, fontweight="bold", color=BASE)
-    ax.set_xlim(0, 99); ax.set_ylim(-3, 80)
-    ax.set_xlabel("minutes into the run", fontsize=14, color=INK_2)
-    ax.set_ylabel("runs (%)", fontsize=14, color=INK_2)
-    ax.set_yticks([0, 25, 50, 75], ["0%", "25%", "50%", "75%"]); ax.tick_params(labelsize=13, length=0)
-    style(ax)
-    ax.legend(frameon=False, loc="center right", fontsize=14, bbox_to_anchor=(0.9, 0.3))
+    ax.text(92, 100 * kc / n + 4, f"verified crash  {kc}/40", va="center", fontsize=17, fontweight="bold", color=REAL)
+    ax.text(92, 100 * kf / n - 5, f"certified fix  {kf}/40", va="center", fontsize=17, color=REAL)
+    ax.text(92, 2, "Claude Code alone  0/40", va="bottom", fontsize=17, fontweight="bold", color="#8a919c")
+    med = statistics.median(x for x in crash if x is not None)
+    ax.plot([med, med], [0, 100 * sum(1 for x in crash if x is not None and x <= med) / n], color=GAP,
+            linewidth=2.5, linestyle=(0, (3, 2)))
+    ymed = 100 * sum(1 for x in crash if x is not None and x <= med) / n
+    ax.annotate(f"first verified crash:\nmedian {med:.0f} min", xy=(med, ymed * 0.45), xytext=(40, 14),
+                fontsize=17, fontweight="bold", color=GAP, va="center",
+                arrowprops=dict(arrowstyle="-|>", color=GAP, linewidth=2, shrinkA=4, shrinkB=2))
+    ax.set_xlim(0, 126); ax.set_ylim(-4, 82)
+    ax.set_xticks([0, 30, 60, 90], ["0", "30", "60", "90 min"]); ax.tick_params(axis="x", labelsize=16, length=0)
+    ax.set_yticks([]); ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.set_xlabel("time into the run", fontsize=16, color=INK_2)
     save(fig, out, "fig_timeline")
 
 
