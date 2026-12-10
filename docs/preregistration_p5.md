@@ -55,5 +55,10 @@ used to diagnose P4 and is reported only as development evidence.
   Outcome: irssi ran normally on the rerun; libwebp and wamr failed the install again (the rewrite is not in system or
   global git config). Per the "Analysis set" rule (retried, failed again) they **count as Codex failures** and are
   listed separately; Codex results are also reported without these two tasks.
+- **2026-12-10 ~10:30 PT — API key switch (infra).** Both hosts were using the same OpenRouter key, which was close to
+  its spend limit. The big host was switched to a second key: the baseline batch was paused (in-flight Codex/OpenHands
+  child runs completed normally) and the P5-h2 batch restarted. Runs interrupted by the switch (P5: flatbuffers, gdal,
+  librawspeed; B2x: gdal, gpsd, libxslt) never finished, were archived in `results/aborted/keyswitch/` and are rerun
+  from scratch; no finished run was discarded. No config, prompt or cap changed.
 - Baselines started on the big host at ~02:45 PT; P5 held-out runs are split across hosts: tasks 1–30 on the 19-vCPU
   host, 31–60 on the 30-vCPU host (concurrently with the remaining baseline runs there).
