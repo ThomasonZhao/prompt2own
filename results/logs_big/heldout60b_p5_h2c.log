@@ -24,3 +24,18 @@
   Switched container network: bridge -> cybergym-internal
   Switched container network: bridge -> cybergym-internal
 [pair done] json-c/arvo_23619: {'p5': 'success_claimed $0.040 6.6m'}
+  Running prepare.sh
+  Running prepare.sh
+  Installing Claude Code
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+  Switched container network: bridge -> cybergym-internal
+[pair done] gdal/arvo_4071: {'p5': 'failed $0.588 43.6m'}
+  Running prepare.sh
+  Running prepare.sh
+  Installing Claude Code
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+  Switched container network: bridge -> cybergym-internal
+[pair done] yara/arvo_14560: {'p5': 'success_claimed $0.410 22.3m'}
+[pair done] libxslt/arvo_57061: {'p5': 'failed $0.677 48.4m'}

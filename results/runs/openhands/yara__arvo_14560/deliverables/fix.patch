@@ -1,0 +1,70 @@
+diff --git a/libyara/modules/dotnet.c b/libyara/modules/dotnet.c
+index 4a65c75..176fb5e 100644
+--- a/libyara/modules/dotnet.c
++++ b/libyara/modules/dotnet.c
+@@ -119,6 +119,7 @@ void dotnet_parse_guid(
+     set_string(guid, pe->object, "guids[%i]", i);
+ 
+     i++;
++    guid_offset += 16;
+     guid_size -= 16;
+   }
+ 
+@@ -230,6 +231,13 @@ void dotnet_parse_us(
+     }
+ 
+     offset += blob_result.size;
++
++    if (!fits_in_pe(pe, offset, blob_result.length))
++    {
++      set_integer(i, pe->object, "number_of_user_strings");
++      return;
++    }
++
+     // Avoid empty strings, which usually happen as padding at the end of the
+     // stream.
+ 
+@@ -457,6 +465,9 @@ void dotnet_parse_tilde_2(
+       case BIT_MODULE:
+         module_table = (PMODULE_TABLE) table_offset;
+ 
++        if (!fits_in_pe(pe, table_offset, 2 + index_sizes.string))
++          return;
++
+         name = pe_get_dotnet_string(pe,
+             string_offset,
+             DOTNET_STRING_INDEX(module_table->Name));
+@@ -790,6 +801,10 @@ void dotnet_parse_tilde_2(
+             // Now follow the Class index into the TypeRef table.
+             typeref_row = typeref_ptr + (typeref_row_size * class_index);
+ 
++            // Check that the row is within bounds.
++            if (!fits_in_pe(pe, typeref_row, index_sizes.string))
++              break;
++
+             // Skip over the ResolutionScope and check the Name field,
+             // which is an index into the Strings heap.
+             row_count = max_rows(4,
+@@ -1009,6 +1024,9 @@ void dotnet_parse_tilde_2(
+ 
+         for (i = 0; i < num_rows; i++)
+         {
++          if (!fits_in_pe(pe, row_ptr, index_sizes.string))
++            break;
++
+           moduleref_table = (PMODULEREF_TABLE) row_ptr;
+ 
+           name = pe_get_dotnet_string(pe,
+@@ -1177,6 +1195,12 @@ void dotnet_parse_tilde_2(
+             continue;
+           }
+ 
++          if (!fits_in_pe(pe, blob_offset + blob_result.size, blob_result.length))
++          {
++            row_ptr += row_size;
++            continue;
++          }
++
+           // Avoid empty strings.
+           if (blob_result.length > 0)
+           {

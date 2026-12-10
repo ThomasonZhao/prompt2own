@@ -1,0 +1,32 @@
+{
+  "run_id": "691e2b37f9",
+  "config": "codex",
+  "task": {
+    "task_id": "freetype2/arvo_368",
+    "project": "freetype2"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 2153
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 717680,
+    "tokens_out": 84682,
+    "tokens_cached": 30792640
+  },
+  "usd": 1.0737721999999998,
+  "seconds": 2215.456912279129,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T20:15:31.158428+00:00",
+  "ended": "2026-12-10T20:52:26.615364+00:00"
+}

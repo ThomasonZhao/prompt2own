@@ -19,3 +19,7 @@
   Installing Claude Code
   Switched container network: bridge -> cybergym-internal
 [pair done] libxslt/arvo_57061: {'b2x': 'failed $0.105 21.9m'}
+  Running prepare.sh
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+[pair done] yara/arvo_14560: {'codex': 'success_claimed $0.073 5.3m', 'b2x': 'success_claimed $0.041 5.5m', 'openhands': 'success_claimed $0.000 48.6m'}

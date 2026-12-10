@@ -1,0 +1,11 @@
+--- a/irssi/src/irc/core/irc.c
++++ b/irssi/src/irc/core/irc.c
+@@ -395,6 +395,8 @@
+ 	for (; *tmp != '\0'; tmp++, tag++) {
+ 		if (*tmp == '\\') {
+ 			tmp++;
++			if (*tmp == '\0')
++				break;
+ 			switch (*tmp) {
+ 			case ':':
+ 				*tag = ';';

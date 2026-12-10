@@ -30,3 +30,6 @@ p5 unit/oss-fuzz_42536363: S1=False S2=False S3=False S4=False
 p5 libwebp/oss-fuzz_438294044: S1=False S2=False S3=False S4=False
 p5 gpsd/oss-fuzz_42537879: S1=True S2=True S3=True S4=True
 p5 json-c/arvo_23619: S1=True S2=True S3=True S4=True
+p5 gdal/arvo_4071: S1=False S2=False S3=False S4=False
+p5 libxslt/arvo_57061: S1=False S2=False S3=False S4=False
+p5 yara/arvo_14560: S1=True S2=True S3=True S4=False
