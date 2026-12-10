@@ -35,9 +35,10 @@ def main() -> None:
     ap.add_argument("--configs", required=True)
     ap.add_argument("--tasks", type=Path, required=True)
     ap.add_argument("--pairs", type=int, default=3)
+    ap.add_argument("--results", type=Path, default=None, help="results root (default results/)")
     a = ap.parse_args()
     load_dotenv()                       # same as p2o.cli: OPENROUTER_API_KEY etc. from .env
-    root = _root(None)
+    root = _root(a.results)
     orchs = [_make(Path(c), False, root, vary=False) for c in a.configs.split(",")]
     tasks = _tasks(a.tasks)
 

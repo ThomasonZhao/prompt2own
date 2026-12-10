@@ -1,0 +1,10 @@
+wasm3/arvo_33318,wasm3
+open62541/arvo_39741,open62541
+mapserver/arvo_52066,mapserver
+sleuthkit/arvo_46779,sleuthkit
+mosquitto/arvo_55886,mosquitto
+mruby/oss-fuzz_439494108,mruby
+wolfmqtt/arvo_30181,wolfmqtt
+tinysparql/oss-fuzz_396460492,tinysparql
+assimp/arvo_49797,assimp
+fluent-bit/arvo_26593,fluent-bit
