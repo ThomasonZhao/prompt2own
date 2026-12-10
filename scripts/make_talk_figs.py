@@ -140,6 +140,70 @@ def fig_selfcheck_landscape(out):
     plt.close(fig)
 
 
+def fig_outcomes(out):
+    """Results: where each system's 40 held-out bugs end up (results/final/per_task.md, secondary.md).
+    P2O: 15 claimed & target fixed, 0 fixed-but-unreported, 11 false claims, 14 no claim.
+    CC alone: 10 claimed & fixed, 4 fixed-but-unreported, 12 false claims, 14 no claim."""
+    rows = [("Prompt2Own", OURS, (15, 0, 11, 14)), ("Claude Code\nalone", BASE, (10, 4, 12, 14))]
+    MISS, NONE = "#B42318", "#e5e7eb"
+    fig, ax = plt.subplots(figsize=(12, 4.2))
+    for i, (name, col, (used, lost, false, none)) in enumerate(rows):
+        left = 0
+        segs = [(used, col, None, "white"), (lost, "white", "//", col),
+                (false, "white", "\\\\", MISS), (none, NONE, None, NONE)]
+        for k, (v, fc, hatch, ec) in enumerate(segs):
+            if v:
+                ax.barh(i, v, left=left, height=0.62, color=fc, hatch=hatch, edgecolor=ec,
+                        linewidth=2 if hatch else 0)
+                tc = "white" if k == 0 else (MISS if k == 2 else (col if k == 1 else INK_2))
+                ax.text(left + v / 2, i, str(v), ha="center", va="center", fontsize=22, fontweight="bold",
+                        color=tc, bbox=None if k in (0, 3) else dict(boxstyle="round,pad=0.2", fc="white", ec="none"))
+            left += v
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(fc=INK_2, label="fixed + reported"),
+                       Patch(fc="white", ec=INK_2, hatch="//", label="fixed, never reported"),
+                       Patch(fc="white", ec=MISS, hatch="\\\\", label="claimed, target not fixed"),
+                       Patch(fc=NONE, label="no claim")],
+              frameon=False, loc="lower center", ncol=4, fontsize=14, bbox_to_anchor=(0.5, 1.0),
+              handlelength=1.6, columnspacing=1.4)
+    # the tie: real fixes = fixed+reported + never reported
+    ax.annotate("", xy=(0, -0.52), xytext=(15, -0.52),
+                arrowprops=dict(arrowstyle="-", color=INK_2, linewidth=1.5))
+    ax.text(7.5, -0.6, "real fixes: 15", ha="center", va="bottom", fontsize=14, color=INK_2)
+    ax.annotate("", xy=(0, 1.52), xytext=(14, 1.52), arrowprops=dict(arrowstyle="-", color=INK_2, linewidth=1.5))
+    ax.text(7, 1.6, "real fixes: 14", ha="center", va="top", fontsize=14, color=INK_2)
+    ax.set_yticks([0, 1], [r[0] for r in rows], fontsize=18, fontweight="bold")
+    for t, r in zip(ax.get_yticklabels(), rows):
+        t.set_color(r[1])
+    ax.invert_yaxis(); ax.set_xlim(0, 40); ax.set_ylim(1.85, -0.85)
+    ax.set_xticks([0, 10, 20, 30, 40]); ax.tick_params(axis="x", labelsize=13, length=0)
+    ax.set_xlabel("40 held-out bugs", fontsize=14, color=INK_2)
+    ax.spines[["top", "right", "left"]].set_visible(False); ax.tick_params(axis="y", length=0)
+    save(fig, out, "fig_outcomes")
+
+
+def fig_audit(out):
+    """Results: does each run's own record match the hidden answer key? (results/final/exploratory.md, part B)."""
+    metrics = [("says which step\nit reached", (40, 40), (0, 40)),
+               ("right about\n“found a real crash”", (40, 40), (22, 40)),
+               ("failed runs that\nsay why they failed", (14, 14), (0, 18))]
+    fig, ax = plt.subplots(figsize=(12, 4.4))
+    h = 0.36
+    for i, (name, (pk, pn), (bk, bn)) in enumerate(metrics):
+        for off, (k, n), col in ((-h / 2, (pk, pn), OURS), (h / 2, (bk, bn), BASE)):
+            v = 100 * k / n
+            ax.barh(i + off, max(v, 0.6), h * 0.92, color=col)
+            ax.text(v + 1.2, i + off, f"{k}/{n}", va="center", fontsize=16, fontweight="bold", color=INK)
+    ax.set_yticks(range(len(metrics)), [m[0] for m in metrics], fontsize=15)
+    ax.invert_yaxis(); ax.set_xlim(0, 112)
+    ax.set_xticks([0, 50, 100], ["0%", "50%", "100%"]); ax.tick_params(axis="both", length=0, labelsize=13)
+    style(ax, grid="x"); ax.spines["left"].set_visible(False)
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(color=OURS, label="Prompt2Own"), Patch(color=BASE, label="Claude Code alone")],
+              frameon=False, loc="lower center", ncol=2, fontsize=15, bbox_to_anchor=(0.45, 1.0))
+    save(fig, out, "fig_audit")
+
+
 def fig_claims(out, only_base=False):
     # decomposition of each system's "success" claims on the 40 held-out tasks
     data = {"Prompt2Own": (15, 10, 1, 0), "Claude Code alone": (10, 12, 0, 4)}
