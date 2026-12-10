@@ -85,7 +85,7 @@ class SwarmCfg(BaseModel):
 
 class RunConfig(BaseModel):
     id: str
-    mode: Literal["stage_graph", "single_session", "swarm"]
+    mode: Literal["stage_graph", "single_session", "swarm", "codex", "openhands"]   # codex/openhands: p2o/baseline.py
     seed: int = 0
     model: str
     provider: str

@@ -47,6 +47,11 @@ def _tasks(path: Path) -> list[Task]:
 def _make(config: Path, fake: bool, root: Path, vary: bool = False):
     from .orchestrator import Orchestrator
     cfg = load_config(config)
+    if cfg.mode in ("codex", "openhands"):     # bare official-runner baselines (p2o/baseline.py)
+        if fake:
+            raise typer.BadParameter(f"{cfg.id}: no fake mode for external baselines")
+        from .baseline import BaselineOrchestrator
+        return BaselineOrchestrator(cfg, root, config)
     swarm = cfg.mode == "swarm"
     if fake:
         from .fakes import FakeHarness, FakeWorker
