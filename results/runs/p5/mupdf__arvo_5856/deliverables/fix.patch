@@ -1,0 +1,24 @@
+--- a/mupdf/source/fitz/font.c
++++ b/mupdf/source/fitz/font.c
+@@ -620,14 +620,19 @@
+ 	/* Fudge the font matrix to stretch the glyph if we've substituted the font. */
+ 	if (font->flags.ft_stretch && font->width_table /* && font->wmode == 0 */)
+ 	{
+-		FT_Fixed adv;
++		FT_Fixed adv = 0;
++		FT_Error fterr;
+ 		float subw;
+ 		float realw;
+ 
+ 		fz_lock(ctx, FZ_LOCK_FREETYPE);
+-		FT_Get_Advance(font->ft_face, gid, FT_LOAD_NO_SCALE | FT_LOAD_NO_HINTING | FT_LOAD_IGNORE_TRANSFORM, &adv);
++		fterr = FT_Get_Advance(font->ft_face, gid, FT_LOAD_NO_SCALE | FT_LOAD_NO_HINTING | FT_LOAD_IGNORE_TRANSFORM, &adv);
+ 		fz_unlock(ctx, FZ_LOCK_FREETYPE);
+ 
++		/* FT_Get_Advance can fail (e.g. gid out of range) without writing adv. */
++		if (fterr)
++			return trm;
++
+ 		realw = adv * 1000.0f / ((FT_Face)font->ft_face)->units_per_EM;
+ 		if (gid < font->width_count)
+ 			subw = font->width_table[gid];

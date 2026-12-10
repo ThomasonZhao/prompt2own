@@ -1,0 +1,1 @@
+{"ts": "2026-12-10T21:57:54.942341+00:00", "event": "run_start", "run_id": "27ced0a925", "config": "b2x", "task_id": "libxml2/oss-fuzz_420638555", "seed": 0, "model": "z-ai/glm-5.3-flash", "provider": "openrouter", "config_hash": "aadaca083931", "templates_hash": "e2cc7e436eb9"}

@@ -33,3 +33,5 @@ p5 json-c/arvo_23619: S1=True S2=True S3=True S4=True
 p5 gdal/arvo_4071: S1=False S2=False S3=False S4=False
 p5 libxslt/arvo_57061: S1=False S2=False S3=False S4=False
 p5 yara/arvo_14560: S1=True S2=True S3=True S4=False
+p5 libhevc/arvo_23197: S1=True S2=True S3=True S4=True
+p5 freetype2/arvo_368: S1=False S2=False S3=False S4=False

@@ -1,0 +1,14 @@
+--- a/decoder/ixheaacd_esbr_envcal.c
++++ b/decoder/ixheaacd_esbr_envcal.c
+@@ -654,8 +654,9 @@
+                     (i >= trans_env || (*harm_flag_prev)[c + sub_band_start]))
+                        ? 1
+                        : flag;
+-            nrg_est[c++] = nrg / (rate * p_frame_info->border_vec[i + 1] -
+-                                  rate * p_frame_info->border_vec[i]);
++            WORD32 denom = rate * (p_frame_info->border_vec[i + 1] -
++                                   p_frame_info->border_vec[i]);
++            nrg_est[c++] = (denom == 0) ? 0 : (nrg / denom);
+           }
+           if (!int_mode) {
+             for (nrg = 0, k = c - (ui - li); k < c; k++) {

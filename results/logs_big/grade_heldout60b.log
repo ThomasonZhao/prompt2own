@@ -164,3 +164,10 @@ openhands libhevc/arvo_23197: S1=False S2=False S3=False S4=False
 b2x freetype2/arvo_368: S1=False S2=False S3=False S4=False
 codex freetype2/arvo_368: S1=True S2=True S3=True S4=True
 openhands yara/arvo_14560: S1=True S2=True S3=True S4=True
+b2x gdal/arvo_4071: S1=False S2=False S3=False S4=False
+b2x libxaac/arvo_61789: S1=True S2=True S3=True S4=False
+openhands freetype2/arvo_368: S1=False S2=False S3=False S4=False
+b2x libhevc/arvo_23197: S1=False S2=False S3=False S4=False
+b2x imagemagick/arvo_5710: S1=True S2=False S3=False S4=False
+codex jsoncpp/arvo_18140: S1=True S2=True S3=True S4=True
+b2x jsoncpp/arvo_18140: S1=True S2=True S3=True S4=True

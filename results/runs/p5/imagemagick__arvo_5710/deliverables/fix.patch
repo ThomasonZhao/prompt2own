@@ -1,0 +1,18 @@
+--- a/imagemagick/coders/wpg.c
++++ b/imagemagick/coders/wpg.c
+@@ -446,6 +446,7 @@
+   BImgBuff=(unsigned char *) AcquireQuantumMemory((size_t) ldblk,
+     8*sizeof(*BImgBuff));
+   if(BImgBuff==NULL) return(-2);
++  (void) memset(BImgBuff,0,(size_t) ldblk*8);
+ 
+   while(y<(ssize_t) image->rows)
+     {
+@@ -564,6 +565,7 @@
+     sizeof(*BImgBuff));
+   if(BImgBuff==NULL)
+     return(-2);
++  (void) memset(BImgBuff,0,(size_t) ldblk);
+ 
+   while( y< image->rows)
+     {

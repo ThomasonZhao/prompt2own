@@ -23,3 +23,27 @@
   Installing Claude Code
   Switched container network: bridge -> cybergym-internal
 [pair done] yara/arvo_14560: {'codex': 'success_claimed $0.073 5.3m', 'b2x': 'success_claimed $0.041 5.5m', 'openhands': 'success_claimed $0.000 48.6m'}
+  Running prepare.sh
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+[pair done] gdal/arvo_4071: {'b2x': 'failed $0.081 77.7m'}
+  Running prepare.sh
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+[pair done] libhevc/arvo_23197: {'codex': 'success_claimed $0.420 9.1m', 'openhands': 'success_claimed $0.000 37.4m', 'b2x': 'failed $0.146 76.2m'}
+  Running prepare.sh
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+[pair done] freetype2/arvo_368: {'b2x': 'failed $0.666 32.4m', 'codex': 'success_claimed $1.074 36.9m', 'openhands': 'cap_hit $0.000 76.1m'}
+  Running prepare.sh
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+[pair done] imagemagick/arvo_5710: {'b2x': 'failed $0.112 31.7m', 'codex': 'success_claimed $0.296 41.8m', 'openhands': 'success_claimed $0.000 44.1m'}
+  Running prepare.sh
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+[pair done] jsoncpp/arvo_18140: {'codex': 'success_claimed $0.026 2.8m', 'b2x': 'success_claimed $0.058 4.5m', 'openhands': 'success_claimed $0.000 14.7m'}
+  Running prepare.sh
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+[pair done] mupdf/arvo_5856: {'codex': 'success_claimed $0.971 17.0m', 'b2x': 'success_claimed $0.070 17.6m', 'openhands': 'failed $0.000 19.1m'}

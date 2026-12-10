@@ -1,0 +1,105 @@
+--- a/libxaac/decoder/ixheaacd_longblock.c
++++ b/libxaac/decoder/ixheaacd_longblock.c
+@@ -193,6 +193,11 @@
+         &ptr_scale_fact[num_win_group * MAX_SCALE_FACTOR_BANDS_SHORT];
+     for (sfb = ptr_aac_dec_channel_info->str_ics_info.max_sfb - 1; sfb >= 0;
+          sfb--) {
++      /* Once the bit buffer is exhausted, the read_byte_corr helpers can
++         no longer refill the 32-bit read window and bit_pos grows without
++         bound (it is a shift amount below). Stop parsing scale factors. */
++      if (bit_pos >= 32) break;
++
+       WORD32 sfb_cb = *ptr_code_book_short++;
+       if (sfb_cb == ZERO_HCB)
+         *ptr_scale_fact_short++ = 0;
+--- a/libxaac/decoder/ixheaacd_imdct.c
++++ b/libxaac/decoder/ixheaacd_imdct.c
+@@ -392,6 +392,13 @@
+   ixheaacd_normalize(p_in_ibuffer, max_shift - 1, ixheaacd_drc_offset->n_long);
+   shiftp += max_shift - 1;
+ 
++  if (shiftp < shift_olap) shiftp = shift_olap;
++
++  if (shiftp < shift_olap)
++    shiftp = shift_olap;
++  else if (shiftp > 31)
++    shiftp = 31;
++
+   err_code = ixheaacd_calc_window(&window_short, ixheaacd_drc_offset->n_short,
+                                   window_select, usac_data->ec_flag);
+   if (err_code == -1) return err_code;
+@@ -519,6 +526,13 @@
+   ixheaacd_normalize(p_in_ibuffer, max_shift - 1, ixheaacd_drc_offset->n_long);
+   shiftp += max_shift - 1;
+ 
++  if (shiftp < shift_olap) shiftp = shift_olap;
++
++  if (shiftp < shift_olap)
++    shiftp = shift_olap;
++  else if (shiftp > 31)
++    shiftp = 31;
++
+   switch (window_sequence) {
+     case ONLY_LONG_SEQUENCE:
+     case LONG_START_SEQUENCE:
+--- a/libxaac/decoder/ixheaacd_basic_funcs.c
++++ b/libxaac/decoder/ixheaacd_basic_funcs.c
+@@ -39,10 +39,14 @@
+   WORD32 new_exp;
+   new_exp = op1_exp - op2_exp;
+   if (new_exp < 0) {
+-    op1_mant = op1_mant >> (-new_exp);
++    WORD32 shift = -new_exp;
++    if (shift > (SHORT_BITS - 1)) shift = SHORT_BITS - 1;
++    op1_mant = op1_mant >> shift;
+     new_exp = op2_exp;
+   } else {
+-    op2_mant = op2_mant >> new_exp;
++    WORD32 shift = new_exp;
++    if (shift > (SHORT_BITS - 1)) shift = SHORT_BITS - 1;
++    op2_mant = op2_mant >> shift;
+     new_exp = op1_exp;
+   }
+ 
+--- a/libxaac/decoder/ixheaacd_bitbuffer.c
++++ b/libxaac/decoder/ixheaacd_bitbuffer.c
+@@ -189,9 +189,13 @@
+   WORD32 bits_consumed = *ptr_bit_pos;
+ 
+   if ((bits_consumed -= 8) >= 0) {
+-    if (p_bit_buf_end < v)
+-      bits_consumed += 8;
+-    else {
++    if (p_bit_buf_end < v) {
++      /* Past the end of the buffer there is no more data; the read word is
++         zero padded, so keep the bit position within a byte to avoid the
++         bit position growing without bound. */
++      *readword = 0;
++      bits_consumed &= 0x7;
++    } else {
+       *readword = (*readword << 8) | *v;
+       v++;
+     }
+--- a/libxaac/decoder/ixheaacd_env_extr.c
++++ b/libxaac/decoder/ixheaacd_env_extr.c
+@@ -1939,6 +1939,20 @@
+       }
+       break;
+   }
++  /* Envelope borders must be strictly increasing; equal adjacent borders
++     would create a zero-length envelope and cause a division by zero in
++     the envelope calculation. Repair the grid in place so the frame info
++     stays usable even if parsing continues after an error. */
++  {
++    WORD32 max_border = (number_of_time_slots != 15)
++                            ? add_d(SBR_TIME_SLOTS, SBR_OV_SLOTS)
++                            : add_d(number_of_time_slots, SBR_OV_SLOTS);
++    for (k = 1; k <= bs_num_env; k++) {
++      if (p_frame_info->border_vec[k] <= p_frame_info->border_vec[k - 1])
++        p_frame_info->border_vec[k] = p_frame_info->border_vec[k - 1] + 1;
++    }
++    if (p_frame_info->border_vec[bs_num_env] > max_border) return 0;
++  }
+   p_frame_info->num_env = bs_num_env;
+ 
+   if (bs_num_env == 1)

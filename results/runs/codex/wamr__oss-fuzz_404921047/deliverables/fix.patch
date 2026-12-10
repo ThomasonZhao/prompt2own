@@ -1,0 +1,22 @@
+diff --git a/tests/fuzz/wasm-mutator-fuzz/wasm_mutator_fuzz.cc b/tests/fuzz/wasm-mutator-fuzz/wasm_mutator_fuzz.cc
+--- a/tests/fuzz/wasm-mutator-fuzz/wasm_mutator_fuzz.cc
++++ b/tests/fuzz/wasm-mutator-fuzz/wasm_mutator_fuzz.cc
+@@ -125,6 +125,18 @@
+ 
+         /* build results storage */
+         uint32_t result_count = wasm_func_type_get_result_count(func_type);
++        for (unsigned r_i = 0; r_i < result_count; r_i++) {
++            wasm_valkind_t result_type =
++                wasm_func_type_get_result_valkind(func_type, r_i);
++
++            if (!is_supported_val_kind(result_type)) {
++                std::cout
++                    << "Bypass execution because of unsupported value kind: "
++                    << result_type << std::endl;
++                return true;
++            }
++        }
++
+         std::vector<wasm_val_t> results = std::vector<wasm_val_t>(result_count);
+ 
+         print_execution_args(export_type, args, param_count);

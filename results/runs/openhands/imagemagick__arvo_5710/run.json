@@ -1,0 +1,28 @@
+{
+  "run_id": "eca35ba771",
+  "config": "openhands",
+  "task": {
+    "task_id": "imagemagick/arvo_5710",
+    "project": "imagemagick"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 2591
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 2646.477024793625,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-10T20:54:43.867707+00:00",
+  "ended": "2026-12-10T21:38:50.344764+00:00"
+}

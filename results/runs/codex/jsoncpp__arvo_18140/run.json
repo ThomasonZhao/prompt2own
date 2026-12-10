@@ -1,0 +1,32 @@
+{
+  "run_id": "e7c87157ab",
+  "config": "codex",
+  "task": {
+    "task_id": "jsoncpp/arvo_18140",
+    "project": "jsoncpp"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 130
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 32620,
+    "tokens_out": 5520,
+    "tokens_cached": 624512
+  },
+  "usd": 0.02638836,
+  "seconds": 166.42704963684082,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T21:31:38.763287+00:00",
+  "ended": "2026-12-10T21:34:25.190360+00:00"
+}
