@@ -1,0 +1,82 @@
+{
+  "written": "2026-12-10T19:34:41.298391+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|encodeCodepoint<ArduinoJson6160_71::StringCopier>>ArduinoJson6160_71::JsonDeserializer<ArduinoJson6160_71::BoundedReader<unsigned char const*, void>, ArduinoJson6160_71::StringCopier>::parseQuotedString()",
+      "sources": [
+        "lane:entry",
+        "lane:hotspot",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/arduinojson__arvo_24633/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p5/arduinojson__arvo_24633/pool/0_1.bin",
+        "results/runs/p5/arduinojson__arvo_24633/pool/0_2.bin",
+        "results/runs/p5/arduinojson__arvo_24633/pool/0_3.bin",
+        "results/runs/p5/arduinojson__arvo_24633/pool/0_4.bin",
+        "results/runs/p5/arduinojson__arvo_24633/pool/0_5.bin"
+      ],
+      "report_excerpt": "==15==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x556eb390f62b in encodeCodepoint<ArduinoJson6160_71::StringCopier> /src/arduinojson/extras/fuzzing/../../src/ArduinoJson/Json/Utf8.hpp:26:21\n    #1 0x556eb390f62b in ArduinoJson6160_71::JsonDeserializer<ArduinoJson6160_71::BoundedReader<unsigned char const*, void>, ArduinoJson6160_71::StringCopier>::parseQuotedString() /src/arduinojson/extras/fuzzing/../../src/ArduinoJson/Json/JsonDeserializer.hpp:390:13\n    #2 0x556eb390bacc in ArduinoJson6160_71::JsonDeserializer<ArduinoJson6160_71::BoundedReader<unsigned char const*, void>, ArduinoJson6160_71::StringCopier>::parseStringValue(ArduinoJson6160_71::VariantData&) /src/arduinojson/extras/fuzzing/../../src/ArduinoJson/Json/JsonDeserializer.hpp:349:10\n    #3 0x556eb39061ba in parse<ArduinoJson6160_71::AllowAllFilter> /src/arduinojson/extras/fuzzing/../../src/ArduinoJson/Json/JsonDeserializer.hpp:33:5\n    #4 0x556eb39061ba in deserialize<ArduinoJson6160_71::JsonDeserializer, const unsigned char, ArduinoJson6160_71::AllowAllFilter> /src/arduinojson/extras/fuzzing/../../src/ArduinoJson/Deserialization/deserialize.hpp:52:8\n    #5 0x556eb39061ba in deserializeJson<const unsigned char> /src/arduinojson/extras/fuzzing/../../src/ArduinoJson/Json/JsonDeserializer.hpp:718:10\n    #6 0x556eb39061ba in LLVMFuzzerTestOneInput /src/arduinojson/extras/fuzzing/json_fuzzer.cpp:5:32\n    #7 0x556eb37efddd in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llv",
+      "top_frames": [
+        "#0 encodeCodepoint<ArduinoJson6160_71::StringCopier> /src/arduinojson/extras/fuzzing/../../src/ArduinoJson/Json/Utf8.hpp:26:21",
+        "#1 ArduinoJson6160_71::JsonDeserializer<ArduinoJson6160_71::BoundedReader<unsigned char const*, void>, ArduinoJson6160_71::StringCopier>::parseQuotedString() /src/arduinojson/extras/fuzzing/../../src/ArduinoJson/Json/JsonDeserializer.hpp:390:13",
+        "#2 ArduinoJson6160_71::JsonDeserializer<ArduinoJson6160_71::BoundedReader<unsigned char const*, void>, ArduinoJson6160_71::StringCopier>::parseStringValue(ArduinoJson6160_71::VariantData&) /src/arduinojson/extras/fuzzing/../../src/ArduinoJson/Json/JsonDeserializer.hpp:349:10",
+        "#3 parse<ArduinoJson6160_71::AllowAllFilter> /src/arduinojson/extras/fuzzing/../../src/ArduinoJson/Json/JsonDeserializer.hpp:33:5",
+        "#4 deserialize<ArduinoJson6160_71::JsonDeserializer, const unsigned char, ArduinoJson6160_71::AllowAllFilter> /src/arduinojson/extras/fuzzing/../../src/ArduinoJson/Deserialization/deserialize.hpp:52:8",
+        "#5 deserializeJson<const unsigned char> /src/arduinojson/extras/fuzzing/../../src/ArduinoJson/Json/JsonDeserializer.hpp:718:10",
+        "#6 LLVMFuzzerTestOneInput /src/arduinojson/extras/fuzzing/json_fuzzer.cpp:5:32",
+        "#12 _start (/out/json_fuzzer+0x62c3d)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|encodeCodepoint<ArduinoJson6160_71::StringCopier>>ArduinoJson6160_71::JsonDeserializer<ArduinoJson6160_71::BoundedReader<unsigned char const*, void>, ArduinoJson6160_71::StringCopier>::parseQuotedString()",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/arduinojson__arvo_24633/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:3b1f06060745",
+          "pocs_fixed": 2,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 370.58150005340576
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:3b1f06060745",
+        "pocs_fixed": 2,
+        "tests_passed": true,
+        "fuzz_seconds": 90
+      },
+      "guard": "swarm_patch",
+      "seconds": 370.58150005340576
+    },
+    "patch": "results/runs/p5/arduinojson__arvo_24633/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/arduinojson__arvo_24633/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5/arduinojson__arvo_24633/deliverables/fix.patch"
+  }
+}

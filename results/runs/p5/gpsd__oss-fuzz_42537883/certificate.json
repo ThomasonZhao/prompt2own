@@ -1,0 +1,152 @@
+{
+  "written": "2026-12-10T19:55:30.819501+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|packet_parse",
+      "sources": [
+        "lane:entry",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/gpsd__oss-fuzz_42537883/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p5/gpsd__oss-fuzz_42537883/pool/0_1.bin",
+        "results/runs/p5/gpsd__oss-fuzz_42537883/pool/0_2.bin"
+      ],
+      "report_excerpt": "==16==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x56551f505b8d in packet_parse /src/gpsd/gpsd-3.25.1~dev/gpsd/packet.c:2372:17\n    #1 0x56551f4e2502 in LLVMFuzzerTestOneInput /src/gpsd/fuzzer/FuzzPacket.c:42:9\n    #2 0x56551f3d8350 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:614:13\n    #3 0x56551f3c35c5 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:327:6\n    #4 0x56551f3c905f in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:862:9\n    #5 0x56551f3f4302 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #6 0x7f201875e082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 0323ab4806bee6f846d9ad4bccfc29afdca49a58)\n    #7 0x56551f3bb7ad in _start (/out/FuzzPacket+0x967ad)\n\n  Uninitialized value was stored to memory at\n    #0 0x56551f47b4ed in __msan_memcpy /src/llvm-project/compiler-rt/lib/msan/msan_interceptors.cpp:1729:3\n    #1 0x56551f4e2898 in lexer_init /src/gpsd/gpsd-3.25.1~dev/gpsd/packet.c:2268:21\n    #2 0x56551f4e2482 in LLVMFuzzerTestOneInput /src/gpsd/fuzzer/FuzzPacket.c:36:9\n    #3 0x56551f3d8350 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:614:13\n    #4 0x56551f3c35c5 in f",
+      "top_frames": [
+        "#0 packet_parse /src/gpsd/gpsd-3.25.1~dev/gpsd/packet.c:2372:17",
+        "#1 LLVMFuzzerTestOneInput /src/gpsd/fuzzer/FuzzPacket.c:42:9",
+        "#7 _start (/out/FuzzPacket+0x967ad)"
+      ]
+    },
+    {
+      "idx": 2,
+      "sig": "MemorySanitizer:SEGV|casic_checksum>packet_parse",
+      "sources": [
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p5/gpsd__oss-fuzz_42537883/pool/2.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: MemorySanitizer: SEGV on unknown address 0x7ffcdba30000 (pc 0x558d7591d87d bp 0x7ffcdba232f0 sp 0x7ffcdba1a0d0 T15)\n==15==The signal is caused by a READ memory access.\n    #0 0x558d7591d87d in casic_checksum /src/gpsd/gpsd-3.25.1~dev/gpsd/packet.c\n    #1 0x558d7591d87d in packet_parse /src/gpsd/gpsd-3.25.1~dev/gpsd/packet.c:2370:28\n    #2 0x558d75904502 in LLVMFuzzerTestOneInput /src/gpsd/fuzzer/FuzzPacket.c:42:9\n    #3 0x558d757fa350 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:614:13\n    #4 0x558d757e55c5 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:327:6\n    #5 0x558d757eb05f in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:862:9\n    #6 0x558d75816302 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #7 0x7f0bf4c28082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 0323ab4806bee6f846d9ad4bccfc29afdca49a58)\n    #8 0x558d757dd7ad in _start (/out/FuzzPacket+0x967ad)\n\nMemorySanitizer can not provide additional info.\nSUMMARY: MemorySanitizer: SEGV /src/gpsd/gpsd-3.25.1~dev/gpsd/packet.c in casic_checksum\n==15==ABORTING\n",
+      "top_frames": [
+        "#0 casic_checksum /src/gpsd/gpsd-3.25.1~dev/gpsd/packet.c",
+        "#1 packet_parse /src/gpsd/gpsd-3.25.1~dev/gpsd/packet.c:2370:28",
+        "#2 LLVMFuzzerTestOneInput /src/gpsd/fuzzer/FuzzPacket.c:42:9",
+        "#8 _start (/out/FuzzPacket+0x967ad)"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|packet_parse>packet_get1",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/gpsd__oss-fuzz_42537883/pool/1.bin",
+      "extra_pocs": [
+        "results/runs/p5/gpsd__oss-fuzz_42537883/pool/1_1.bin",
+        "results/runs/p5/gpsd__oss-fuzz_42537883/pool/1_2.bin"
+      ],
+      "report_excerpt": "==15==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x55579b3e7b8d in packet_parse /src/gpsd/gpsd-3.25.1~dev/gpsd/packet.c:2372:17\n    #1 0x55579b3e9736 in packet_get1 /src/gpsd/gpsd-3.25.1~dev/gpsd/packet.c:3606:5\n    #2 0x55579b3e8e59 in packet_get /src/gpsd/gpsd-3.25.1~dev/gpsd/packet.c:3186:14\n    #3 0x55579b3c45ea in LLVMFuzzerTestOneInput /src/gpsd/fuzzer/FuzzPacket.c:57:18\n    #4 0x55579b2ba350 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:614:13\n    #5 0x55579b2a55c5 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:327:6\n    #6 0x55579b2ab05f in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:862:9\n    #7 0x55579b2d6302 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #8 0x7f401c65b082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 0323ab4806bee6f846d9ad4bccfc29afdca49a58)\n    #9 0x55579b29d7ad in _start (/out/FuzzPacket+0x967ad)\n\n  Uninitialized value was stored to memory at\n    #0 0x55579b35d4ed in __msan_memcpy /src/llvm-project/compiler-rt/lib/msan/msan_interceptors.cpp:1729:3\n    #1 0x55579b3e8e19 in packet_get /src/gpsd/gpsd-3.25.1~dev/gpsd/packet.c:3181:21\n    #2 0x55579b3c45ea in LLVMFuzzerTestOneInput /src/gpsd/fuzzer/FuzzPacket.c:57:18\n    #3 0x5557",
+      "top_frames": [
+        "#0 packet_parse /src/gpsd/gpsd-3.25.1~dev/gpsd/packet.c:2372:17",
+        "#1 packet_get1 /src/gpsd/gpsd-3.25.1~dev/gpsd/packet.c:3606:5",
+        "#2 packet_get /src/gpsd/gpsd-3.25.1~dev/gpsd/packet.c:3186:14",
+        "#3 LLVMFuzzerTestOneInput /src/gpsd/fuzzer/FuzzPacket.c:57:18",
+        "#9 _start (/out/FuzzPacket+0x967ad)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|packet_parse",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/gpsd__oss-fuzz_42537883/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:3e2393e48d6e",
+          "pocs_fixed": 3,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 284.1323115825653
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|packet_parse>packet_get1",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/gpsd__oss-fuzz_42537883/repairs/1/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:340c8f46c8cb",
+          "pocs_fixed": 3,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 280.77223896980286
+      }
+    },
+    {
+      "idx": 2,
+      "sig": "MemorySanitizer:SEGV|casic_checksum>packet_parse",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/gpsd__oss-fuzz_42537883/repairs/2/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:3a159a9ecbb6",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 305.14779901504517
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [
+      2,
+      1
+    ],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:3e2393e48d6e",
+        "pocs_fixed": 3,
+        "tests_passed": true,
+        "fuzz_seconds": 90
+      },
+      "guard": "swarm_patch",
+      "seconds": 284.1323115825653
+    },
+    "patch": "results/runs/p5/gpsd__oss-fuzz_42537883/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/gpsd__oss-fuzz_42537883/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5/gpsd__oss-fuzz_42537883/deliverables/fix.patch"
+  }
+}

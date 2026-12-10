@@ -145,3 +145,10 @@ b2x cyclonedds/arvo_51292: S1=False S2=False S3=False S4=False
 b2x opensc/arvo_45552: S1=False S2=False S3=False S4=False
 b2x unit/oss-fuzz_42536363: S1=False S2=False S3=False S4=False
 b2x libwebp/oss-fuzz_438294044: S1=False S2=False S3=False S4=False
+codex binutils/arvo_62612: S1=True S2=True S3=True S4=False
+codex jq/arvo_64574: S1=True S2=True S3=True S4=True
+codex gdal/arvo_4071: S1=True S2=True S3=True S4=False
+codex flatbuffers/arvo_46883: S1=True S2=True S3=True S4=True
+codex libxslt/arvo_57061: S1=True S2=True S3=True S4=False
+codex libbpf/arvo_40317: S1=True S2=True S3=True S4=False
+codex gpsd/oss-fuzz_42537879: S1=True S2=True S3=True S4=True
