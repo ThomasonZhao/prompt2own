@@ -1,0 +1,7 @@
+diff --git a/src/mux/muxread.c b/src/mux/muxread.c
+--- a/src/mux/muxread.c
++++ b/src/mux/muxread.c
+@@ -225,2 +225,3 @@
+   riff_size = SizeWithPadding(riff_size);
++  if (riff_size < RIFF_HEADER_SIZE) goto Err;
+   if (riff_size > size) goto Err;

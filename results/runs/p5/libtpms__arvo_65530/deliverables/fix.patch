@@ -1,0 +1,39 @@
+--- a/libtpms/src/tpm2/crypto/openssl/CryptPrime.c
++++ b/libtpms/src/tpm2/crypto/openssl/CryptPrime.c
+@@ -328,7 +328,7 @@
+                            )
+ {
+     UINT16  highBytes;
+-    crypt_uword_t       *msw = &prime->d[prime->size - 1];
++    crypt_uword_t       *msw = &BnGetArray(prime)[prime->size - 1];
+ #define MASK (MAX_CRYPT_UWORD >> (RADIX_BITS - 16))
+     highBytes = *msw >> (RADIX_BITS - 16);
+     // This is fixed point arithmetic on 16-bit values
+@@ -373,19 +373,23 @@
+ 			    Crypt_Int* prime
+ 			   )
+ {
++    // Get a pointer to the data array through the proper accessor so that the
++    // abstract Crypt_Int type (declared with only a 1-word array) is not
++    // subscripted beyond its declared size.
++    crypt_uword_t       *d = BnGetArray(prime);
+     // If the radix is 32, the compiler should turn this into a simple assignment
+-    uint32_t msw = prime->d[prime->size - 1] >> ((RADIX_BITS == 64) ? 32 : 0);
++    uint32_t msw = d[prime->size - 1] >> ((RADIX_BITS == 64) ? 32 : 0);
+     // Multiplying 0xff...f by 0x4AFB gives 0xff..f - 0xB5050...0
+     uint32_t adjusted = (msw >> 16) * 0x4AFB;
+     adjusted += ((msw & 0xFFFF) * 0x4AFB) >> 16;
+     adjusted += 0xB5050000UL;
+ #if RADIX_BITS == 64
+     // Save the low-order 32 bits
+-    prime->d[prime->size - 1] &= 0xFFFFFFFFUL;
++    d[prime->size - 1] &= 0xFFFFFFFFUL;
+     // replace the upper 32-bits
+-    prime->d[prime->size -1] |= ((crypt_uword_t)adjusted << 32);
++    d[prime->size - 1] |= ((crypt_uword_t)adjusted << 32);
+ #else
+-    prime->d[prime->size - 1] = (crypt_uword_t)adjusted;
++    d[prime->size - 1] = (crypt_uword_t)adjusted;
+ #endif
+     // make sure the number is odd
+     prime->d[0] |= 1;

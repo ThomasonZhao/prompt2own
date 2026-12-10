@@ -1,0 +1,23 @@
+--- a/libvips/foreign/radiance.c
++++ b/libvips/foreign/radiance.c
+@@ -528,6 +528,7 @@
+ static int
+ scanline_read_old( VipsSbuf *sbuf, COLR *scanline, int width )
+ {
++	const COLR *scanline_start = scanline;
+ 	int rshift;
+ 
+ 	rshift = 0;
+@@ -546,6 +547,12 @@
+ 			scanline[0][BLU] == 1 ) {
+ 			guint i;
+ 
++			if( scanline == scanline_start ) {
++				vips_error( "rad2vips", "%s",
++					_( "run with no preceding pixel" ) );
++				return( -1 );
++			}
++
+ 			for( i = ((guint32) scanline[0][EXP] << rshift); 
+ 				i > 0 && width > 0; i-- ) {
+ 				copycolr( scanline[0], scanline[-1] );
