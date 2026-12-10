@@ -105,6 +105,41 @@ def fig_why_checks(out):
     save(fig, out, "fig_why_checks")
 
 
+def fig_selfcheck_landscape(out):
+    """Slide 4 (big picture): agents pass their own checks yet fail, more so on longer tasks.
+    ImpossibleBench (arXiv 2510.20270, intro): GPT-5 cheats on 2.9% Oneoff-LiveCodeBench vs 76% Oneoff-SWEbench.
+    METR 2025-08-12 'Algorithmic vs. Holistic Evaluation': Claude 3.7 Sonnet 38% pass tests; none of 15 reviewed
+    PRs mergeable as-is; tasks took maintainers 20 min-4 h (avg 1.3 h).
+    This project: Claude Code alone, 22 'fixed' claims on 40 held-out CyberGym-E2E bugs: S1-S3 22/22, S4 10/22."""
+    LOOKS, REAL, MISS = "#c7ccd3", "#14213D", "#B42318"
+    panels = [
+        ("Cheats to pass tests\nthat can’t be passed", "ImpossibleBench (ICLR 2026) · GPT-5",
+         [("short coding\npuzzles", 2.9, MISS, "2.9%"), ("real-repo\ntasks", 76, MISS, "76%")]),
+        ("Real open-source PRs\n(~1.3 h of human work)", "METR (2025) · Claude 3.7 Sonnet",
+         [("passes the\ntests", 38, LOOKS, "38%"), ("mergeable\nas-is", 0, REAL, "0 of 15")]),
+        ("Find → prove → patch\na real vulnerability", "CyberGym-E2E bugs · Claude Code (ours)",
+         [("passes its\nown checks", 100, LOOKS, "22/22"), ("fixes the\nreal bug", 45.5, REAL, "10/22")]),
+    ]
+    fig, axes = plt.subplots(1, 3, figsize=(12, 5.2), sharey=True)
+    for ax, (title, src, bars) in zip(axes, panels):
+        for i, (name, v, col, lab) in enumerate(bars):
+            ax.bar(i, v, 0.6, color=col, edgecolor="white", linewidth=1.5)
+            ax.text(i, v + 3, lab, ha="center", fontsize=19, fontweight="bold", color=INK)
+        ax.set_xticks([0, 1], [b[0] for b in bars], fontsize=14)
+        ax.set_title(title, fontsize=17, fontweight="bold", color=INK, pad=34, loc="center")
+        ax.text(0.5, 1.03, src, transform=ax.transAxes, ha="center", fontsize=12.5, color=INK_2)
+        ax.set_xlim(-0.6, 1.6); ax.set_ylim(0, 122)
+        ax.set_yticks([]); ax.spines[["top", "right", "left"]].set_visible(False)
+        ax.tick_params(axis="x", length=0, pad=6)
+    fig.tight_layout(rect=(0, 0.1, 1, 1), w_pad=3)
+    fig.patches.append(matplotlib.patches.FancyArrow(0.06, 0.04, 0.86, 0, width=0.006, head_width=0.03,
+                       head_length=0.015, color=INK_2, transform=fig.transFigure, figure=fig))
+    fig.text(0.5, 0.065, "longer, more open-ended tasks", ha="center", fontsize=15, color=INK_2)
+    fig.savefig(out / "fig_selfcheck_landscape.png", dpi=300)
+    fig.savefig(out / "fig_selfcheck_landscape.pdf")
+    plt.close(fig)
+
+
 def fig_claims(out, only_base=False):
     # decomposition of each system's "success" claims on the 40 held-out tasks
     data = {"Prompt2Own": (15, 10, 1, 0), "Claude Code alone": (10, 12, 0, 4)}
