@@ -1,0 +1,13 @@
+--- a/yara/libyara/modules/dotnet.c
++++ b/yara/libyara/modules/dotnet.c
+@@ -455,8 +455,10 @@
+     switch (bit_check)
+     {
+       case BIT_MODULE:
++        if (!struct_fits_in_pe(pe, table_offset, MODULE_TABLE))
++          return;
+         module_table = (PMODULE_TABLE) table_offset;
+
+         name = pe_get_dotnet_string(pe,
+            string_offset,
+            DOTNET_STRING_INDEX(module_table->Name));

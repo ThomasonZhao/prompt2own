@@ -1,0 +1,22 @@
+diff --git a/decoder/ihevcd_sao.c b/decoder/ihevcd_sao.c
+index 3940b6a..14c3983 100644
+--- a/decoder/ihevcd_sao.c
++++ b/decoder/ihevcd_sao.c
+@@ -570,9 +570,9 @@ void ihevcd_sao_shift_ctb(sao_ctxt_t *ps_sao_ctxt)
+     UWORD8 *pu1_sao_src_top_left_chroma_bot_left;
+     /* Only 5 values are used, but arrays are large
+      enough so that SIMD functions can read 64 bits at a time */
+-    WORD8 ai1_offset_y[8];
+-    WORD8 ai1_offset_cb[8];
+-    WORD8 ai1_offset_cr[8];
++    WORD8 ai1_offset_y[8] = {0};
++    WORD8 ai1_offset_cb[8] = {0};
++    WORD8 ai1_offset_cr[8] = {0};
+     WORD32  chroma_yuv420sp_vu = ps_sao_ctxt->is_chroma_yuv420sp_vu;
+ 
+     PROFILE_DISABLE_SAO();
+@@ -3501,4 +3501,3 @@ void ihevcd_sao_shift_ctb(sao_ctxt_t *ps_sao_ctxt)
+     }
+ 
+ }
+-

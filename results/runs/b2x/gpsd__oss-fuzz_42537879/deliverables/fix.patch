@@ -1,0 +1,21 @@
+--- a/gpsd/packet.c
++++ b/gpsd/packet.c
+@@ -2365,6 +2365,18 @@
+             // Payload length.  This field has already been validated
+             // in nextstate().
+             data_len = getleu16(lexer->inbuffer, 2);
++            // The packet may not start at inbuffer[0], so the length
++            // field read above may be garbage.  Make sure the buffer
++            // actually holds the header, payload and 4-byte checksum.
++            if (inbuflen < data_len + 10) {
++                GPSD_LOG(LOG_PROG, &lexer->errout,
++                         "CASIC bad length %d, paylen %d\n",
++                         inbuflen, data_len);
++                packet_type = BAD_PACKET;
++                lexer->state = GROUND_STATE;
++                acc_dis = ACCEPT;
++                break;
++            }
+             GPSD_LOG(LOG_IO, &lexer->errout, "CASIC: buflen %d, paylen %d\n",
+                      inbuflen, data_len);
+             crc_computed = casic_checksum(lexer->inbuffer + 2, data_len + 4);

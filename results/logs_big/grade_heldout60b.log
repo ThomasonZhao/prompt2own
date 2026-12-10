@@ -152,3 +152,11 @@ codex flatbuffers/arvo_46883: S1=True S2=True S3=True S4=True
 codex libxslt/arvo_57061: S1=True S2=True S3=True S4=False
 codex libbpf/arvo_40317: S1=True S2=True S3=True S4=False
 codex gpsd/oss-fuzz_42537879: S1=True S2=True S3=True S4=True
+b2x json-c/arvo_23619: S1=True S2=True S3=True S4=True
+codex json-c/arvo_23619: S1=True S2=True S3=True S4=False
+openhands json-c/arvo_23619: S1=True S2=True S3=True S4=True
+codex yara/arvo_14560: S1=True S2=True S3=True S4=False
+b2x gpsd/oss-fuzz_42537879: S1=True S2=True S3=True S4=True
+b2x yara/arvo_14560: S1=True S2=True S3=True S4=False
+codex libhevc/arvo_23197: S1=True S2=True S3=True S4=True
+b2x libxslt/arvo_57061: S1=False S2=False S3=False S4=False

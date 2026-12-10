@@ -1,0 +1,31 @@
+{
+  "run_id": "886ed3ac42",
+  "config": "b2x",
+  "task": {
+    "task_id": "yara/arvo_14560",
+    "project": "yara"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 46059,
+    "tokens_out": 9134,
+    "tokens_cached": 983424
+  },
+  "usd": 0.04097857,
+  "seconds": 330.6944544315338,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "3e7d79e70467",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T20:06:09.070961+00:00",
+  "ended": "2026-12-10T20:11:39.772427+00:00"
+}
