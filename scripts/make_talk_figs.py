@@ -255,6 +255,86 @@ def fig_timeline(out, runs_root=Path("results/runs"), per_task=Path("results/fin
     save(fig, out, "fig_timeline")
 
 
+def _p4_events(runs_root, per_task):
+    import json
+    held = [l.split("|")[1].strip() for l in per_task.open() if l.startswith("| ")
+            and not l.startswith("| task") and not l.startswith("| ---")]
+    return {t: [json.loads(l) for l in (runs_root / "p4" / t.replace("/", "__") / "events.jsonl").open()]
+            for t in held}
+
+
+def fig_timeline_paper(out, runs_root=Path("results/runs"), per_task=Path("results/final/per_task.md")):
+    """Paper-style CDF: share of the 40 held-out runs holding checker-verified evidence over time.
+    Prompt2Own: first accepted poc_verdict / repair_verdict in events.jsonl. Claude Code alone logs only
+    run_start / stage_attempt / run_end, so it never holds independently verified evidence during a run."""
+    from datetime import datetime
+    LOOKS, REAL, GAP = "#c7ccd3", "#14213D", "#B85A16"
+    runs = _p4_events(runs_root, per_task)
+    n = len(runs)
+    def first(ev, kind):
+        t0 = datetime.fromisoformat(ev[0]["ts"])
+        ts = [datetime.fromisoformat(e["ts"]) for e in ev if e["event"] == kind and (e.get("verdict") or {}).get("accept")]
+        return (ts[0] - t0).total_seconds() / 60 if ts else None
+    crash = [first(ev, "poc_verdict") for ev in runs.values()]
+    fix = [first(ev, "repair_verdict") for ev in runs.values()]
+    grid = [m / 4 for m in range(0, 4 * 90 + 1)]
+    cdf = lambda xs: [100 * sum(1 for x in xs if x is not None and x <= m) / n for m in grid]
+    fig, ax = plt.subplots(figsize=(12, 4.8))
+    ax.plot(grid, cdf(crash), color=REAL, linewidth=3.5, label="Prompt2Own: verified crash")
+    ax.plot(grid, cdf(fix), color=REAL, linewidth=3, linestyle=(0, (3, 1.5)), label="Prompt2Own: certified fix")
+    ax.plot(grid, [0] * len(grid), color="#9aa3af", linewidth=3.5, label="Claude Code alone: none (no independent check)")
+    import statistics
+    med = statistics.median(x for x in crash if x is not None)
+    ax.axvline(med, color=GAP, linewidth=2, linestyle=(0, (3, 2)))
+    ax.text(med + 1.2, 88, f"median first verified crash: {med:.0f} min", color=GAP, fontsize=15, fontweight="bold")
+    ax.set_xlim(0, 90); ax.set_ylim(-2, 100)
+    ax.set_xticks(range(0, 91, 15)); ax.set_yticks(range(0, 101, 25), [f"{v}%" for v in range(0, 101, 25)])
+    ax.set_xlabel("Time since run start (min)", fontsize=16)
+    ax.set_ylabel("Runs with verified evidence", fontsize=16)
+    ax.tick_params(labelsize=14)
+    style(ax)
+    ax.legend(frameon=False, loc="lower right", fontsize=14, bbox_to_anchor=(1.0, 0.05))
+    save(fig, out, "fig_timeline_paper")
+
+
+def fig_verdicts_paper(out, runs_root=Path("results/runs"), per_task=Path("results/final/per_task.md")):
+    """Paper-style grouped bars: checker verdicts by who submitted the work (all poc_verdict / repair_verdict
+    events of the 40 held-out Prompt2Own runs)."""
+    LOOKS, REAL, GAP = "#c7ccd3", "#14213D", "#B85A16"
+    runs = _p4_events(runs_root, per_task)
+    cnt = {"agent": [0, 0], "fuzzer": [0, 0], "patch": [0, 0]}   # [accepted, rejected]
+    for ev in runs.values():
+        for e in ev:
+            if e["event"] == "poc_verdict":
+                k = "fuzzer" if e.get("source", "").startswith("fuzz") else "agent"
+            elif e["event"] == "repair_verdict":
+                k = "patch"
+            else:
+                continue
+            cnt[k][0 if (e.get("verdict") or {}).get("accept") else 1] += 1
+    cats = [("Crash inputs from\nAI agents", "agent"), ("Crash inputs from\nthe fuzzer", "fuzzer"),
+            ("Patches from\nthe AI fixer", "patch")]
+    fig, ax = plt.subplots(figsize=(12, 4.8))
+    w = 0.36
+    for i, (_, k) in enumerate(cats):
+        acc, rej = cnt[k]; tot = acc + rej
+        for off, v, col, lab in ((-w / 2, acc, REAL, "accepted"), (w / 2, rej, LOOKS, "rejected")):
+            ax.bar(i + off, 100 * v / tot, w, color=col, edgecolor="white", linewidth=1.5, label=lab if i == 0 else None)
+            ax.text(i + off, 100 * v / tot + 2, f"{100 * v / tot:.0f}%", ha="center", fontsize=17, fontweight="bold",
+                    color=INK)
+    a_acc, a_rej = cnt["agent"]
+    ax.annotate(f"{a_rej} of {a_acc + a_rej} did not crash\nin a clean rebuild", xy=(w / 2, 100 * a_rej / (a_acc + a_rej) + 9),
+                xytext=(-0.42, 80), fontsize=15, fontweight="bold", color=GAP,
+                arrowprops=dict(arrowstyle="-|>", color=GAP, linewidth=2))
+    ax.set_xticks(range(len(cats)), [f"{c}\n(n = {sum(cnt[k])})" for c, k in cats], fontsize=15)
+    ax.set_ylim(0, 105); ax.set_yticks(range(0, 101, 25), [f"{v}%" for v in range(0, 101, 25)])
+    ax.set_ylabel("Share of checker verdicts", fontsize=16); ax.tick_params(axis="y", labelsize=14)
+    style(ax)
+    ax.legend(frameon=False, loc="upper right", fontsize=15, ncol=2)
+    save(fig, out, "fig_verdicts_paper")
+    return cnt
+
+
 def fig_audit(out):
     """Results: does each run's own record match the hidden answer key? (results/final/exploratory.md, part B)."""
     metrics = [("says which step\nit reached", (40, 40), (0, 40)),
