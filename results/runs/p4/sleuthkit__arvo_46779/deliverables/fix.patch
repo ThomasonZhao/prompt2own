@@ -1,0 +1,102 @@
+--- a/sleuthkit/tsk/fs/ntfs_dent.cpp
++++ b/sleuthkit/tsk/fs/ntfs_dent.cpp
+@@ -239,7 +239,7 @@
+ 
+ static uint8_t
+ ntfs_dent_copy(NTFS_INFO * ntfs, ntfs_idxentry * idxe,
+-    TSK_FS_NAME * fs_name)
++    TSK_FS_NAME * fs_name, uintptr_t endaddr)
+ {
+     ntfs_attr_fname *fname = (ntfs_attr_fname *) & idxe->stream;
+     TSK_FS_INFO *fs = (TSK_FS_INFO *) & ntfs->fs_info;
+@@ -247,6 +247,11 @@
+     UTF8 *name8;
+     int retVal;
+ 
++    /* Sanity check: the name must fit within the index entry buffer */
++    if ((uintptr_t) & fname->name + fname->nlen * 2 > endaddr) {
++        return 1;
++    }
++
+     tsk_fs_name_reset(fs_name);
+ 
+     fs_name->meta_addr = tsk_getu48(fs->endian, idxe->file_ref);
+@@ -290,7 +295,7 @@
+  * No other fields are copied.  Just the name into shrt_name. */
+ static uint8_t
+ ntfs_dent_copy_short_only(NTFS_INFO * ntfs, ntfs_idxentry * idxe,
+-    TSK_FS_NAME * fs_name)
++    TSK_FS_NAME * fs_name, uintptr_t endaddr)
+ {
+     ntfs_attr_fname *fname = (ntfs_attr_fname *) & idxe->stream;
+     TSK_FS_INFO *fs = (TSK_FS_INFO *) & ntfs->fs_info;
+@@ -298,6 +303,11 @@
+     UTF8 *name8;
+     int retVal;
+ 
++    /* Sanity check: the name must fit within the index entry buffer */
++    if ((uintptr_t) & fname->name + fname->nlen * 2 > endaddr) {
++        return 1;
++    }
++
+     name16 = (UTF16 *) & fname->name;
+     name8 = (UTF8 *) fs_name->shrt_name;
+ 
+@@ -526,7 +536,7 @@
+             if (fs_name_preventry) {
+                 // check its the same entry and if so, add short name
+                 if (fs_name_preventry->meta_addr == tsk_getu48(fs->endian, a_idxe->file_ref)) {
+-                    ntfs_dent_copy_short_only(a_ntfs, a_idxe, fs_name_preventry);
++                    ntfs_dent_copy_short_only(a_ntfs, a_idxe, fs_name_preventry, endaddr);
+                 }
+ 
+                 // regardless, add preventry to dir and move on to next entry.
+@@ -549,7 +559,7 @@
+         }
+ 
+         /* Copy it into the generic form */
+-        if (ntfs_dent_copy(a_ntfs, a_idxe, fs_name)) {
++        if (ntfs_dent_copy(a_ntfs, a_idxe, fs_name, endaddr)) {
+             if (tsk_verbose)
+                 tsk_fprintf(stderr,
+                     "ntfs_proc_idxentry: Skipping because error copying dent_entry\n");
+--- a/sleuthkit/tsk/fs/ntfs.c
++++ b/sleuthkit/tsk/fs/ntfs.c
+@@ -687,6 +687,21 @@
+             *a_data_run_head = NULL;
+             return TSK_COR;
+         }
++
++        /* Sanity check: the offset field must also fit within the runlist.
++         * The earlier length check ensures the run header byte and length
++         * field are within the runlist, so the remaining space here is
++         * non-negative. */
++        if ((uint32_t) NTFS_RUNL_OFFSZ(run) >
++            runlist_size - runlist_offset - 1 - NTFS_RUNL_LENSZ(run)) {
++            tsk_error_reset();
++            tsk_error_set_errno(TSK_ERR_FS_INODE_COR);
++            tsk_error_set_errstr
++            ("ntfs_make_run: Run address offset exceeds the runlist size");
++            tsk_fs_attr_run_free(*a_data_run_head);
++            *a_data_run_head = NULL;
++            return TSK_COR;
++        }
+         for (i = 0, data_run->addr = 0; i < NTFS_RUNL_OFFSZ(run); i++) {
+             //data_run->addr |= (run->buf[idx++] << (i * 8));
+             addr_offset |= ((int64_t)(run->buf[idx++]) << (i * 8));
+--- a/sleuthkit/tsk/fs/ntfs_dent.cpp
++++ b/sleuthkit/tsk/fs/ntfs_dent.cpp
+@@ -668,8 +668,12 @@
+         return 1;
+     }
+ 
++    uint16_t upd_cnt = tsk_getu16(fs->endian, idxrec->upd_cnt);
+     uint16_t upd_off = tsk_getu16(fs->endian, idxrec->upd_off);
+-    if (upd_off > len || sizeof(ntfs_upd) > (len - upd_off)) {
++    /* the update sequence array of replacement values is (upd_cnt - 1) * 2
++     * bytes after the update value; make sure it fits in the record too */
++    if (upd_off > len ||
++        sizeof(ntfs_upd) + (size_t) (upd_cnt - 1) * 2 > (size_t) (len - upd_off)) {
+         tsk_error_reset();
+         tsk_error_set_errno(TSK_ERR_FS_INODE_COR);
+         tsk_error_set_errstr

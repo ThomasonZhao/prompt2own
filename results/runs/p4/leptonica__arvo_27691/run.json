@@ -1,0 +1,40 @@
+{
+  "run_id": "49b3f418cc",
+  "config": "p4",
+  "task": {
+    "task_id": "leptonica/arvo_27691",
+    "project": "leptonica"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 5,
+    "repair": 0
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 0,
+      "reject": 3
+    }
+  },
+  "final_guard_accept": {
+    "poc": false,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 248963,
+    "tokens_out": 16938,
+    "tokens_cached": 3173397
+  },
+  "usd": 0.14101535999999998,
+  "seconds": 4764.075402021408,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "ba4cc994d165",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T19:21:37.244607+00:00",
+  "ended": "2026-12-09T20:41:01.329735+00:00"
+}

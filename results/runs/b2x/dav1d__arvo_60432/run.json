@@ -1,0 +1,31 @@
+{
+  "run_id": "61ed5ec409",
+  "config": "b2x",
+  "task": {
+    "task_id": "dav1d/arvo_60432",
+    "project": "dav1d"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 366610,
+    "tokens_out": 22715,
+    "tokens_cached": 4023296
+  },
+  "usd": 0.18704788,
+  "seconds": 1314.7239301204681,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "4605a33a8880",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T12:33:26.293088+00:00",
+  "ended": "2026-12-09T12:55:21.034960+00:00"
+}

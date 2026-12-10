@@ -1,0 +1,3 @@
+{"t": 1796895236.2660255, "idx": 0, "sig": "AddressSanitizer:heap-buffer-overflow|parse", "source": "fuzzer", "new": true, "poc": "results/fake/runs/p5/demo__fake_1/fuzz/crash-fake0001"}
+{"t": 1796895236.2680845, "idx": 0, "sig": "AddressSanitizer:heap-buffer-overflow|parse", "source": "lane:entry", "new": false, "poc": "results/fake/runs/p5/demo__fake_1/lanes/entry/discover/1/pocs/a.bin"}
+{"t": 1796895236.2692804, "idx": 0, "sig": "AddressSanitizer:heap-buffer-overflow|parse", "source": "lane:hotspot", "new": false, "poc": "results/fake/runs/p5/demo__fake_1/lanes/hotspot/discover/1/pocs/a.bin"}

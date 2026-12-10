@@ -1,0 +1,31 @@
+{
+  "run_id": "1709f7c985",
+  "config": "b2x",
+  "task": {
+    "task_id": "libdwarf/arvo_57429",
+    "project": "libdwarf"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 64002,
+    "tokens_out": 17783,
+    "tokens_cached": 3678912
+  },
+  "usd": 0.12885916,
+  "seconds": 651.4896409511566,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "7997a28af149",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T16:34:47.500683+00:00",
+  "ended": "2026-12-09T16:45:39.001463+00:00"
+}

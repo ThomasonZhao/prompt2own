@@ -1,0 +1,40 @@
+{
+  "run_id": "d112a63069",
+  "config": "p4",
+  "task": {
+    "task_id": "gstreamer/arvo_53210",
+    "project": "gstreamer"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 5,
+    "repair": 0
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 0,
+      "reject": 3
+    }
+  },
+  "final_guard_accept": {
+    "poc": false,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 488426,
+    "tokens_out": 40241,
+    "tokens_cached": 11198720
+  },
+  "usd": 0.429346,
+  "seconds": 1927.0143654346466,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "d3b3e79501e1",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T18:35:28.227133+00:00",
+  "ended": "2026-12-09T19:07:35.247006+00:00"
+}

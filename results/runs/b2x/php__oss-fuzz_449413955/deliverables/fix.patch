@@ -1,0 +1,10 @@
+--- a/Zend/zend_compile.c
++++ b/Zend/zend_compile.c
+@@ -8139,6 +8139,7 @@
+ 		/* For arrow functions recursively check the expression. */
+ 		zend_ast_decl *closure_ast = (zend_ast_decl *) ast;
+ 		closure_info inner_info;
++		memset(&inner_info, 0, sizeof(closure_info));
+ 		find_implicit_binds(&inner_info, closure_ast->child[0], closure_ast->child[2]);
+ 		if (inner_info.varvars_used) {
+ 			info->varvars_used = true;

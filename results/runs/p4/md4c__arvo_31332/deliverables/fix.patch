@@ -1,0 +1,22 @@
+--- a/md4c/src/md4c.c
++++ b/md4c/src/md4c.c
+@@ -5684,7 +5684,7 @@
+         p_container->start = p_container->start * 10 + CH(off) - _T('0');
+         off++;
+     }
+-    if(off > beg  &&
++    if(off > beg  &&  off < ctx->size  &&
+        (CH(off) == _T('.') || CH(off) == _T(')'))  &&
+        (off+1 >= ctx->size || ISBLANK(off+1) || ISNEWLINE(off+1)))
+     {
+--- a/md4c/src/md4c.c
++++ b/md4c/src/md4c.c
+@@ -2318,7 +2318,7 @@
+     /* Optional whitespace followed with final ')'. */
+     while(off < lines[line_index].end  &&  ISWHITESPACE(off))
+         off++;
+-    if(off >= lines[line_index].end  &&  ISNEWLINE(off)) {
++    if(off >= lines[line_index].end  &&  (off >= ctx->size  ||  ISNEWLINE(off))) {
+         line_index++;
+         if(line_index >= n_lines)
+             return FALSE;

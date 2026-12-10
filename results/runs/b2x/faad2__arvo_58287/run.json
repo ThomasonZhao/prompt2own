@@ -1,0 +1,31 @@
+{
+  "run_id": "93f2c31d53",
+  "config": "b2x",
+  "task": {
+    "task_id": "faad2/arvo_58287",
+    "project": "faad2"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "worker_timeout",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 66266,
+    "tokens_out": 11825,
+    "tokens_cached": 2356672
+  },
+  "usd": 0.08655256,
+  "seconds": 4702.274200201035,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "54a75a129ea4",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T19:52:44.219475+00:00",
+  "ended": "2026-12-09T21:11:06.507803+00:00"
+}

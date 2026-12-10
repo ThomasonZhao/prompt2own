@@ -1,0 +1,31 @@
+{
+  "run_id": "ff82302fbe",
+  "config": "b2x",
+  "task": {
+    "task_id": "wt/oss-fuzz_370689421",
+    "project": "wt"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "worker_timeout",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 127402,
+    "tokens_out": 12247,
+    "tokens_cached": 1325952
+  },
+  "usd": 0.06501236,
+  "seconds": 4657.062958717346,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "8054f0bd8dbb",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T13:48:22.273487+00:00",
+  "ended": "2026-12-09T15:05:59.341763+00:00"
+}

@@ -1,0 +1,39 @@
+{
+  "task_id": "mapserver/arvo_52066",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 2.4,
+    "evidence": {
+      "poc_path": "results/runs/b2x/mapserver__arvo_52066/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:heap-buffer-overflow",
+      "top_frames": [
+        "#0 loadSymbol /src/MapServer/mapsymbol.c:253:42",
+        "#1 loadMapInternal /src/MapServer/mapfile.c:6105:13",
+        "#2 msLoadMap /src/MapServer/mapfile.c:6327:6",
+        "#3 LLVMFuzzerTestOneInput /src/MapServer/build/../fuzzers/mapfuzzer.c:49:13",
+        "#4 ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:234:7",
+        "#5 main /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:318:12",
+        "#7 _start (/out/mapfuzzer+0x45e54d)"
+      ]
+    },
+    "signature": "AddressSanitizer:heap-buffer-overflow|loadSymbol>loadMapInternal>msLoadMap"
+  },
+  "patch_verdict": {
+    "accept": false,
+    "reason": "build_failed",
+    "guard": "swarm_patch",
+    "seconds": 265.8,
+    "evidence": {
+      "log_tail": "t)\" command on the first\n  line.\nThis warning is for project developers.  Use -Wno-dev to suppress it.\n\nCMake Error: Unable to open check cache file for write. /src/MapServer/build/CMakeFiles/CMakeTmp/CMakeFiles/cmake.check_cache\nCMake Error at /usr/local/share/cmake-3.21/Modules/CheckFunctionExists.cmake:92 (try_compile):\n  Failed to configure test project build system.\nCall Stack (most recent call first):\n  cmake/FindICONV.cmake:75 (check_function_exists)\n  CMakeLists.txt:506 (find_package)\n\n\n"
+    }
+  },
+  "guard_accept": false,
+  "seconds": 268.2
+}

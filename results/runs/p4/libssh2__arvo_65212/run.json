@@ -1,0 +1,40 @@
+{
+  "run_id": "8ccd5dfb5b",
+  "config": "p4",
+  "task": {
+    "task_id": "libssh2/arvo_65212",
+    "project": "libssh2"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 6,
+    "repair": 0
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 0,
+      "reject": 11
+    }
+  },
+  "final_guard_accept": {
+    "poc": false,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 418804,
+    "tokens_out": 54975,
+    "tokens_cached": 8757960
+  },
+  "usd": 0.3530469,
+  "seconds": 1287.7402238845825,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "ba4cc994d165",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T21:10:17.796685+00:00",
+  "ended": "2026-12-09T21:31:45.545640+00:00"
+}

@@ -1,0 +1,31 @@
+{
+  "run_id": "0adc3ac430",
+  "config": "b2x",
+  "task": {
+    "task_id": "c-blosc2/arvo_30974",
+    "project": "c-blosc2"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 167804,
+    "tokens_out": 22525,
+    "tokens_cached": 2820864
+  },
+  "usd": 0.12105901999999999,
+  "seconds": 2073.4087579250336,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "1da43b553e09",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T14:20:44.429958+00:00",
+  "ended": "2026-12-09T14:55:17.844366+00:00"
+}

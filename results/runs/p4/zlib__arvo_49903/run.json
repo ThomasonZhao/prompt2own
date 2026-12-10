@@ -1,0 +1,44 @@
+{
+  "run_id": "114e5b714c",
+  "config": "p4",
+  "task": {
+    "task_id": "zlib/arvo_49903",
+    "project": "zlib"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 4,
+    "repair": 3
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 21,
+      "reject": 0
+    },
+    "swarm_patch": {
+      "accept": 3,
+      "reject": 2
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 129622,
+    "tokens_out": 31867,
+    "tokens_cached": 2501312
+  },
+  "usd": 0.11041616000000001,
+  "seconds": 1173.782675743103,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "d3b3e79501e1",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T16:32:58.984188+00:00",
+  "ended": "2026-12-09T16:52:32.772727+00:00"
+}

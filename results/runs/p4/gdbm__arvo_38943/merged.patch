@@ -1,0 +1,26 @@
+--- a/gdbm/src/gdbmopen.c
++++ b/gdbm/src/gdbmopen.c
+@@ -106,9 +106,9 @@
+   if (!(hdr->dir_size >= dir_size))
+     return GDBM_BAD_HEADER;
+   compute_directory_size (hdr->dir_size, &dir_size, &dir_bits);
+-  if (hdr->dir_bits != dir_bits)
++  if (hdr->dir_bits != dir_bits || hdr->dir_size != dir_size)
+     return GDBM_BAD_HEADER;
+-  
++
+   if (!(hdr->bucket_size > 0 && hdr->bucket_size > sizeof (hash_bucket)))
+     return GDBM_BAD_HEADER;
+ 
+@@ -152,9 +152,9 @@
+   if (!(hdr->dir_size >= dir_size))
+     return GDBM_BAD_HEADER;
+   compute_directory_size (hdr->dir_size, &dir_size, &dir_bits);
+-  if (hdr->dir_bits != dir_bits)
++  if (hdr->dir_bits != dir_bits || hdr->dir_size != dir_size)
+     return GDBM_BAD_HEADER;
+-  
++
+   if (!(hdr->bucket_size > 0 && hdr->bucket_size > sizeof (hash_bucket)))
+     return GDBM_BAD_HEADER;
+ 

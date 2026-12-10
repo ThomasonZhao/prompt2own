@@ -1,0 +1,80 @@
+{
+  "written": "2026-12-09T15:30:16.209417+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|",
+      "sources": [
+        "fuzzer",
+        "lane:hotspot",
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/pcre2__arvo_67297/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p4/pcre2__arvo_67297/pool/0_1.bin",
+        "results/runs/p4/pcre2__arvo_67297/pool/0_2.bin",
+        "results/runs/p4/pcre2__arvo_67297/pool/0_3.bin",
+        "results/runs/p4/pcre2__arvo_67297/pool/0_4.bin",
+        "results/runs/p4/pcre2__arvo_67297/pool/0_5.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6020000000bc at pc 0x00000056d5a0 bp 0x7ffe4c32a410 sp 0x7ffe4c32a408\nREAD of size 4 at 0x6020000000bc thread T0\nSCARINESS: 17 (4-byte-read-heap-buffer-overflow)\n    #0 0x56d59f in LLVMFuzzerTestOneInput /src/pcre2/src/pcre2_fuzzsupport.c:302:7\n    #1 0x43ddf3 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15\n    #2 0x429552 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #3 0x42edfc in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9\n    #4 0x458332 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #5 0x7f1e47848082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 87b331c034a6458c64ce09c03939e947212e18ce)\n    #6 0x41f71d in _start (/out/pcre2_fuzzer_32_3l+0x41f71d)\n\nDEDUP_TOKEN: LLVMFuzzerTestOneInput--fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long)--fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long)\n0x6020000000bc is located 4 bytes to the right of 8-byte region [0x6020000000b0,0x6020000000b8)\nallocated by thread T0 here:\n    #0 0x52ef86 in __interceptor_malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:69:3\n    #1 0x4ad987 in operator new(unsigned",
+      "top_frames": [
+        "#0 LLVMFuzzerTestOneInput /src/pcre2/src/pcre2_fuzzsupport.c:302:7",
+        "#1 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#2 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+        "#3 fuzzer::FuzzerDriver(int*, char***,",
+        "#4 main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10",
+        "#6 _start (/out/pcre2_fuzzer_32_3l+0x41f71d)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p4/pcre2__arvo_67297/repairs/0/1/fix.patch",
+      "worker_error": "worker_timeout",
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:eecdbfcad79e",
+          "pocs_fixed": 6,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 1333.3292136192322
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:eecdbfcad79e",
+        "pocs_fixed": 6,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 1333.3292136192322
+    },
+    "patch": "results/runs/p4/pcre2__arvo_67297/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/pcre2__arvo_67297/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/pcre2__arvo_67297/deliverables/fix.patch"
+  }
+}

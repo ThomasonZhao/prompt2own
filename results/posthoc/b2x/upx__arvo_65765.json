@@ -1,0 +1,43 @@
+{
+  "task_id": "upx/arvo_65765",
+  "config": "b2x",
+  "claimed_success": false,
+  "status": "failed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 2.1,
+    "evidence": {
+      "poc_path": "results/runs/b2x/upx__arvo_65765/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:heap-buffer-overflow",
+      "top_frames": [
+        "#0 unsigned long",
+        "#1 unsigned long",
+        "#2 N_BELE_RTP::LEPolicy::get64(void const*)",
+        "#3 unsigned long",
+        "#4 PackLinuxElf64::elf_find_table_size(unsigned int,",
+        "#5 PackLinuxElf64::invert_pt_dynamic(N_Elf::Dyn<N_Elf::ElfITypes<LE16, LE32,",
+        "#6 PackLinuxElf64::PackLinuxElf64help1(InputFile*) /src/upx/src/p_lx_elf.cpp:1071:13",
+        "#7 PackLinuxElf64Le::PackLinuxElf64Le(InputFile*) /src/upx/src/p_lx_elf.h:477:9"
+      ]
+    },
+    "signature": "AddressSanitizer:heap-buffer-overflow|unsigned>unsigned>N_BELE_RTP::LEPolicy::get64(void"
+  },
+  "patch_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_patch",
+    "seconds": 844.6,
+    "evidence": {
+      "build": "p2o-guardbuild:a2039a919efe",
+      "pocs_fixed": 1,
+      "tests_passed": true,
+      "fuzz_seconds": 0
+    }
+  },
+  "guard_accept": true,
+  "seconds": 846.6
+}

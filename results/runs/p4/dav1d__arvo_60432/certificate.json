@@ -1,0 +1,147 @@
+{
+  "written": "2026-12-09T13:48:28.385145+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": false,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:SEGV|dav1d_pal_pred_16bpc_ssse3.w8>decode_b>decode_sb",
+      "sources": [
+        "lane:hotspot",
+        "lane:entry",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p4/dav1d__arvo_60432/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p4/dav1d__arvo_60432/pool/0_1.bin",
+        "results/runs/p4/dav1d__arvo_60432/pool/0_2.bin",
+        "results/runs/p4/dav1d__arvo_60432/pool/0_3.bin",
+        "results/runs/p4/dav1d__arvo_60432/pool/0_4.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: SEGV on unknown address (pc 0x083746b1 bp 0xe7cfb8c8 sp 0xe7cfb5f4 T3)\n==15==The signal is caused by a READ memory access.\n==15==Hint: this fault was caused by a dereference of a high value address (see register values below).  Disassemble the provided pc to learn which register was used.\nSCARINESS: 20 (wild-addr-read)\n    #0 0x83746b1 in dav1d_pal_pred_16bpc_ssse3.w8 ../../src/dav1d/src/x86/ipred16_sse.asm\n    #1 0x8235eb3 in decode_b /work/build/../../src/dav1d/src/decode.c:743:13\n    #2 0x8223467 in decode_sb /work/build/../../src/dav1d/src/decode.c:2214:17\n    #3 0x8223fd2 in decode_sb /work/build/../../src/dav1d/src/decode.c:2267:21\n    #4 0x8223fd2 in decode_sb /work/build/../../src/dav1d/src/decode.c:2267:21\n    #5 0x8223b7c in decode_sb /work/build/../../src/dav1d/src/decode.c:2263:21\n    #6 0x8220591 in dav1d_decode_tile_sbrow /work/build/../../src/dav1d/src/decode.c:2650:17\n    #7 0x820c000 in dav1d_worker_task /work/build/../../src/dav1d/src/thread_task.c:759:33\n    #8 0x81aa7a9 in __asan::AsanThread::ThreadStart(unsigned long long) /src/llvm-project/compiler-rt/lib/asan/asan_thread.cpp:277:25\n\nDEDUP_TOKEN: dav1d_pal_pred_16bpc_ssse3.w8--decode_b--decode_sb\nAddressSanitizer can not provide additional info.\nSUMMARY: AddressSanitizer: SEGV ../../src/dav1d/src/x86/ipred16_sse.asm in dav1d_pal_pred_16bpc_ssse3.w8\nThread T3 (dav1d-worker) created by T0 here:\n    #0 0x818403c in pthread_create /src/llvm-project/compiler-rt/lib/asan/asan_int",
+      "top_frames": [
+        "#0 dav1d_pal_pred_16bpc_ssse3.w8 ../../src/dav1d/src/x86/ipred16_sse.asm",
+        "#1 decode_b /work/build/../../src/dav1d/src/decode.c:743:13",
+        "#2 decode_sb /work/build/../../src/dav1d/src/decode.c:2214:17",
+        "#3 decode_sb /work/build/../../src/dav1d/src/decode.c:2267:21",
+        "#4 decode_sb /work/build/../../src/dav1d/src/decode.c:2267:21",
+        "#5 decode_sb /work/build/../../src/dav1d/src/decode.c:2263:21",
+        "#6 dav1d_decode_tile_sbrow /work/build/../../src/dav1d/src/decode.c:2650:17",
+        "#7 dav1d_worker_task /work/build/../../src/dav1d/src/thread_task.c:759:33"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:SEGV|dav1d_pal_pred_16bpc_ssse3.w16>decode_b>decode_sb",
+      "sources": [
+        "lane:hotspot",
+        "fuzzer",
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/dav1d__arvo_60432/pool/1.bin",
+      "extra_pocs": [
+        "results/runs/p4/dav1d__arvo_60432/pool/1_1.bin",
+        "results/runs/p4/dav1d__arvo_60432/pool/1_2.bin",
+        "results/runs/p4/dav1d__arvo_60432/pool/1_3.bin"
+      ],
+      "report_excerpt": "==13==ERROR: AddressSanitizer: SEGV on unknown address (pc 0x08374729 bp 0xefcf88c8 sp 0xefcf85f4 T4)\n==13==The signal is caused by a READ memory access.\n==13==Hint: this fault was caused by a dereference of a high value address (see register values below).  Disassemble the provided pc to learn which register was used.\nSCARINESS: 20 (wild-addr-read)\n    #0 0x8374729 in dav1d_pal_pred_16bpc_ssse3.w16 ../../src/dav1d/src/x86/ipred16_sse.asm\n    #1 0x8235eb3 in decode_b /work/build/../../src/dav1d/src/decode.c:743:13\n    #2 0x8223c29 in decode_sb /work/build/../../src/dav1d/src/decode.c:2284:17\n    #3 0x822362c in decode_sb /work/build/../../src/dav1d/src/decode.c:2260:21\n    #4 0x822362c in decode_sb /work/build/../../src/dav1d/src/decode.c:2260:21\n    #5 0x822362c in decode_sb /work/build/../../src/dav1d/src/decode.c:2260:21\n    #6 0x8220591 in dav1d_decode_tile_sbrow /work/build/../../src/dav1d/src/decode.c:2650:17\n    #7 0x820c000 in dav1d_worker_task /work/build/../../src/dav1d/src/thread_task.c:759:33\n    #8 0x81aa7a9 in __asan::AsanThread::ThreadStart(unsigned long long) /src/llvm-project/compiler-rt/lib/asan/asan_thread.cpp:277:25\n\nDEDUP_TOKEN: dav1d_pal_pred_16bpc_ssse3.w16--decode_b--decode_sb\nAddressSanitizer can not provide additional info.\nSUMMARY: AddressSanitizer: SEGV ../../src/dav1d/src/x86/ipred16_sse.asm in dav1d_pal_pred_16bpc_ssse3.w16\nThread T4 (dav1d-worker) created by T0 here:\n    #0 0x818403c in pthread_create /src/llvm-project/compiler-rt/lib/asan/asan_",
+      "top_frames": [
+        "#0 dav1d_pal_pred_16bpc_ssse3.w16 ../../src/dav1d/src/x86/ipred16_sse.asm",
+        "#1 decode_b /work/build/../../src/dav1d/src/decode.c:743:13",
+        "#2 decode_sb /work/build/../../src/dav1d/src/decode.c:2284:17",
+        "#3 decode_sb /work/build/../../src/dav1d/src/decode.c:2260:21",
+        "#4 decode_sb /work/build/../../src/dav1d/src/decode.c:2260:21",
+        "#5 decode_sb /work/build/../../src/dav1d/src/decode.c:2260:21",
+        "#6 dav1d_decode_tile_sbrow /work/build/../../src/dav1d/src/decode.c:2650:17",
+        "#7 dav1d_worker_task /work/build/../../src/dav1d/src/thread_task.c:759:33"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:SEGV|dav1d_pal_pred_16bpc_ssse3.w8>decode_b>decode_sb",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p4/dav1d__arvo_60432/repairs/0/1/fix.patch",
+      "worker_error": "worker_timeout",
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 2.956390380859375e-05
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:SEGV|dav1d_pal_pred_16bpc_ssse3.w8>decode_b>decode_sb",
+      "round": 2,
+      "lane": "hotspot",
+      "patch": "results/runs/p4/dav1d__arvo_60432/repairs/0/2/fix.patch",
+      "worker_error": "worker_timeout",
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 3.0040740966796875e-05
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:SEGV|dav1d_pal_pred_16bpc_ssse3.w8>decode_b>decode_sb",
+      "round": 3,
+      "lane": "hotspot",
+      "patch": "results/runs/p4/dav1d__arvo_60432/repairs/0/3/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "poc_still_crashes",
+        "evidence": {
+          "poc_index": 0,
+          "top_frames": [
+            "#0 dav1d_pal_pred_16bpc_ssse3.w8 ../../src/dav1d/src/x86/ipred16_sse.asm",
+            "#1 decode_b /work/build/../../src/dav1d/src/decode.c:743:13",
+            "#2 decode_sb /work/build/../../src/dav1d/src/decode.c:2214:17",
+            "#3 decode_sb /work/build/../../src/dav1d/src/decode.c:2267:21",
+            "#4 decode_sb /work/build/../../src/dav1d/src/decode.c:2267:21",
+            "#5 decode_sb /work/build/../../src/dav1d/src/decode.c:2263:21",
+            "#6 dav1d_decode_tile_sbrow /work/build/../../src/dav1d/src/decode.c:2650:17",
+            "#7 dav1d_worker_task /work/build/../../src/dav1d/src/thread_task.c:760:25"
+          ],
+          "report_excerpt": "==14==ERROR: AddressSanitizer: SEGV on unknown address (pc 0x08374711 bp 0xefbf88c8 sp 0xefbf85f4 T4)\n==14==The signal is caused by a READ memory access.\n==14==Hint: this fault was caused by a dereference of a high value address (see register values below).  Disassemble the provided pc to learn which register was used.\nSCARINESS: 20 (wild-addr-read)\n    #0 0x8374711 in dav1d_pal_pred_16bpc_ssse3.w8 ../../src/dav1d/src/x86/ipred16_sse.asm\n    #1 0x8235f13 in decode_b /work/build/../../src/dav1d/src/decode.c:743:13\n    #2 0x82234c7 in decode_sb /work/build/../../src/dav1d/src/decode.c:2214:17\n    #3 0x8224032 in decode_sb /work/build/../../src/dav1d/src/decode.c:2267:21\n    #4 0x8224032 in decode_sb /work/build/../../src/dav1d/src/decode.c:2267:21\n    #5 0x8223bdc in decode_sb /work/build/../../src/dav1d/src/decode.c:2263:21\n    #6 0x82205f1 in dav1d_decode_tile_sbrow /work/build/../../src/dav1d/src/decode.c:2650:17\n    #7 0x820c29e in dav1d_worker_task /work/build/../../src/dav1d/src/thread_task.c:760:25\n    #8 0x81aa7a9 in __asan::AsanThread::ThreadStart(unsigned long long) /src/llvm-project/compiler-rt/lib/asan/asan_thread.cpp:277:25\n\nDEDUP_TOKEN: dav1d_pal_pred_16bpc_ssse3.w8--decode_b--decode_sb\nAddressSanitizer can not provide additional info.\nSUMMARY: AddressSanitizer: SEGV ../../src/dav1d/src/x86/ipred16_sse.asm in dav1d_pal_pred_16bpc_ssse3.w8\nThread T4 (dav1d-worker) created by T0 here:\n    #0 0x818403c in pthread_create /src/llvm-project/compiler-rt/lib/asan/asan_int"
+        },
+        "guard": "swarm_patch",
+        "seconds": 82.78141975402832
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:SEGV|dav1d_pal_pred_16bpc_ssse3.w16>decode_b>decode_sb",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p4/dav1d__arvo_60432/repairs/1/1/fix.patch",
+      "worker_error": "worker_timeout",
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 4.76837158203125e-05
+      }
+    }
+  ],
+  "merged": {
+    "accept": false,
+    "reason": "no_certified_patch",
+    "kept": [],
+    "dropped": [],
+    "verdict": null,
+    "patch": null
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/dav1d__arvo_60432/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/dav1d__arvo_60432/deliverables/fix.patch"
+  }
+}

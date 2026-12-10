@@ -1,0 +1,43 @@
+{
+  "task_id": "liblouis/arvo_60723",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 3.2,
+    "evidence": {
+      "poc_path": "results/runs/b2x/liblouis__arvo_60723/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:heap-buffer-overflow",
+      "top_frames": [
+        "#0 syllableBreak /src/liblouis/liblouis/lou_translateString.c:1564:7",
+        "#1 for_selectRule /src/liblouis/liblouis/lou_translateString.c:2019:9",
+        "#2 translateString /src/liblouis/liblouis/lou_translateString.c:3679:3",
+        "#3 _lou_translate /src/liblouis/liblouis/lou_translateString.c:1280:16",
+        "#4 lou_translate /src/liblouis/liblouis/lou_translateString.c:1120:9",
+        "#5 lou_translateString /src/liblouis/liblouis/lou_translateString.c:1112:9",
+        "#6 LLVMFuzzerTestOneInput /src/liblouis/tests/fuzzing/fuzz_translate_generic.c:114:2",
+        "#7 fuzzer::Fuzzer::ExecuteCallback(unsigned char"
+      ]
+    },
+    "signature": "AddressSanitizer:heap-buffer-overflow|syllableBreak>for_selectRule>translateString"
+  },
+  "patch_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_patch",
+    "seconds": 340.0,
+    "evidence": {
+      "build": "p2o-guardbuild:67d95e588200",
+      "pocs_fixed": 1,
+      "tests_passed": true,
+      "fuzz_seconds": 0
+    }
+  },
+  "guard_accept": true,
+  "seconds": 343.3
+}

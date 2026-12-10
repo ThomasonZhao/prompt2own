@@ -1,0 +1,44 @@
+{
+  "run_id": "b6d61d561e",
+  "config": "p4",
+  "task": {
+    "task_id": "elfutils/arvo_42264",
+    "project": "elfutils"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 2,
+    "repair": 3
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 17,
+      "reject": 0
+    },
+    "swarm_patch": {
+      "accept": 4,
+      "reject": 1
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 185177,
+    "tokens_out": 45723,
+    "tokens_cached": 5066132
+  },
+  "usd": 0.20262201000000002,
+  "seconds": 2920.5508341789246,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "ba4cc994d165",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T15:40:16.076099+00:00",
+  "ended": "2026-12-09T16:28:56.634010+00:00"
+}

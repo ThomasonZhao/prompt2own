@@ -1,0 +1,147 @@
+--- a/ntopng/src/NetworkInterface.cpp
++++ b/ntopng/src/NetworkInterface.cpp
+@@ -2513,7 +2513,8 @@
+     if (sender_mac) memcpy(&dummy_ethernet.h_source, sender_mac, 6);
+     ip_offset = 4 + eth_offset;
+   } else if (pcap_datalink_type == DLT_EN10MB) {
+-    if (h->caplen < sizeof(ndpi_ethhdr))
++    if (h->caplen < sizeof(ndpi_ethhdr) ||
++        eth_offset + sizeof(ndpi_ethhdr) > h->caplen)
+       return (false);
+ 
+     ethernet = (struct ndpi_ethhdr *)&packet[eth_offset];
+@@ -2589,6 +2590,12 @@
+       if (bos) {
+         u_int8_t is_ethernet;
+ 
++        if (ip_offset >= h->caplen) {
++          incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
++                   NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, len_on_wire, 1);
++          goto dissect_packet_end;
++        }
++
+         eth_type = guessEthType((const u_char *)&packet[ip_offset],
+                                 h->caplen - ip_offset, &is_ethernet);
+ 
+@@ -2612,6 +2619,12 @@
+ 
+   switch (eth_type) {
+   case ETHERTYPE_PPPoE:
++    if (ip_offset + 6 /* PPPoE */ + 2 /* PPP header */ > h->caplen) {
++      incStats(ingressPacket, h->ts.tv_sec, ETHERTYPE_IP,
++               NDPI_PROTOCOL_UNKNOWN, NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0,
++               len_on_wire, 1);
++      goto dissect_packet_end;
++    }
+     ip_offset += 6 /* PPPoE */;
+     /* Now we need to skip the PPP header */
+     if (packet[ip_offset] == 0x0)
+@@ -2738,6 +2751,13 @@
+ 	  /* Check if it's GTPv1 */
+ 	  u_int offset =
+ 	    (u_int)(ip_offset + ip_len + sizeof(struct ndpi_udphdr));
++
++	  if (offset + 2 > h->caplen) {
++	    incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
++		     NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, len_on_wire, 1);
++	    goto dissect_packet_end;
++	  }
++
+ 	  u_int8_t flags = packet[offset];
+ 	  u_int8_t message_type = packet[offset + 1];
+ 
+@@ -2752,6 +2772,12 @@
+ 				 next_ext_header and pdu_number) */
+ 	    if (flags & 0x01) ip_offset += 1; /* pdu_number is present */
+ 
++	    if (ip_offset + sizeof(struct ndpi_iphdr) > h->caplen) {
++	      incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
++		       NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, len_on_wire, 1);
++	      goto dissect_packet_end;
++	    }
++
+ 	    iph = (struct ndpi_iphdr *)&packet[ip_offset];
+ 
+ 	    if (iph->version != 4) {
+@@ -2786,6 +2812,13 @@
+ 		tag_len = 1, stop = 1;
+ 		break;
+ 	      default:
++		if (offset + 1 >= h->caplen) {
++		  incStats(ingressPacket, h->ts.tv_sec, ETHERTYPE_IPV6,
++			   NDPI_PROTOCOL_UNKNOWN,
++			   NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, len_on_wire,
++			   1);
++		  goto dissect_packet_end;
++		}
+ 		tag_len = packet[offset + 1];
+ 		break;
+ 	      }
+@@ -2824,11 +2857,18 @@
+ 	  */
+ 	  u_short eth_type;
+ 	  ip_offset = ip_offset + ip_len + sizeof(struct ndpi_udphdr);
++
++	  if (ip_offset + 2 > h->caplen) {
++	    incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
++		     NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, len_on_wire, 1);
++	    goto dissect_packet_end;
++	  }
++
+ 	  u_int8_t capwap_header_len =
+ 	    ((*(u_int8_t *)&packet[ip_offset + 1]) >> 3) * 4;
+ 	  ip_offset = ip_offset + capwap_header_len + 24 + 8;
+ 
+-	  if (ip_offset >= h->len) {
++	  if (ip_offset >= h->len || ip_offset + 2 > h->caplen) {
+ 	    incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
+ 		     NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, len_on_wire, 1);
+ 	    goto dissect_packet_end;
+--- a/ntopng/src/NetworkInterface.cpp
++++ b/ntopng/src/NetworkInterface.cpp
+@@ -1752,6 +1752,13 @@
+ 
+     if ((l4_proto == 0x3C /* IPv6 destination option */) ||
+         (l4_proto == 0x0 /* Hop-by-hop option */)) {
++      if (trusted_ip_len < ipv6_shift + 2) {
++	incStats(ingressPacket, when->tv_sec, ETHERTYPE_IPV6,
++		 NDPI_PROTOCOL_UNKNOWN, NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0,
++		 len_on_wire, 1);
++	return (pass_verdict);
++      }
++
+       u_int8_t *options = (u_int8_t *)ip6 + ipv6_shift;
+ 
+       l4_proto = options[0];
+@@ -2914,6 +2921,13 @@
+ 	u_int8_t l4_proto = ip6->ip6_hdr.ip6_un1_nxt;
+ 
+ 	if (l4_proto == 0x3C /* IPv6 destination option */) {
++	  if (h->caplen < ip_offset + ipv6_shift + 2) {
++	    incStats(ingressPacket, h->ts.tv_sec, ETHERTYPE_IPV6,
++		     NDPI_PROTOCOL_UNKNOWN,
++		     NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, len_on_wire, 1);
++	    goto dissect_packet_end;
++	  }
++
+ 	  u_int8_t *options = (u_int8_t *)ip6 + ipv6_shift;
+ 	  l4_proto = options[0];
+ 	  ipv6_shift = 8 * (options[1] + 1);
+--- a/ntopng/src/NetworkInterface.cpp
++++ b/ntopng/src/NetworkInterface.cpp
+@@ -2589,10 +2589,12 @@
+       if (bos) {
+         u_int8_t is_ethernet;
+ 
+-        eth_type = guessEthType((const u_char *)&packet[ip_offset],
+-                                h->caplen - ip_offset, &is_ethernet);
++        if (ip_offset < h->caplen) {
++          eth_type = guessEthType((const u_char *)&packet[ip_offset],
++                                  h->caplen - ip_offset, &is_ethernet);
+ 
+-        if (is_ethernet) ip_offset += sizeof(struct ndpi_ethhdr);
++          if (is_ethernet) ip_offset += sizeof(struct ndpi_ethhdr);
++        }
+         break;
+       }
+     } else

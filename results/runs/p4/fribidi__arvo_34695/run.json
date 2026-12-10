@@ -1,0 +1,44 @@
+{
+  "run_id": "cc634cc434",
+  "config": "p4",
+  "task": {
+    "task_id": "fribidi/arvo_34695",
+    "project": "fribidi"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 4,
+    "repair": 2
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 18,
+      "reject": 3
+    },
+    "swarm_patch": {
+      "accept": 1,
+      "reject": 1
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 210492,
+    "tokens_out": 42363,
+    "tokens_cached": 4553548
+  },
+  "usd": 0.18936174,
+  "seconds": 2945.7087938785553,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "d3b3e79501e1",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T15:45:41.747954+00:00",
+  "ended": "2026-12-09T16:34:47.465474+00:00"
+}

@@ -1,0 +1,73 @@
+{
+  "written": "2026-12-10T09:33:56.844329+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|parse",
+      "sources": [
+        "fuzzer",
+        "lane:entry",
+        "lane:hotspot"
+      ],
+      "poc": "results/fake/runs/p5/demo__fake_1/pool/0.bin",
+      "extra_pocs": [
+        "results/fake/runs/p5/demo__fake_1/pool/0_1.bin",
+        "results/fake/runs/p5/demo__fake_1/pool/0_2.bin"
+      ],
+      "report_excerpt": "==1==ERROR: AddressSanitizer: heap-buffer-overflow",
+      "top_frames": [
+        "#0 parse src/a.c:5",
+        "#1 LLVMFuzzerTestOneInput"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|parse",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/fake/runs/p5/demo__fake_1/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "FIX",
+          "pocs_fixed": 3,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 0.0008122920989990234
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "FIX",
+        "pocs_fixed": 3,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 0.0008122920989990234
+    },
+    "patch": "results/fake/runs/p5/demo__fake_1/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/fake/runs/p5/demo__fake_1/deliverables/poc.bin",
+    "fix.patch": "results/fake/runs/p5/demo__fake_1/deliverables/fix.patch"
+  }
+}

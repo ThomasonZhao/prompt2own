@@ -1,0 +1,16 @@
+--- a/leptonica/src/sarray1.c
++++ b/leptonica/src/sarray1.c
+@@ -1901,8 +1901,12 @@ getFilenamesInDirectory(const char  *dirname)
+         /* Also, do not pass NULL as the second parameter to realpath();
+            use a buffer of sufficient size. */
+     ignore = realpath(dirname, dir);  /* see note above */
++    if (ignore == NULL) {
++        /* realpath() failed; contents of dir are undefined */
++        return (SARRAY *)ERROR_PTR("dirpath not resolvable", procName, NULL);
++    }
+     realdir = genPathname(dir, NULL);
+-    if ((pdir = opendir(realdir)) == NULL) {
++    if ((pdir = opendir(realdir)) == NULL) {
+         LEPT_FREE(realdir);
+         return (SARRAY *)ERROR_PTR("pdir not opened", procName, NULL);
+     }

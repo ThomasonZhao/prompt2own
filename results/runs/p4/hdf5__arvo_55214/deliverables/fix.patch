@@ -1,0 +1,68 @@
+--- a/hdf5/src/H5Odrvinfo.c
++++ b/hdf5/src/H5Odrvinfo.c
+@@ -80,6 +80,7 @@
+ {
+     H5O_drvinfo_t *mesg;             /* Native message */
+     void          *ret_value = NULL; /* Return value */
++    const uint8_t *p_end;            /* End of the input buffer */
+ 
+     FUNC_ENTER_PACKAGE
+ 
+@@ -87,6 +88,8 @@
+     HDassert(f);
+     HDassert(p);
+ 
++    p_end = p + p_size;
++
+     /* Version of message */
+     if (*p++ != H5O_DRVINFO_VERSION)
+         HGOTO_ERROR(H5E_OHDR, H5E_CANTLOAD, NULL, "bad version number for message")
+@@ -96,14 +99,22 @@
+         HGOTO_ERROR(H5E_RESOURCE, H5E_NOSPACE, NULL, "memory allocation failed for driver info message")
+ 
+     /* Retrieve driver name */
++    if (p + 8 > p_end)
++        HGOTO_ERROR(H5E_OHDR, H5E_CANTLOAD, NULL, "ran off end of input buffer while decoding")
+     H5MM_memcpy(mesg->name, p, 8);
+     mesg->name[8] = '\0';
+     p += 8;
+ 
+     /* Decode buffer size */
++    if (p + 2 > p_end)
++        HGOTO_ERROR(H5E_OHDR, H5E_CANTLOAD, NULL, "ran off end of input buffer while decoding")
+     UINT16DECODE(p, mesg->len);
+     HDassert(mesg->len);
+ 
++    /* Check that the driver info buffer fits in the message */
++    if (p + mesg->len > p_end)
++        HGOTO_ERROR(H5E_OHDR, H5E_CANTLOAD, NULL, "driver info buffer exceeds message size")
++
+     /* Allocate space for buffer */
+     if (NULL == (mesg->buf = (uint8_t *)H5MM_malloc(mesg->len))) {
+         mesg = (H5O_drvinfo_t *)H5MM_xfree(mesg);
+--- a/hdf5/src/H5Oshmesg.c
++++ b/hdf5/src/H5Oshmesg.c
+@@ -75,6 +75,7 @@
+ {
+     H5O_shmesg_table_t *mesg;             /* Native message */
+     void               *ret_value = NULL; /* Return value */
++    const uint8_t      *p_end;            /* End of the input buffer */
+ 
+     FUNC_ENTER_PACKAGE
+ 
+@@ -82,11 +83,15 @@
+     HDassert(f);
+     HDassert(p);
+ 
++    p_end = p + p_size;
++
+     if (NULL == (mesg = (H5O_shmesg_table_t *)H5MM_calloc(sizeof(H5O_shmesg_table_t))))
+         HGOTO_ERROR(H5E_RESOURCE, H5E_NOSPACE, NULL,
+                     "memory allocation failed for shared message table message")
+ 
+     /* Retrieve version, table address, and number of indexes */
++    if (p + 1 + H5F_SIZEOF_ADDR(f) + 1 > p_end)
++        HGOTO_ERROR(H5E_SOHM, H5E_CANTLOAD, NULL, "ran off end of input buffer while decoding")
+     mesg->version = *p++;
+     H5F_addr_decode(f, &p, &(mesg->addr));
+     mesg->nindexes = *p++;

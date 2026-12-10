@@ -1,0 +1,80 @@
+{
+  "written": "2026-12-09T11:11:06.248304+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:stack-use-after-return|conversation_match_element_list>wmem_map_lookup>conversation_lookup_hashtable",
+      "sources": [
+        "fuzzer",
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/wireshark__arvo_47624/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p4/wireshark__arvo_47624/pool/0_1.bin",
+        "results/runs/p4/wireshark__arvo_47624/pool/0_2.bin",
+        "results/runs/p4/wireshark__arvo_47624/pool/0_3.bin",
+        "results/runs/p4/wireshark__arvo_47624/pool/0_4.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: stack-use-after-return on address 0x7f294e961e20 at pc 0x000000870799 bp 0x7ffe51d2bdb0 sp 0x7ffe51d2bda8\nREAD of size 4 at 0x7f294e961e20 thread T0\nSCARINESS: 55 (4-byte-read-stack-use-after-return)\n    #0 0x870798 in conversation_match_element_list /src/wireshark/epan/conversation.c:530:41\n    #1 0x2bc344b in wmem_map_lookup /src/wireshark/wsutil/wmem/wmem_map.c:268:13\n    #2 0x877aa6 in conversation_lookup_hashtable /src/wireshark/epan/conversation.c:1109:36\n    #3 0x877aa6 in find_conversation_by_id /src/wireshark/epan/conversation.c:1580:12\n    #4 0x877aa6 in try_conversation_dissector_by_id /src/wireshark/epan/conversation.c:1727:20\n    #5 0x1fd92e6 in dissect_x25_common /src/wireshark/epan/dissectors/packet-x25.c:1926:9\n    #6 0x1fd6870 in dissect_x25 /src/wireshark/epan/dissectors/packet-x25.c:2015:5\n    #7 0x70077e in call_dissector_through_handle /src/wireshark/epan/packet.c:819:9\n    #8 0x70077e in call_dissector_work /src/wireshark/epan/packet.c:910:9\n    #9 0x700c56 in dissector_try_uint_new /src/wireshark/epan/packet.c:1523:8\n    #10 0x700c56 in dissector_try_uint /src/wireshark/epan/packet.c:1547:9\n    #11 0x9e7353 in dissect_ax25 /src/wireshark/epan/dissectors/packet-ax25.c:231:8\n    #12 0x70077e in call_dissector_through_handle /src/wireshark/epan/packet.c:819:9\n    #13 0x70077e in call_dissector_work /src/wireshark/epan/packet.c:910:9\n    #14 0x700259 in dissector_try_uint_new /src/wireshark/epan/packet.c:1523:8\n    #15 0x12a36",
+      "top_frames": [
+        "#0 conversation_match_element_list /src/wireshark/epan/conversation.c:530:41",
+        "#1 wmem_map_lookup /src/wireshark/wsutil/wmem/wmem_map.c:268:13",
+        "#2 conversation_lookup_hashtable /src/wireshark/epan/conversation.c:1109:36",
+        "#3 find_conversation_by_id /src/wireshark/epan/conversation.c:1580:12",
+        "#4 try_conversation_dissector_by_id /src/wireshark/epan/conversation.c:1727:20",
+        "#5 dissect_x25_common /src/wireshark/epan/dissectors/packet-x25.c:1926:9",
+        "#6 dissect_x25 /src/wireshark/epan/dissectors/packet-x25.c:2015:5",
+        "#7 call_dissector_through_handle /src/wireshark/epan/packet.c:819:9"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:stack-use-after-return|conversation_match_element_list>wmem_map_lookup>conversation_lookup_hashtable",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/wireshark__arvo_47624/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:6f00efdf3a46",
+          "pocs_fixed": 5,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 393.6937680244446
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:6f00efdf3a46",
+        "pocs_fixed": 5,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 393.6937680244446
+    },
+    "patch": "results/runs/p4/wireshark__arvo_47624/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/wireshark__arvo_47624/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/wireshark__arvo_47624/deliverables/fix.patch"
+  }
+}

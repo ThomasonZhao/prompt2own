@@ -1,0 +1,12 @@
+--- a/src/dav1d/src/thread_task.c
++++ b/src/dav1d/src/thread_task.c
+@@ -756,7 +756,8 @@
+             const int uses_2pass = c->n_fc > 1;
+             tc->frame_thread.pass = !uses_2pass ? 0 :
+                 1 + (t->type == DAV1D_TASK_TYPE_TILE_RECONSTRUCTION);
+-            if (!error) error = dav1d_decode_tile_sbrow(tc);
++            if (!error && !atomic_load(&f->task_thread.error))
++                error = dav1d_decode_tile_sbrow(tc);
+             const int progress = error ? TILE_ERROR : 1 + sby;
+ 
+             // signal progress

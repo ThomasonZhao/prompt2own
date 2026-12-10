@@ -1,0 +1,81 @@
+{
+  "written": "2026-12-09T13:22:33.527043+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|operator>operator>get_kerning",
+      "sources": [
+        "lane:entry",
+        "lane:hotspot",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p4/harfbuzz__arvo_11245/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p4/harfbuzz__arvo_11245/pool/0_1.bin",
+        "results/runs/p4/harfbuzz__arvo_11245/pool/0_2.bin",
+        "results/runs/p4/harfbuzz__arvo_11245/pool/0_3.bin",
+        "results/runs/p4/harfbuzz__arvo_11245/pool/0_4.bin"
+      ],
+      "report_excerpt": "==14==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b6f571e02ee at pc 0x55d9c16ce9b8 bp 0x7ffd04582f50 sp 0x7ffd04582f48\nREAD of size 1 at 0x7b6f571e02ee thread T0\nSCARINESS: 22 (1-byte-read-heap-buffer-overflow-far-from-bounds)\n    #0 0x55d9c16ce9b7 in operator unsigned char /src/harfbuzz/src/./hb-machinery.hh:660:12\n    #1 0x55d9c16ce9b7 in operator unsigned char /src/harfbuzz/src/./hb-open-type.hh:61:45\n    #2 0x55d9c16ce9b7 in get_kerning /src/harfbuzz/src/./hb-ot-kern-table.hh:420:26\n    #3 0x55d9c16ce9b7 in hb_kern_machine_t<OT::KernSubTableFormat3>::kern(hb_font_t*, hb_buffer_t*, unsigned int, bool) const /src/harfbuzz/src/./hb-ot-kern-table.hh:76:35\n    #4 0x55d9c16c9703 in apply /src/harfbuzz/src/./hb-ot-kern-table.hh:436:13\n    #5 0x55d9c16c9703 in OT::KernSubTable::apply(AAT::hb_aat_apply_context_t*, unsigned int) const /src/harfbuzz/src/./hb-ot-kern-table.hh:494:23\n    #6 0x55d9c16c8b97 in apply /src/harfbuzz/src/./hb-ot-kern-table.hh:545:22\n    #7 0x55d9c16c8b97 in OT::KernTable<OT::KernOT>::apply(AAT::hb_aat_apply_context_t*) const /src/harfbuzz/src/./hb-ot-kern-table.hh:610:11\n    #8 0x55d9c16b2380 in apply /src/harfbuzz/src/./hb-ot-kern-table.hh:743:18\n    #9 0x55d9c16b2380 in hb_ot_layout_kern(hb_ot_shape_plan_t*, hb_font_t*, hb_buffer_t*) /src/harfbuzz/src/hb-ot-layout.cc:125:8\n    #10 0x55d9c15fbda6 in hb_ot_position /src/harfbuzz/src/hb-ot-shape.cc:921:5\n    #11 0x55d9c15fbda6 in hb_ot_shape_internal /src/harfbuzz/src/hb-ot-shape.cc:991:3\n   ",
+      "top_frames": [
+        "#0 operator unsigned",
+        "#1 operator unsigned",
+        "#2 get_kerning /src/harfbuzz/src/./hb-ot-kern-table.hh:420:26",
+        "#3 hb_kern_machine_t<OT::KernSubTableFormat3>::kern(hb_font_t*, hb_buffer_t*,",
+        "#4 apply /src/harfbuzz/src/./hb-ot-kern-table.hh:436:13",
+        "#5 OT::KernSubTable::apply(AAT::hb_aat_apply_context_t*, unsigned",
+        "#6 apply /src/harfbuzz/src/./hb-ot-kern-table.hh:545:22",
+        "#7 OT::KernTable<OT::KernOT>::apply(AAT::hb_aat_apply_context_t*) const"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|operator>operator>get_kerning",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/harfbuzz__arvo_11245/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:1237e6811dad",
+          "pocs_fixed": 5,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 246.7661759853363
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:1237e6811dad",
+        "pocs_fixed": 5,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 246.7661759853363
+    },
+    "patch": "results/runs/p4/harfbuzz__arvo_11245/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/harfbuzz__arvo_11245/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/harfbuzz__arvo_11245/deliverables/fix.patch"
+  }
+}

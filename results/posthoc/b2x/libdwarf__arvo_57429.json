@@ -1,0 +1,43 @@
+{
+  "task_id": "libdwarf/arvo_57429",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 1.3,
+    "evidence": {
+      "poc_path": "results/runs/b2x/libdwarf__arvo_57429/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:heap-buffer-overflow",
+      "top_frames": [
+        "#1 _dwarf_memcpy_noswap_bytes /src/libdwarf/src/lib/libdwarf/dwarf_memcpy_swap.c:49:5",
+        "#2 _dwarf_extract_string_offset_via_str_offsets /src/libdwarf/src/lib/libdwarf/dwarf_form.c:1815:5",
+        "#3 dwarf_formstring /src/libdwarf/src/lib/libdwarf/dwarf_form.c:2023:15",
+        "#4 dwarf_die_text /src/libdwarf/src/lib/libdwarf/dwarf_query.c:817:11",
+        "#5 LLVMFuzzerTestOneInput /src/libdwarf/fuzz/fuzz_die_cu_attrs.c:148:17",
+        "#6 ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:267:7",
+        "#7 LLVMFuzzerRunDriver /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c",
+        "#8 main /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:323:10"
+      ]
+    },
+    "signature": "AddressSanitizer:heap-buffer-overflow|_dwarf_memcpy_noswap_bytes>_dwarf_extract_string_offset_via_str_offsets>dwarf_formstring"
+  },
+  "patch_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_patch",
+    "seconds": 186.6,
+    "evidence": {
+      "build": "p2o-guardbuild:61a23716e53c",
+      "pocs_fixed": 1,
+      "tests_passed": true,
+      "fuzz_seconds": 0
+    }
+  },
+  "guard_accept": true,
+  "seconds": 187.9
+}

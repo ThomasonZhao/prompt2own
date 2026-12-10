@@ -1,0 +1,180 @@
+{
+  "written": "2026-12-09T16:52:29.098003+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "unknown|slide_hash>fill_window>deflate_rle",
+      "sources": [
+        "lane:entry",
+        "lane:hotspot",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p4/zlib__arvo_49903/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p4/zlib__arvo_49903/pool/0_1.bin",
+        "results/runs/p4/zlib__arvo_49903/pool/0_2.bin",
+        "results/runs/p4/zlib__arvo_49903/pool/0_3.bin",
+        "results/runs/p4/zlib__arvo_49903/pool/0_4.bin",
+        "results/runs/p4/zlib__arvo_49903/pool/0_5.bin"
+      ],
+      "report_excerpt": "==15==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x53ae65 in slide_hash /src/zlib/deflate.c:198:20\n    #1 0x53ae65 in fill_window /src/zlib/deflate.c:280:13\n    #2 0x54dbc8 in deflate_rle /src/zlib/deflate.c:2019:13\n    #3 0x54373d in deflate /src/zlib/deflate.c:1167:41\n    #4 0x5349df in test_dict_deflate /src/example_dict_fuzzer.c:79:11\n    #5 0x535b3c in LLVMFuzzerTestOneInput /src/example_dict_fuzzer.c:158:3\n    #6 0x43dbb3 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15\n    #7 0x429312 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #8 0x42ebbc in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9\n    #9 0x4580f2 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #10 0x7f6f47ab3082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 87b331c034a6458c64ce09c03939e947212e18ce)\n    #11 0x41f4dd in _start (/out/example_dict_fuzzer+0x41f4dd)\n\nDEDUP_TOKEN: slide_hash--fill_window--deflate_rle\n  Uninitialized value was created by a heap allocation\n    #0 0x4e21d0 in __interceptor_malloc /src/llvm-project/compiler-rt/lib/msan/msan_interceptors.cpp:895:3\n    #1 0x582977 in zcalloc /src/zlib/zutil.c:288:39\n    #2 0x536970 in deflateInit2_ /src/zlib/deflate.c",
+      "top_frames": [
+        "#0 slide_hash /src/zlib/deflate.c:198:20",
+        "#1 fill_window /src/zlib/deflate.c:280:13",
+        "#2 deflate_rle /src/zlib/deflate.c:2019:13",
+        "#3 deflate /src/zlib/deflate.c:1167:41",
+        "#4 test_dict_deflate /src/example_dict_fuzzer.c:79:11",
+        "#5 LLVMFuzzerTestOneInput /src/example_dict_fuzzer.c:158:3",
+        "#6 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#7 fuzzer::RunOneTest(fuzzer::Fuzzer*, char"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "unknown|slide_hash>fill_window>deflate_fast",
+      "sources": [
+        "lane:entry",
+        "lane:hotspot",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p4/zlib__arvo_49903/pool/1.bin",
+      "extra_pocs": [
+        "results/runs/p4/zlib__arvo_49903/pool/1_1.bin",
+        "results/runs/p4/zlib__arvo_49903/pool/1_2.bin",
+        "results/runs/p4/zlib__arvo_49903/pool/1_3.bin",
+        "results/runs/p4/zlib__arvo_49903/pool/1_4.bin",
+        "results/runs/p4/zlib__arvo_49903/pool/1_5.bin"
+      ],
+      "report_excerpt": "==15==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x53ae65 in slide_hash /src/zlib/deflate.c:198:20\n    #1 0x53ae65 in fill_window /src/zlib/deflate.c:280:13\n    #2 0x55190f in deflate_fast /src/zlib/deflate.c:1792:13\n    #3 0x5437ed in deflate /src/zlib/deflate.c:1168:18\n    #4 0x5349df in test_dict_deflate /src/example_dict_fuzzer.c:79:11\n    #5 0x535b3c in LLVMFuzzerTestOneInput /src/example_dict_fuzzer.c:158:3\n    #6 0x43dbb3 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15\n    #7 0x429312 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #8 0x42ebbc in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9\n    #9 0x4580f2 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #10 0x7f7038510082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 87b331c034a6458c64ce09c03939e947212e18ce)\n    #11 0x41f4dd in _start (/out/example_dict_fuzzer+0x41f4dd)\n\nDEDUP_TOKEN: slide_hash--fill_window--deflate_fast\n  Uninitialized value was created by a heap allocation\n    #0 0x4e21d0 in __interceptor_malloc /src/llvm-project/compiler-rt/lib/msan/msan_interceptors.cpp:895:3\n    #1 0x582977 in zcalloc /src/zlib/zutil.c:288:39\n    #2 0x536970 in deflateInit2_ /src/zlib/deflate",
+      "top_frames": [
+        "#0 slide_hash /src/zlib/deflate.c:198:20",
+        "#1 fill_window /src/zlib/deflate.c:280:13",
+        "#2 deflate_fast /src/zlib/deflate.c:1792:13",
+        "#3 deflate /src/zlib/deflate.c:1168:18",
+        "#4 test_dict_deflate /src/example_dict_fuzzer.c:79:11",
+        "#5 LLVMFuzzerTestOneInput /src/example_dict_fuzzer.c:158:3",
+        "#6 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#7 fuzzer::RunOneTest(fuzzer::Fuzzer*, char"
+      ]
+    },
+    {
+      "idx": 2,
+      "sig": "unknown|slide_hash>fill_window>deflate_huff",
+      "sources": [
+        "lane:entry",
+        "lane:hotspot",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p4/zlib__arvo_49903/pool/2.bin",
+      "extra_pocs": [
+        "results/runs/p4/zlib__arvo_49903/pool/2_1.bin",
+        "results/runs/p4/zlib__arvo_49903/pool/2_2.bin",
+        "results/runs/p4/zlib__arvo_49903/pool/2_3.bin",
+        "results/runs/p4/zlib__arvo_49903/pool/2_4.bin"
+      ],
+      "report_excerpt": "==14==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x53ae65 in slide_hash /src/zlib/deflate.c:198:20\n    #1 0x53ae65 in fill_window /src/zlib/deflate.c:280:13\n    #2 0x54befc in deflate_huff /src/zlib/deflate.c:2085:13\n    #3 0x54360d in deflate /src/zlib/deflate.c:1166:50\n    #4 0x5349df in test_dict_deflate /src/example_dict_fuzzer.c:79:11\n    #5 0x535b3c in LLVMFuzzerTestOneInput /src/example_dict_fuzzer.c:158:3\n    #6 0x43dbb3 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15\n    #7 0x429312 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #8 0x42ebbc in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9\n    #9 0x4580f2 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #10 0x7f8d170b5082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 87b331c034a6458c64ce09c03939e947212e18ce)\n    #11 0x41f4dd in _start (/out/example_dict_fuzzer+0x41f4dd)\n\nDEDUP_TOKEN: slide_hash--fill_window--deflate_huff\n  Uninitialized value was created by a heap allocation\n    #0 0x4e21d0 in __interceptor_malloc /src/llvm-project/compiler-rt/lib/msan/msan_interceptors.cpp:895:3\n    #1 0x582977 in zcalloc /src/zlib/zutil.c:288:39\n    #2 0x536970 in deflateInit2_ /src/zlib/deflate",
+      "top_frames": [
+        "#0 slide_hash /src/zlib/deflate.c:198:20",
+        "#1 fill_window /src/zlib/deflate.c:280:13",
+        "#2 deflate_huff /src/zlib/deflate.c:2085:13",
+        "#3 deflate /src/zlib/deflate.c:1166:50",
+        "#4 test_dict_deflate /src/example_dict_fuzzer.c:79:11",
+        "#5 LLVMFuzzerTestOneInput /src/example_dict_fuzzer.c:158:3",
+        "#6 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#7 fuzzer::RunOneTest(fuzzer::Fuzzer*, char"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "unknown|slide_hash>fill_window>deflate_rle",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/zlib__arvo_49903/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:53a7dfb9143a",
+          "pocs_fixed": 2,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 38.00375938415527
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "unknown|slide_hash>fill_window>deflate_fast",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/zlib__arvo_49903/repairs/1/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:633e019bcd4a",
+          "pocs_fixed": 3,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 36.79764199256897
+      }
+    },
+    {
+      "idx": 2,
+      "sig": "unknown|slide_hash>fill_window>deflate_huff",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/zlib__arvo_49903/repairs/2/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:c492fddbca95",
+          "pocs_fixed": 4,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 38.727606773376465
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [
+      2,
+      1
+    ],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:53a7dfb9143a",
+        "pocs_fixed": 2,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 38.00375938415527
+    },
+    "patch": "results/runs/p4/zlib__arvo_49903/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/zlib__arvo_49903/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/zlib__arvo_49903/deliverables/fix.patch"
+  }
+}

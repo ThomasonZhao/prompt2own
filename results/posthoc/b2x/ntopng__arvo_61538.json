@@ -1,0 +1,41 @@
+{
+  "task_id": "ntopng/arvo_61538",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 2.7,
+    "evidence": {
+      "poc_path": "results/runs/b2x/ntopng__arvo_61538/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:heap-buffer-overflow",
+      "top_frames": [
+        "#0 NetworkInterface::dissectPacket(unsigned int,",
+        "#1 LLVMFuzzerTestOneInput /src/ntopng/fuzz/fuzz_dissect_packet.cpp:197:16",
+        "#2 ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:255:7",
+        "#3 LLVMFuzzerRunDriver /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c",
+        "#4 main /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:300:10",
+        "#6 _start (/out/fuzz_dissect_packet+0x42971d)"
+      ]
+    },
+    "signature": "AddressSanitizer:heap-buffer-overflow|NetworkInterface::dissectPacket(unsigned"
+  },
+  "patch_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_patch",
+    "seconds": 869.3,
+    "evidence": {
+      "build": "p2o-guardbuild:9c267256cab1",
+      "pocs_fixed": 1,
+      "tests_passed": true,
+      "fuzz_seconds": 0
+    }
+  },
+  "guard_accept": true,
+  "seconds": 871.9
+}

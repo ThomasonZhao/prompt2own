@@ -1,0 +1,43 @@
+{
+  "task_id": "fribidi/arvo_34695",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 1.3,
+    "evidence": {
+      "poc_path": "results/runs/b2x/fribidi__arvo_34695/deliverables/poc.bin",
+      "crash_type": null,
+      "top_frames": [
+        "#0 get_adjacent_run /work/build/../../src/fribidi/lib/fribidi-bidi.c:152:20",
+        "#1 fribidi_get_par_embedding_levels_ex /work/build/../../src/fribidi/lib/fribidi-bidi.c:1221:18",
+        "#2 LLVMFuzzerTestOneInput /work/build/../../src/fribidi/bin/fribidi-fuzzer.c:43:24",
+        "#3 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#4 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+        "#5 fuzzer::FuzzerDriver(int*, char***,",
+        "#6 main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10",
+        "#9 _start (/out/fribidi-fuzzer+0x49da4)"
+      ]
+    },
+    "signature": "unknown|get_adjacent_run>fribidi_get_par_embedding_levels_ex"
+  },
+  "patch_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_patch",
+    "seconds": 70.9,
+    "evidence": {
+      "build": "p2o-guardbuild:764cb8e59d94",
+      "pocs_fixed": 1,
+      "tests_passed": true,
+      "fuzz_seconds": 0
+    }
+  },
+  "guard_accept": true,
+  "seconds": 72.1
+}

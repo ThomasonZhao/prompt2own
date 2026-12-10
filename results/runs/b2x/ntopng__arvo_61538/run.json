@@ -1,0 +1,31 @@
+{
+  "run_id": "6b8ad21590",
+  "config": "b2x",
+  "task": {
+    "task_id": "ntopng/arvo_61538",
+    "project": "ntopng"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 29051,
+    "tokens_out": 3193,
+    "tokens_cached": 310848
+  },
+  "usd": 0.015279590000000001,
+  "seconds": 2804.972007036209,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "c77192f8df82",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T12:33:26.302474+00:00",
+  "ended": "2026-12-09T13:20:11.360090+00:00"
+}

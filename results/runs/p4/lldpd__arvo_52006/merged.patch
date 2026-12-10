@@ -1,0 +1,10 @@
+--- a/lldpd/src/daemon/protocols/cdp.c
++++ b/lldpd/src/daemon/protocols/cdp.c
+@@ -466,6 +466,7 @@
+ 					goto malformed;
+ 				}
+ 				PEEK_DISCARD(address_len);
++				addresses_len -= address_len;
+ 				(void)PEEK_SAVE(pos_next_address);
+ 				/* Next, we go back and try to extract
+ 				   IPv4 address */

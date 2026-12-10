@@ -1,0 +1,74 @@
+{
+  "written": "2026-12-09T11:00:01.087694+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|gdbm_valid_key_p>get_next_key>gdbm_firstkey",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/gdbm__arvo_38943/pool/0.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==14==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6160000008a8 at pc 0x000000599d44 bp 0x7ffda06d6310 sp 0x7ffda06d6308\nREAD of size 8 at 0x6160000008a8 thread T0\nSCARINESS: 33 (8-byte-read-heap-buffer-overflow-far-from-bounds)\n    #0 0x599d43 in gdbm_valid_key_p /src/gdbm/src/gdbmseq.c:34:7\n    #1 0x5965e4 in get_next_key /src/gdbm/src/gdbmseq.c:96:8\n    #2 0x594c09 in gdbm_firstkey /src/gdbm/src/gdbmseq.c:138:7\n    #3 0x525f3d in firstkey_handler /src/gdbm/src/gdbmshell.c:535:14\n    #4 0x51b082 in run_command /src/gdbm/src/gdbmshell.c:2854:12\n    #5 0x4decbf in yyparse /src/gdbm/src/gram.y:84:12\n    #6 0x52057c in gdbmshell_run /src/gdbm/src/gdbmshell.c:2936:9\n    #7 0x520e89 in gdbmshell /src/gdbm/src/gdbmshell.c:2969:10\n    #8 0x4d8d3e in LLVMFuzzerTestOneInput /src/gdbm/fuzz/gdbm_fuzzer.c:199:10\n    #9 0x600775 in ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:191:7\n    #10 0x6005e5 in main /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c\n    #11 0x7f69d869a082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082)\n    #12 0x41e59d in _start (/out/gdbm_fuzzer+0x41e59d)\n\nDEDUP_TOKEN: gdbm_valid_key_p--get_next_key--gdbm_firstkey\n0x6160000008a8 is located 32 bytes to the right of 520-byte region [0x616000000680,0x616000000888)\nallocated by thread T0 here:\n    #0 0x49f01d in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:129:3\n    #1 0x582f24 in gdbm_fd_open /src/gdbm/src/gdbmopen.c:609:18\n    #2 0x53438",
+      "top_frames": [
+        "#0 gdbm_valid_key_p /src/gdbm/src/gdbmseq.c:34:7",
+        "#1 get_next_key /src/gdbm/src/gdbmseq.c:96:8",
+        "#2 gdbm_firstkey /src/gdbm/src/gdbmseq.c:138:7",
+        "#3 firstkey_handler /src/gdbm/src/gdbmshell.c:535:14",
+        "#4 run_command /src/gdbm/src/gdbmshell.c:2854:12",
+        "#5 yyparse /src/gdbm/src/gram.y:84:12",
+        "#6 gdbmshell_run /src/gdbm/src/gdbmshell.c:2936:9",
+        "#7 gdbmshell /src/gdbm/src/gdbmshell.c:2969:10"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|gdbm_valid_key_p>get_next_key>gdbm_firstkey",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/gdbm__arvo_38943/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:b9f0d645db60",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 83.2719521522522
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:b9f0d645db60",
+        "pocs_fixed": 1,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 83.2719521522522
+    },
+    "patch": "results/runs/p4/gdbm__arvo_38943/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/gdbm__arvo_38943/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/gdbm__arvo_38943/deliverables/fix.patch"
+  }
+}

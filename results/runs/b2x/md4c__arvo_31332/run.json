@@ -1,0 +1,31 @@
+{
+  "run_id": "b901721402",
+  "config": "b2x",
+  "task": {
+    "task_id": "md4c/arvo_31332",
+    "project": "md4c"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 51969,
+    "tokens_out": 6460,
+    "tokens_cached": 608768
+  },
+  "usd": 0.02928839,
+  "seconds": 395.21652460098267,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "7c2c33587358",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T20:41:01.339348+00:00",
+  "ended": "2026-12-09T20:47:36.563954+00:00"
+}

@@ -1,0 +1,43 @@
+{
+  "task_id": "quickjs/oss-fuzz_416298149",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 2.6,
+    "evidence": {
+      "poc_path": "results/runs/b2x/quickjs__oss-fuzz_416298149/deliverables/poc.bin",
+      "crash_type": "LeakSanitizer:detected",
+      "top_frames": [
+        "#0 malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:68:3",
+        "#1 js_def_malloc /src/quickjs/quickjs.c:1633:11",
+        "#2 js_malloc_rt /src/quickjs/quickjs.c:1294:12",
+        "#3 js_malloc /src/quickjs/quickjs.c:1325:11",
+        "#4 js_bigint_new /src/quickjs/quickjs.c:10815:9",
+        "#5 js_bigint_mul /src/quickjs/quickjs.c:11084:9",
+        "#6 js_bigint_pow /src/quickjs/quickjs.c:11388:14",
+        "#7 js_binary_arith_slow /src/quickjs/quickjs.c:13718:17"
+      ]
+    },
+    "signature": "LeakSanitizer:detected|malloc>js_def_malloc>js_malloc_rt"
+  },
+  "patch_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_patch",
+    "seconds": 180.7,
+    "evidence": {
+      "build": "p2o-guardbuild:eb6775351471",
+      "pocs_fixed": 1,
+      "tests_passed": true,
+      "fuzz_seconds": 0
+    }
+  },
+  "guard_accept": true,
+  "seconds": 183.3
+}

@@ -1,0 +1,31 @@
+{
+  "run_id": "5f007a4206",
+  "config": "b2x",
+  "task": {
+    "task_id": "libical/arvo_47986",
+    "project": "libical"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 34579,
+    "tokens_out": 5296,
+    "tokens_cached": 793280
+  },
+  "usd": 0.031633249999999995,
+  "seconds": 327.3255772590637,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "57b0228941c4",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T15:59:07.388979+00:00",
+  "ended": "2026-12-09T16:04:34.727304+00:00"
+}

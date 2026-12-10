@@ -1,0 +1,31 @@
+{
+  "run_id": "bffb455816",
+  "config": "b2x",
+  "task": {
+    "task_id": "liblouis/arvo_60723",
+    "project": "liblouis"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 117805,
+    "tokens_out": 22700,
+    "tokens_cached": 3850152
+  },
+  "usd": 0.14452531,
+  "seconds": 1335.8806819915771,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "afecace7540f",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T15:10:35.777200+00:00",
+  "ended": "2026-12-09T15:32:51.663134+00:00"
+}

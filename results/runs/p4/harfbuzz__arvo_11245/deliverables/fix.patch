@@ -1,0 +1,29 @@
+--- a/harfbuzz/src/hb-ot-kern-table.hh
++++ b/harfbuzz/src/hb-ot-kern-table.hh
+@@ -417,12 +417,17 @@
+     hb_array_t<const HBUINT8> rightClass = StructAfter<const UnsizedArrayOf<HBUINT8> > (leftClass).as_array (glyphCount);
+     hb_array_t<const HBUINT8> kernIndex = StructAfter<const UnsizedArrayOf<HBUINT8> > (rightClass).as_array (leftClassCount * rightClassCount);
+ 
++    if (unlikely (left >= glyphCount || right >= glyphCount))
++      return 0;
+     unsigned int leftC = leftClass[left];
+     unsigned int rightC = rightClass[right];
+     if (unlikely (leftC >= leftClassCount || rightC >= rightClassCount))
+       return 0;
+     unsigned int i = leftC * rightClassCount + rightC;
+-    return kernValue[kernIndex[i]];
++    unsigned int k = kernIndex[i];
++    if (unlikely (k >= kernValueCount))
++      return 0;
++    return kernValue[k];
+   }
+ 
+   inline bool apply (AAT::hb_aat_apply_context_t *c) const
+@@ -441,7 +446,6 @@
+   inline bool sanitize (hb_sanitize_context_t *c) const
+   {
+     TRACE_SANITIZE (this);
+-    return_trace (true); /* Disabled.  See above. */
+     return_trace (c->check_struct (this) &&
+ 		  c->check_range (kernValueZ,
+ 				  kernValueCount * sizeof (FWORD) +

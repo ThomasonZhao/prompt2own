@@ -1,0 +1,17 @@
+diff --git a/cups/gdevcups.c b/cups/gdevcups.c
+--- a/cups/gdevcups.c
++++ b/cups/gdevcups.c
+@@ -3104,6 +3104,13 @@
+   } \
+   else if (code == 0) \
+   { \
++    if (stringval.size >= sizeof(cups->header.name)) \
++    { \
++      dmprintf1(pdev->memory, "ERROR: %s string too long...\n", sname); \
++      param_signal_error(plist, sname, gs_error_rangecheck); \
++      code = gs_error_rangecheck; \
++      goto done; \
++    } \
+     strncpy(cups->header.name, (const char *)(stringval.data),	\
+             stringval.size); \
+     cups->header.name[stringval.size] = '\0'; \

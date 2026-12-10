@@ -1,0 +1,44 @@
+{
+  "run_id": "99077478d6",
+  "config": "p4",
+  "task": {
+    "task_id": "wireshark/arvo_47624",
+    "project": "wireshark"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 6,
+    "repair": 1
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 5,
+      "reject": 8
+    },
+    "swarm_patch": {
+      "accept": 1,
+      "reject": 0
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 311670,
+    "tokens_out": 41083,
+    "tokens_cached": 8475468
+  },
+  "usd": 0.32155604,
+  "seconds": 2484.616788625717,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "ba4cc994d165",
+  "config_hash": "a83ee347459b",
+  "started": "2026-12-09T10:30:16.460397+00:00",
+  "ended": "2026-12-09T11:11:41.091677+00:00"
+}

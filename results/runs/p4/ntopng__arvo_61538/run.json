@@ -1,0 +1,44 @@
+{
+  "run_id": "9158ce9aa2",
+  "config": "p4",
+  "task": {
+    "task_id": "ntopng/arvo_61538",
+    "project": "ntopng"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 4,
+    "repair": 4
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 9,
+      "reject": 2
+    },
+    "swarm_patch": {
+      "accept": 4,
+      "reject": 1
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 436203,
+    "tokens_out": 35429,
+    "tokens_cached": 3681664
+  },
+  "usd": 0.19359487,
+  "seconds": 3607.9798362255096,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "ba4cc994d165",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T12:33:26.301709+00:00",
+  "ended": "2026-12-09T13:33:34.369370+00:00"
+}

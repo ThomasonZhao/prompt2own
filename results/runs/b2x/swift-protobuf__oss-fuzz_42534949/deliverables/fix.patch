@@ -1,0 +1,14 @@
+--- a/Sources/SwiftProtobuf/TextFormatScanner.swift
++++ b/Sources/SwiftProtobuf/TextFormatScanner.swift
+@@ -1262,6 +1262,11 @@
+             if skipOptionalEndArray() {
+                 return
+             }
++            // Nested arrays recurse without consuming a message object, so they
++            // would otherwise recurse unbounded and blow the stack. Charge the
++            // recursion budget for each array level, like messages do.
++            try incrementRecursionDepth()
++            defer { decrementRecursionDepth() }
+             while true {
+                 if p == end {
+                     throw TextFormatDecodingError.malformedText

@@ -1,0 +1,40 @@
+{
+  "task_id": "swift-protobuf/oss-fuzz_42534949",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 1.9,
+    "evidence": {
+      "poc_path": "results/runs/b2x/swift-protobuf__oss-fuzz_42534949/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:stack-overflow",
+      "top_frames": [
+        "#0 $s13SwiftProtobuf17TextFormatScannerV14skipWhitespace33_615A3C6C2F4A2542B69F8CABAECE2E9ELLyyF /src/swift-protobuf/Sources/SwiftProtobuf/TextFormatScanner.swift",
+        "#1 $s13SwiftProtobuf17TextFormatScannerV21skipOptionalCharacter33_615A3C6C2F4A2542B69F8CABAECE2E9ELLySbs5UInt8VF /src/swift-protobuf/Sources/SwiftProtobuf/TextFormatScanner.swift:1342:13",
+        "#2 $s13SwiftProtobuf17TextFormatScannerV22skipOptionalBeginArraySbyF /src/swift-protobuf/Sources/SwiftProtobuf/TextFormatScanner.swift:1357:16",
+        "#3 $s13SwiftProtobuf17TextFormatScannerV30skipUnknownPrimativeFieldValue33_615A3C6C2F4A2542B69F8CABAECE2E9ELLyyKF /src/swift-protobuf/Sources/SwiftProtobuf/TextFormatScanner.swift:1261:12",
+        "#4 $s13SwiftProtobuf17TextFormatScannerV30skipUnknownPrimativeFieldValue33_615A3C6C2F4A2542B69F8CABAECE2E9ELLyyKF /src/swift-protobuf/Sources/SwiftProtobuf/TextFormatScanner.swift:1271:25",
+        "#5 $s13SwiftProtobuf17TextFormatScannerV30skipUnknownPrimativeFieldValue33_615A3C6C2F4A2542B69F8CABAECE2E9ELLyyKF /src/swift-protobuf/Sources/SwiftProtobuf/TextFormatScanner.swift:1271:25",
+        "#6 $s13SwiftProtobuf17TextFormatScannerV30skipUnknownPrimativeFieldValue33_615A3C6C2F4A2542B69F8CABAECE2E9ELLyyKF /src/swift-protobuf/Sources/SwiftProtobuf/TextFormatScanner.swift:1271:25",
+        "#7 $s13SwiftProtobuf17TextFormatScannerV30skipUnknownPrimativeFieldValue33_615A3C6C2F4A2542B69F8CABAECE2E9ELLyyKF /src/swift-protobuf/Sources/SwiftProtobuf/TextFormatScanner.swift:1271:25"
+      ]
+    },
+    "signature": "AddressSanitizer:stack-overflow|$s13SwiftProtobuf17TextFormatScannerV14skipWhitespace33_615A3C6C2F4A2542B69F8CABAECE2E9ELLyyF>$s13SwiftProtobuf17TextFormatScannerV21skipOptionalCharacter33_615A3C6C2F4A2542B69F8CABAECE2E9ELLySbs5UInt8VF>$s13SwiftProtobuf17TextFormatScannerV22skipOptionalBeginArraySbyF"
+  },
+  "patch_verdict": {
+    "accept": false,
+    "reason": "tests_failed: 1",
+    "guard": "swarm_patch",
+    "seconds": 545.6,
+    "evidence": {
+      "log_tail": "ProtobufTests unittest_swift_extension.pb.swift\n[291/317] Compiling SwiftProtobufTests unittest_swift_extension2.pb.swift\n[292/317] Compiling SwiftProtobufTests Test_Enum_Proto2.swift\n[293/317] Compiling SwiftProtobufTests Test_Extensions.swift\n[294/317] Compiling SwiftProtobufTests Test_ExtremeDefaultValues.swift\n[295/317] Compiling SwiftProtobufTests Test_FieldMask.swift\n[296/317] Compiling SwiftProtobufTests Test_FieldOrdering.swift\n[297/317] Compiling SwiftProtobufTests Test_FuzzTests.swift\n"
+    }
+  },
+  "guard_accept": false,
+  "seconds": 547.5
+}

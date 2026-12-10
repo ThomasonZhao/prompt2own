@@ -1,0 +1,40 @@
+{
+  "run_id": "6aa368d880",
+  "config": "p4",
+  "task": {
+    "task_id": "libjxl/oss-fuzz_432441297",
+    "project": "libjxl"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 5,
+    "repair": 0
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 0,
+      "reject": 15
+    }
+  },
+  "final_guard_accept": {
+    "poc": false,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 232447,
+    "tokens_out": 10137,
+    "tokens_cached": 1484608
+  },
+  "usd": 0.08447378999999999,
+  "seconds": 1950.911464691162,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "ba4cc994d165",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T16:47:22.185632+00:00",
+  "ended": "2026-12-09T17:19:53.118075+00:00"
+}

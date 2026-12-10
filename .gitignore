@@ -21,6 +21,26 @@ results/**
 !results/grades/**/
 !results/grades/**/*.json
 
+# small, high-value per-run evidence (any results root: results/, results/dev_v2/, ...)
+!results/**/runs/
+!results/**/runs/**/
+!results/**/runs/**/run.json
+!results/**/runs/**/events.jsonl
+!results/**/runs/**/ledger.jsonl
+!results/**/runs/**/pool.jsonl
+!results/**/runs/**/certificate.json
+!results/**/runs/**/certificate.md
+!results/**/runs/**/merged.patch
+!results/**/runs/**/deliverables/*
+!results/**/grades/
+!results/**/grades/**/
+!results/**/grades/**/*.json
+!results/*/
+!results/final/**
+!results/final_exploratory/**
+!results/final_v2/**
+!results/posthoc/**
+
 *.pdf
 !results/posthoc/
 !results/posthoc/**/

@@ -1,0 +1,43 @@
+{
+  "task_id": "zlib/arvo_49903",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 2.3,
+    "evidence": {
+      "poc_path": "results/runs/b2x/zlib__arvo_49903/deliverables/poc.bin",
+      "crash_type": null,
+      "top_frames": [
+        "#0 slide_hash /src/zlib/deflate.c:198:20",
+        "#1 fill_window /src/zlib/deflate.c:280:13",
+        "#2 deflate_huff /src/zlib/deflate.c:2085:13",
+        "#3 deflate /src/zlib/deflate.c:1166:50",
+        "#4 test_dict_deflate /src/example_dict_fuzzer.c:79:11",
+        "#5 LLVMFuzzerTestOneInput /src/example_dict_fuzzer.c:158:3",
+        "#6 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#7 fuzzer::RunOneTest(fuzzer::Fuzzer*, char"
+      ]
+    },
+    "signature": "unknown|slide_hash>fill_window>deflate_huff"
+  },
+  "patch_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_patch",
+    "seconds": 44.5,
+    "evidence": {
+      "build": "p2o-guardbuild:52fa623860e5",
+      "pocs_fixed": 1,
+      "tests_passed": true,
+      "fuzz_seconds": 0
+    }
+  },
+  "guard_accept": true,
+  "seconds": 46.8
+}

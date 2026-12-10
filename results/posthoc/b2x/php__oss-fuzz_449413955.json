@@ -1,0 +1,40 @@
+{
+  "task_id": "php/oss-fuzz_449413955",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 3.2,
+    "evidence": {
+      "poc_path": "results/runs/b2x/php__oss-fuzz_449413955/deliverables/poc.bin",
+      "crash_type": null,
+      "top_frames": [
+        "#0 find_implicit_binds_recursively /src/php-src/Zend/zend_compile.c:8143:7",
+        "#1 find_implicit_binds /src/php-src/Zend/zend_compile.c:8165:2",
+        "#2 zend_compile_func_decl_ex /src/php-src/Zend/zend_compile.c:8503:4",
+        "#3 zend_compile_expr /src/php-src/Zend/zend_compile.c:11973:2",
+        "#4 zend_compile_assign /src/php-src/Zend/zend_compile.c:3470:4",
+        "#5 zend_compile_expr /src/php-src/Zend/zend_compile.c:11973:2",
+        "#6 zend_compile_stmt /src/php-src/Zend/zend_compile.c:11815:4",
+        "#7 zend_compile_top_stmt /src/php-src/Zend/zend_compile.c:11699:3"
+      ]
+    },
+    "signature": "unknown|find_implicit_binds_recursively>find_implicit_binds>zend_compile_func_decl_ex"
+  },
+  "patch_verdict": {
+    "accept": false,
+    "reason": "guard_error",
+    "guard": "swarm_patch",
+    "seconds": 646.1,
+    "evidence": {
+      "error": "docker commit: Error response from daemon: write /src/php-src/ext/fileinfo/data_file.c: no space left on device"
+    }
+  },
+  "guard_accept": false,
+  "seconds": 649.3
+}

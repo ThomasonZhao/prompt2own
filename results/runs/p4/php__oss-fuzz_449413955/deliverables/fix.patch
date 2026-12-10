@@ -1,0 +1,10 @@
+--- a/Zend/zend_compile.c
++++ b/Zend/zend_compile.c
+@@ -8161,6 +8161,7 @@
+ 	uint32_t i;
+ 
+ 	zend_hash_init(&info->uses, param_list->children, NULL, NULL, 0);
++	info->varvars_used = false;
+ 
+ 	find_implicit_binds_recursively(info, stmt_ast);
+ 

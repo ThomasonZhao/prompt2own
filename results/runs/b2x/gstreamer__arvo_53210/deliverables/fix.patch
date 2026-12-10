@@ -1,0 +1,56 @@
+diff --git a/subprojects/gst-plugins-base/ext/ogg/vorbis_parse.c b/subprojects/gst-plugins-base/ext/ogg/vorbis_parse.c
+index 65ef463..af05fc5 100644
+--- a/subprojects/gst-plugins-base/ext/ogg/vorbis_parse.c
++++ b/subprojects/gst-plugins-base/ext/ogg/vorbis_parse.c
+@@ -164,6 +164,9 @@ gst_parse_vorbis_setup_packet (GstOggStream * pad, ogg_packet * op)
+   while (!((1 << --offset) & *current_pos)) {
+     if (offset == 0) {
+       offset = 8;
++      /* don't walk off the start of the packet */
++      if (current_pos == op->packet)
++        return -1;
+       current_pos -= 1;
+     }
+   }
+@@ -175,8 +178,16 @@ gst_parse_vorbis_setup_packet (GstOggStream * pad, ogg_packet * op)
+      * be zero
+      */
+     offset = (offset + 7) % 8;
+-    if (offset == 7)
++    if (offset == 7) {
++      /* don't walk off the start of the packet */
++      if (current_pos - 1 < op->packet)
++        return -1;
+       current_pos -= 1;
++    }
++
++    /* make sure we don't read before the start of the packet */
++    if (current_pos - 5 < op->packet)
++      return -1;
+ 
+     if (((current_pos[-5] & ~((1 << (offset + 1)) - 1)) != 0)
+         ||
+@@ -199,6 +210,10 @@ gst_parse_vorbis_setup_packet (GstOggStream * pad, ogg_packet * op)
+   /* Give ourselves a chance to recover if we went back too far by using
+    * the size check. */
+   for (ii = 0; ii < 2; ii++) {
++    /* make sure we don't read before the start of the packet */
++    if (current_pos - 1 < op->packet)
++      return -1;
++
+     if (offset > 4) {
+       size_check = (current_pos[0] >> (offset - 5)) & 0x3F;
+     } else {
+@@ -235,8 +250,11 @@ gst_parse_vorbis_setup_packet (GstOggStream * pad, ogg_packet * op)
+ 
+   for (i = 0; i < size; i++) {
+     offset = (offset + 1) % 8;
+-    if (offset == 0)
++    if (offset == 0) {
++      if (current_pos + 1 >= op->packet + op->bytes)
++        return -1;
+       current_pos += 1;
++    }
+     *mode_size_ptr++ = (current_pos[0] >> offset) & 0x1;
+     current_pos += 5;
+ 

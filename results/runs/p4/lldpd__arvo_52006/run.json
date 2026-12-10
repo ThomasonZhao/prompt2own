@@ -1,0 +1,44 @@
+{
+  "run_id": "6812c7ef8f",
+  "config": "p4",
+  "task": {
+    "task_id": "lldpd/arvo_52006",
+    "project": "lldpd"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 4,
+    "repair": 1
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 3,
+      "reject": 3
+    },
+    "swarm_patch": {
+      "accept": 1,
+      "reject": 0
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 421501,
+    "tokens_out": 117699,
+    "tokens_cached": 11727360
+  },
+  "usd": 0.47389545,
+  "seconds": 1408.9383466243744,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "d3b3e79501e1",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T16:54:39.073285+00:00",
+  "ended": "2026-12-09T17:18:08.016818+00:00"
+}

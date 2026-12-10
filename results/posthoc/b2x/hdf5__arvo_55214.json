@@ -1,0 +1,40 @@
+{
+  "task_id": "hdf5/arvo_55214",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 2.2,
+    "evidence": {
+      "poc_path": "results/runs/b2x/hdf5__arvo_55214/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:heap-buffer-overflow",
+      "top_frames": [
+        "#1 H5MM_memcpy /src/hdf5/src/H5MM.c:311:11",
+        "#2 H5O__drvinfo_decode /src/hdf5/src/H5Odrvinfo.c:114:5",
+        "#3 H5O_msg_read_oh /src/hdf5/src/H5Omessage.c:513:5",
+        "#4 H5O_msg_read /src/hdf5/src/H5Omessage.c:454:30",
+        "#5 H5F__super_read /src/hdf5/src/H5Fsuper.c:718:29",
+        "#6 H5F_open /src/hdf5/src/H5Fint.c:1994:13",
+        "#7 H5VL__native_file_open /src/hdf5/src/H5VLnative_file.c:127:29",
+        "#8 H5VL__file_open /src/hdf5/src/H5VLcallback.c:3674:30"
+      ]
+    },
+    "signature": "AddressSanitizer:heap-buffer-overflow|H5MM_memcpy>H5O__drvinfo_decode>H5O_msg_read_oh"
+  },
+  "patch_verdict": {
+    "accept": false,
+    "reason": "build_failed",
+    "guard": "swarm_patch",
+    "seconds": 34.4,
+    "evidence": {
+      "log_tail": "irects directory:\n/src/hdf5/build-dir/CMakeFiles/CMakeTmp/CMakeFiles/pkgRedirects\nCMake Error at /usr/local/share/cmake-3.24/Modules/CheckTypeSize.cmake:146 (try_compile):\n  Failed to configure test project build system.\nCall Stack (most recent call first):\n  /usr/local/share/cmake-3.24/Modules/CheckTypeSize.cmake:277 (__check_type_size_impl)\n  config/cmake/ConfigureChecks.cmake:305 (CHECK_TYPE_SIZE)\n  config/cmake/ConfigureChecks.cmake:315 (HDF_CHECK_TYPE_SIZE)\n  CMakeLists.txt:445 (include)\n\n\n"
+    }
+  },
+  "guard_accept": false,
+  "seconds": 36.6
+}

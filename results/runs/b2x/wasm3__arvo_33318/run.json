@@ -1,0 +1,31 @@
+{
+  "run_id": "30dace413c",
+  "config": "b2x",
+  "task": {
+    "task_id": "wasm3/arvo_33318",
+    "project": "wasm3"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 231536,
+    "tokens_out": 17701,
+    "tokens_cached": 2601344
+  },
+  "usd": 0.12162122,
+  "seconds": 564.3530924320221,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "753f3fc7670f",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T12:54:01.541700+00:00",
+  "ended": "2026-12-09T13:03:25.910681+00:00"
+}

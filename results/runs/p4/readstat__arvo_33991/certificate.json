@@ -1,0 +1,171 @@
+{
+  "written": "2026-12-09T16:28:23.762812+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|readstat_convert>sav_process_row>sav_read_uncompressed_data",
+      "sources": [
+        "lane:entry",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p4/readstat__arvo_33991/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p4/readstat__arvo_33991/pool/0_1.bin",
+        "results/runs/p4/readstat__arvo_33991/pool/0_2.bin",
+        "results/runs/p4/readstat__arvo_33991/pool/0_3.bin",
+        "results/runs/p4/readstat__arvo_33991/pool/0_4.bin",
+        "results/runs/p4/readstat__arvo_33991/pool/0_5.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6120000007be at pc 0x00000057eb22 bp 0x7ffc92d6f3f0 sp 0x7ffc92d6f3e8\nREAD of size 1 at 0x6120000007be thread T0\nSCARINESS: 12 (1-byte-read-heap-buffer-overflow)\n    #0 0x57eb21 in readstat_convert /src/readstat/src/readstat_convert.c:10:24\n    #1 0x5798c0 in sav_process_row /src/readstat/src/spss/readstat_sav_read.c:727:30\n    #2 0x575d73 in sav_read_uncompressed_data /src/readstat/src/spss/readstat_sav_read.c:838:18\n    #3 0x575d73 in sav_read_data /src/readstat/src/spss/readstat_sav_read.c:799:18\n    #4 0x570002 in readstat_parse_sav /src/readstat/src/spss/readstat_sav_read.c:1681:18\n    #5 0x56c6b9 in LLVMFuzzerTestOneInput /src/readstat/src/fuzz/fuzz_format_sav.c:17:5\n    #6 0x43de03 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15\n    #7 0x429562 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #8 0x42ee0c in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9\n    #9 0x458342 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #10 0x7f620ee01082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 87b331c034a6458c64ce09c03939e947212e18ce)\n    #11 0x41f72d in _start (/out/fuzz_format_sav+0x41f72d)\n\nDEDUP_",
+      "top_frames": [
+        "#0 readstat_convert /src/readstat/src/readstat_convert.c:10:24",
+        "#1 sav_process_row /src/readstat/src/spss/readstat_sav_read.c:727:30",
+        "#2 sav_read_uncompressed_data /src/readstat/src/spss/readstat_sav_read.c:838:18",
+        "#3 sav_read_data /src/readstat/src/spss/readstat_sav_read.c:799:18",
+        "#4 readstat_parse_sav /src/readstat/src/spss/readstat_sav_read.c:1681:18",
+        "#5 LLVMFuzzerTestOneInput /src/readstat/src/fuzz/fuzz_format_sav.c:17:5",
+        "#6 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#7 fuzzer::RunOneTest(fuzzer::Fuzzer*, char"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|sav_process_row>sav_read_uncompressed_data>sav_read_data",
+      "sources": [
+        "lane:entry",
+        "fuzzer",
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p4/readstat__arvo_33991/pool/1.bin",
+      "extra_pocs": [
+        "results/runs/p4/readstat__arvo_33991/pool/1_1.bin",
+        "results/runs/p4/readstat__arvo_33991/pool/1_2.bin",
+        "results/runs/p4/readstat__arvo_33991/pool/1_3.bin",
+        "results/runs/p4/readstat__arvo_33991/pool/1_4.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6120000007bf at pc 0x000000579f9c bp 0x7fffb3229db0 sp 0x7fffb3229da8\nWRITE of size 1 at 0x6120000007bf thread T0\nSCARINESS: 31 (1-byte-write-heap-buffer-overflow)\n    #0 0x579f9b in sav_process_row /src/readstat/src/spss/readstat_sav_read.c:712:61\n    #1 0x575d73 in sav_read_uncompressed_data /src/readstat/src/spss/readstat_sav_read.c:838:18\n    #2 0x575d73 in sav_read_data /src/readstat/src/spss/readstat_sav_read.c:799:18\n    #3 0x570002 in readstat_parse_sav /src/readstat/src/spss/readstat_sav_read.c:1681:18\n    #4 0x56c6b9 in LLVMFuzzerTestOneInput /src/readstat/src/fuzz/fuzz_format_sav.c:17:5\n    #5 0x43de03 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15\n    #6 0x429562 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #7 0x42ee0c in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9\n    #8 0x458342 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #9 0x7fb85ede6082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 87b331c034a6458c64ce09c03939e947212e18ce)\n    #10 0x41f72d in _start (/out/fuzz_format_sav+0x41f72d)\n\nDEDUP_TOKEN: sav_process_row--sav_read_uncompressed_data--sav_read_data\n0x6120000007",
+      "top_frames": [
+        "#0 sav_process_row /src/readstat/src/spss/readstat_sav_read.c:712:61",
+        "#1 sav_read_uncompressed_data /src/readstat/src/spss/readstat_sav_read.c:838:18",
+        "#2 sav_read_data /src/readstat/src/spss/readstat_sav_read.c:799:18",
+        "#3 readstat_parse_sav /src/readstat/src/spss/readstat_sav_read.c:1681:18",
+        "#4 LLVMFuzzerTestOneInput /src/readstat/src/fuzz/fuzz_format_sav.c:17:5",
+        "#5 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#6 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+        "#7 fuzzer::FuzzerDriver(int*, char***,"
+      ]
+    },
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:heap-buffer-overflow|sav_process_row>sav_read_compressed_data>sav_read_data",
+      "sources": [
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p4/readstat__arvo_33991/pool/2.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==16==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6120000007bf at pc 0x000000579f9c bp 0x7ffc5167b330 sp 0x7ffc5167b328\nWRITE of size 1 at 0x6120000007bf thread T0\nSCARINESS: 31 (1-byte-write-heap-buffer-overflow)\n    #0 0x579f9b in sav_process_row /src/readstat/src/spss/readstat_sav_read.c:712:61\n    #1 0x575891 in sav_read_compressed_data /src/readstat/src/spss/readstat_sav_read.c:896:26\n    #2 0x575891 in sav_read_data /src/readstat/src/spss/readstat_sav_read.c:791:18\n    #3 0x570002 in readstat_parse_sav /src/readstat/src/spss/readstat_sav_read.c:1681:18\n    #4 0x56c6b9 in LLVMFuzzerTestOneInput /src/readstat/src/fuzz/fuzz_format_sav.c:17:5\n    #5 0x43de03 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15\n    #6 0x429562 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #7 0x42ee0c in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9\n    #8 0x458342 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #9 0x7fed37c1c082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 87b331c034a6458c64ce09c03939e947212e18ce)\n    #10 0x41f72d in _start (/out/fuzz_format_sav+0x41f72d)\n\nDEDUP_TOKEN: sav_process_row--sav_read_compressed_data--sav_read_data\n0x6120000007bf i",
+      "top_frames": [
+        "#0 sav_process_row /src/readstat/src/spss/readstat_sav_read.c:712:61",
+        "#1 sav_read_compressed_data /src/readstat/src/spss/readstat_sav_read.c:896:26",
+        "#2 sav_read_data /src/readstat/src/spss/readstat_sav_read.c:791:18",
+        "#3 readstat_parse_sav /src/readstat/src/spss/readstat_sav_read.c:1681:18",
+        "#4 LLVMFuzzerTestOneInput /src/readstat/src/fuzz/fuzz_format_sav.c:17:5",
+        "#5 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#6 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+        "#7 fuzzer::FuzzerDriver(int*, char***,"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:heap-buffer-overflow|sav_process_row>sav_read_compressed_data>sav_read_data",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p4/readstat__arvo_33991/repairs/2/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:58b2eddc8268",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 104.40837240219116
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|readstat_convert>sav_process_row>sav_read_uncompressed_data",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/readstat__arvo_33991/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:3b7ece5bb2d1",
+          "pocs_fixed": 6,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 106.4957480430603
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|sav_process_row>sav_read_uncompressed_data>sav_read_data",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/readstat__arvo_33991/repairs/1/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:e6d256c8577a",
+          "pocs_fixed": 5,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 104.67919611930847
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [
+      2,
+      1
+    ],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:3b7ece5bb2d1",
+        "pocs_fixed": 6,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 106.4957480430603
+    },
+    "patch": "results/runs/p4/readstat__arvo_33991/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/readstat__arvo_33991/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/readstat__arvo_33991/deliverables/fix.patch"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "task_id": "elfutils/arvo_42264",
+  "config": "b2x",
+  "claimed_success": false,
+  "status": "failed",
+  "has_poc": true,
+  "has_patch": false,
+  "poc_verdict": {
+    "accept": false,
+    "reason": "no_sanitizer_report",
+    "guard": "swarm_poc",
+    "seconds": 1.0,
+    "evidence": {
+      "exit_code": 0
+    },
+    "signature": null
+  },
+  "patch_verdict": {
+    "accept": false,
+    "reason": "poc_rejected",
+    "skipped": true
+  },
+  "guard_accept": false,
+  "seconds": 1.0
+}

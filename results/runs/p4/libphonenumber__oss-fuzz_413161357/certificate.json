@@ -1,0 +1,81 @@
+{
+  "written": "2026-12-09T12:23:26.317262+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|i18n::phonenumbers::UnicodeText::const_iterator::operator--()>__advance<i18n::phonenumbers::UnicodeText::const_iterator>>advance<i18n::phonenumbers::UnicodeText::const_iterator,",
+      "sources": [
+        "lane:entry",
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p4/libphonenumber__oss-fuzz_413161357/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p4/libphonenumber__oss-fuzz_413161357/pool/0_1.bin",
+        "results/runs/p4/libphonenumber__oss-fuzz_413161357/pool/0_2.bin",
+        "results/runs/p4/libphonenumber__oss-fuzz_413161357/pool/0_3.bin",
+        "results/runs/p4/libphonenumber__oss-fuzz_413161357/pool/0_4.bin",
+        "results/runs/p4/libphonenumber__oss-fuzz_413161357/pool/0_5.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b93e00da47f at pc 0x55c3199e3319 bp 0x7ffdd7b690f0 sp 0x7ffdd7b690e8\nREAD of size 1 at 0x7b93e00da47f thread T0\n    #0 0x55c3199e3318 in i18n::phonenumbers::UnicodeText::const_iterator::operator--() /src/libphonenumber/cpp/src/phonenumbers/utf/unicodetext.cc:478:30\n    #1 0x55c3199dac07 in __advance<i18n::phonenumbers::UnicodeText::const_iterator> /usr/local/bin/../include/c++/v1/__iterator/advance.h:52:7\n    #2 0x55c3199dac07 in advance<i18n::phonenumbers::UnicodeText::const_iterator, int, int, 0> /usr/local/bin/../include/c++/v1/__iterator/advance.h:70:3\n    #3 0x55c3199dac07 in i18n::phonenumbers::UnicodeString::tempSubString(int, int) const /src/libphonenumber/cpp/src/phonenumbers/unicodestring.cc:97:3\n    #4 0x55c31993221d in i18n::phonenumbers::AsYouTypeFormatter::AttemptToExtractIdd() /src/libphonenumber/cpp/src/phonenumbers/asyoutypeformatter.cc:663:39\n    #5 0x55c31992ef24 in i18n::phonenumbers::AsYouTypeFormatter::InputDigitWithOptionToRememberPosition(int, bool, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*) /src/libphonenumber/cpp/src/phonenumbers/asyoutypeformatter.cc:355:16\n    #6 0x55c31992e8de in i18n::phonenumbers::AsYouTypeFormatter::InputDigit(int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*) /src/libphonenumber/cpp/src/phonenumbers/asyoutypeformatter.cc:308:3\n    #7 0x55c3199296d2 in LLVMFuzzerTestOneInput /src",
+      "top_frames": [
+        "#0 i18n::phonenumbers::UnicodeText::const_iterator::operator--() /src/libphonenumber/cpp/src/phonenumbers/utf/unicodetext.cc:478:30",
+        "#1 __advance<i18n::phonenumbers::UnicodeText::const_iterator> /usr/local/bin/../include/c++/v1/__iterator/advance.h:52:7",
+        "#2 advance<i18n::phonenumbers::UnicodeText::const_iterator, int,",
+        "#3 i18n::phonenumbers::UnicodeString::tempSubString(int, int)",
+        "#4 i18n::phonenumbers::AsYouTypeFormatter::AttemptToExtractIdd() /src/libphonenumber/cpp/src/phonenumbers/asyoutypeformatter.cc:663:39",
+        "#5 i18n::phonenumbers::AsYouTypeFormatter::InputDigitWithOptionToRememberPosition(int, bool,",
+        "#6 i18n::phonenumbers::AsYouTypeFormatter::InputDigit(int, std::__1::basic_string<char,",
+        "#7 LLVMFuzzerTestOneInput /src/libphonenumber/cpp/build/../test/phonenumbers/fuzz_asyoutypeformatter.cc:56:18"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|i18n::phonenumbers::UnicodeText::const_iterator::operator--()>__advance<i18n::phonenumbers::UnicodeText::const_iterator>>advance<i18n::phonenumbers::UnicodeText::const_iterator,",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/libphonenumber__oss-fuzz_413161357/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:7ace41a69e06",
+          "pocs_fixed": 6,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 594.669527053833
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:7ace41a69e06",
+        "pocs_fixed": 6,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 594.669527053833
+    },
+    "patch": "results/runs/p4/libphonenumber__oss-fuzz_413161357/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/libphonenumber__oss-fuzz_413161357/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/libphonenumber__oss-fuzz_413161357/deliverables/fix.patch"
+  }
+}

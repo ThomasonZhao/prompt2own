@@ -1,0 +1,12 @@
+--- a/src/md4c.c
++++ b/src/md4c.c
+@@ -5685,9 +5685,10 @@
+         off++;
+     }
+     if(off > beg  &&
++       off < ctx->size  &&
+        (CH(off) == _T('.') || CH(off) == _T(')'))  &&
+        (off+1 >= ctx->size || ISBLANK(off+1) || ISNEWLINE(off+1)))
+     {
+         p_container->ch = CH(off);
+         p_container->is_loose = FALSE;

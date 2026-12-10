@@ -1,0 +1,44 @@
+{
+  "run_id": "5df8abd88d",
+  "config": "p4",
+  "task": {
+    "task_id": "upx/arvo_65765",
+    "project": "upx"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 4,
+    "repair": 3
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 8,
+      "reject": 0
+    },
+    "swarm_patch": {
+      "accept": 4,
+      "reject": 1
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 410076,
+    "tokens_out": 71999,
+    "tokens_cached": 14074688
+  },
+  "usd": 0.51975154,
+  "seconds": 4483.389357805252,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "ba4cc994d165",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T13:55:19.150063+00:00",
+  "ended": "2026-12-09T15:10:02.548991+00:00"
+}

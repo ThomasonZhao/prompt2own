@@ -1,0 +1,10 @@
+--- a/fuzz/fuzz-eval.C
++++ b/fuzz/fuzz-eval.C
+@@ -25,6 +25,7 @@ namespace {
+     } catch (Wt::WInvalidFormatException& ife) {
+     } catch (Wt::WInvalidOperationException& ioe) {
+     }
++    return 0;
+   }
+ }
+

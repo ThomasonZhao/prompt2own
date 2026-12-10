@@ -1,0 +1,1 @@
+<?php $f = fn($x) => fn($y) => $x + $y; var_dump($f(1)(2));

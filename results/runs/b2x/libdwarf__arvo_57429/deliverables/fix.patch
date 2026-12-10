@@ -1,0 +1,47 @@
+diff --git a/src/lib/libdwarf/dwarf_form.c b/src/lib/libdwarf/dwarf_form.c
+index d5b10dd..383ca4a 100644
+--- a/src/lib/libdwarf/dwarf_form.c
++++ b/src/lib/libdwarf/dwarf_form.c
+@@ -1782,10 +1782,42 @@ _dwarf_extract_string_offset_via_str_offsets(Dwarf_Debug dbg,
+             }
+         }
+     }
++    if (!length_size) {
++        _dwarf_error_string(dbg, error,
++            DW_DLE_ATTR_FORM_SIZE_BAD,
++            "DW_DLE_ATTR_FORM_SIZE_BAD: A zero length "
++            "size is invalid reading a .debug_str_offsets "
++            "table entry");
++        return DW_DLV_ERROR;
++    }
++    if (index_to_offset_entry >
++        (Dwarf_Unsigned)(-1)/length_size) {
++        _dwarf_error_string(dbg, error,
++            DW_DLE_ATTR_FORM_SIZE_BAD,
++            "DW_DLE_ATTR_FORM_SIZE_BAD: The string index "
++            "times the offset size overflows, "
++            "corrupt DWARF");
++        return DW_DLV_ERROR;
++    }
+     indexoffset = index_to_offset_entry* length_size;
+     offsetintable = indexoffset+ baseoffset
+         + table_offset_to_array;
++    if (offsetintable < indexoffset) {
++        _dwarf_error_string(dbg, error,
++            DW_DLE_ATTR_FORM_SIZE_BAD,
++            "DW_DLE_ATTR_FORM_SIZE_BAD: The .debug_str_offsets "
++            "table offset overflows, corrupt DWARF");
++        return DW_DLV_ERROR;
++    }
+     end_offsetintable = offsetintable + length_size;
++    if (end_offsetintable < offsetintable) {
++        _dwarf_error_string(dbg, error,
++            DW_DLE_ATTR_FORM_SIZE_BAD,
++            "DW_DLE_ATTR_FORM_SIZE_BAD: The end of the "
++            ".debug_str_offsets table entry overflows, "
++            "corrupt DWARF");
++        return DW_DLV_ERROR;
++    }
+     /*  The offsets table is a series of offset-size entries.
+         The == case in the test applies when we are at the last table
+         entry, so == is not an error, hence only test >

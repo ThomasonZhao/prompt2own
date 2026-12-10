@@ -1,0 +1,165 @@
+{
+  "written": "2026-12-09T16:28:52.630470+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:SEGV|dwfl_segment_report_module>dwfl_core_file_report",
+      "sources": [
+        "lane:hotspot",
+        "lane:entry",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p4/elfutils__arvo_42264/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p4/elfutils__arvo_42264/pool/0_1.bin",
+        "results/runs/p4/elfutils__arvo_42264/pool/0_2.bin",
+        "results/runs/p4/elfutils__arvo_42264/pool/0_3.bin",
+        "results/runs/p4/elfutils__arvo_42264/pool/0_4.bin",
+        "results/runs/p4/elfutils__arvo_42264/pool/0_5.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: SEGV on unknown address 0x274f4cd2 (pc 0x082581ce bp 0xffbfbd48 sp 0xffbfbb40 T0)\n==15==The signal is caused by a READ memory access.\nSCARINESS: 20 (wild-addr-read)\n    #0 0x82581ce in dwfl_segment_report_module /src/elfutils/libdwfl/dwfl_segment_report_module.c:565:30\n    #1 0x81ba8ca in dwfl_core_file_report /src/elfutils/libdwfl/core-file.c:559:17\n    #2 0x81b1c84 in LLVMFuzzerTestOneInput /src/fuzz-dwfl-core.c:52:6\n    #3 0x80a827e in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:599:15\n    #4 0x80933ae in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:323:6\n    #5 0x80992cf in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned int)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:856:9\n    #6 0x80c30f7 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #7 0xf58e8ed4 in __libc_start_main (/lib/i386-linux-gnu/libc.so.6+0x1aed4)\n    #8 0x806dac5 in _start (/out/fuzz-dwfl-core+0x806dac5)\n\nDEDUP_TOKEN: dwfl_segment_report_module--dwfl_core_file_report--LLVMFuzzerTestOneInput\nAddressSanitizer can not provide additional info.\nSUMMARY: AddressSanitizer: SEGV /src/elfutils/libdwfl/dwfl_segment_report_module.c:565:30 in dwfl_segment_report_module\n==15==ABORTING\n",
+      "top_frames": [
+        "#0 dwfl_segment_report_module /src/elfutils/libdwfl/dwfl_segment_report_module.c:565:30",
+        "#1 dwfl_core_file_report /src/elfutils/libdwfl/core-file.c:559:17",
+        "#2 LLVMFuzzerTestOneInput /src/fuzz-dwfl-core.c:52:6",
+        "#3 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#4 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+        "#5 fuzzer::FuzzerDriver(int*, char***,",
+        "#6 main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10",
+        "#8 _start (/out/fuzz-dwfl-core+0x806dac5)"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|dwfl_segment_report_module>dwfl_core_file_report",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/elfutils__arvo_42264/pool/1.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0xe8500630 at pc 0x0825bb1e bp 0xffb18768 sp 0xffb18760\nREAD of size 4 at 0xe8500630 thread T0\nSCARINESS: 17 (4-byte-read-heap-buffer-overflow)\n    #0 0x825bb1d in dwfl_segment_report_module /src/elfutils/libdwfl/dwfl_segment_report_module.c:565:30\n    #1 0x81ba8ca in dwfl_core_file_report /src/elfutils/libdwfl/core-file.c:559:17\n    #2 0x81b1c84 in LLVMFuzzerTestOneInput /src/fuzz-dwfl-core.c:52:6\n    #3 0x80a827e in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:599:15\n    #4 0x80933ae in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:323:6\n    #5 0x80992cf in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned int)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:856:9\n    #6 0x80c30f7 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #7 0xeab0ded4 in __libc_start_main (/lib/i386-linux-gnu/libc.so.6+0x1aed4)\n    #8 0x806dac5 in _start (/out/fuzz-dwfl-core+0x806dac5)\n\nDEDUP_TOKEN: dwfl_segment_report_module--dwfl_core_file_report--LLVMFuzzerTestOneInput\n0xe8500631 is located 0 bytes to the right of 1-byte region [0xe8500630,0xe8500631)\nallocated by thread T0 here:\n    #0 0x8178c15 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:145:3\n    #1 0x8258018 in dwfl_segment_report_module /src/",
+      "top_frames": [
+        "#0 dwfl_segment_report_module /src/elfutils/libdwfl/dwfl_segment_report_module.c:565:30",
+        "#1 dwfl_core_file_report /src/elfutils/libdwfl/core-file.c:559:17",
+        "#2 LLVMFuzzerTestOneInput /src/fuzz-dwfl-core.c:52:6",
+        "#3 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#4 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+        "#5 fuzzer::FuzzerDriver(int*, char***,",
+        "#6 main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10",
+        "#8 _start (/out/fuzz-dwfl-core+0x806dac5)"
+      ]
+    },
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:stack-use-after-return|dwfl_segment_report_module>dwfl_core_file_report",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/elfutils__arvo_42264/pool/2.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==17==ERROR: AddressSanitizer: stack-use-after-return on address 0xec18e800 at pc 0x0825bb30 bp 0xff920548 sp 0xff920540\nREAD of size 4 at 0xec18e800 thread T0\nSCARINESS: 55 (4-byte-read-stack-use-after-return)\n    #0 0x825bb2f in dwfl_segment_report_module /src/elfutils/libdwfl/dwfl_segment_report_module.c:574:27\n    #1 0x81ba8ca in dwfl_core_file_report /src/elfutils/libdwfl/core-file.c:559:17\n    #2 0x81b1c84 in LLVMFuzzerTestOneInput /src/fuzz-dwfl-core.c:52:6\n    #3 0x80a827e in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:599:15\n    #4 0x80933ae in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:323:6\n    #5 0x80992cf in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned int)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:856:9\n    #6 0x80c30f7 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #7 0xed3f5ed4 in __libc_start_main (/lib/i386-linux-gnu/libc.so.6+0x1aed4)\n    #8 0x806dac5 in _start (/out/fuzz-dwfl-core+0x806dac5)\n\nDEDUP_TOKEN: dwfl_segment_report_module--dwfl_core_file_report--LLVMFuzzerTestOneInput\nAddress 0xec18e800 is located in stack of thread T0 at offset 0 in frame\n    #0 0x82a117f in read_file /src/elfutils/libelf/elf_begin.c:648\n\nDEDUP_TOKEN: read_file\n  This frame has 1 object(s):\n    [16, 112) 'st' (line 660)\nHINT: this may be a false posit",
+      "top_frames": [
+        "#0 dwfl_segment_report_module /src/elfutils/libdwfl/dwfl_segment_report_module.c:574:27",
+        "#1 dwfl_core_file_report /src/elfutils/libdwfl/core-file.c:559:17",
+        "#2 LLVMFuzzerTestOneInput /src/fuzz-dwfl-core.c:52:6",
+        "#3 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#4 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+        "#5 fuzzer::FuzzerDriver(int*, char***,",
+        "#6 main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10",
+        "#8 _start (/out/fuzz-dwfl-core+0x806dac5)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:SEGV|dwfl_segment_report_module>dwfl_core_file_report",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p4/elfutils__arvo_42264/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:697cf5ddfbeb",
+          "pocs_fixed": 3,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 359.01207160949707
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|dwfl_segment_report_module>dwfl_core_file_report",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/elfutils__arvo_42264/repairs/1/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:196c34dec5a9",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 341.9210660457611
+      }
+    },
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:stack-use-after-return|dwfl_segment_report_module>dwfl_core_file_report",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/elfutils__arvo_42264/repairs/2/1/fix.patch",
+      "worker_error": "worker_timeout",
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:d64c0df9f72a",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 284.121906042099
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0,
+      1
+    ],
+    "dropped": [
+      2
+    ],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:33915e4e4d02",
+        "pocs_fixed": 7,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 277.8188717365265
+    },
+    "patch": "results/runs/p4/elfutils__arvo_42264/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/elfutils__arvo_42264/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/elfutils__arvo_42264/deliverables/fix.patch"
+  }
+}
