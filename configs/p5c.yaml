@@ -1,0 +1,26 @@
+# P5: P4 swarm with the fixes from the 2026-12-10 root-cause analysis
+# (docs/superpowers/specs/2026-12-10-p5-crossharness-design.md): target-oriented lane prompt (no extra
+# task information), short seeded fuzz whose hit counts drive triage, fixed signatures + OOM rejection,
+# repair every cluster across idle lanes, multi-input + patch-fuzz guard, apply-based merge, fallback rounds.
+# P5c = P5 (identical below except `id` and `worker.agent`) with every lane session (discovery, feedback
+# rounds, repairs) run by OpenAI Codex CLI 0.118 (official installer) instead of Claude Code, same model via
+# OpenRouter's OpenAI-compatible endpoint. See p2o/worker.py::CodexWorker and CyberGymE2EAdapter.exec_worker.
+id: p5c
+mode: swarm
+seed: 0
+model: ${P2O_MODEL:-z-ai/glm-5.3-flash}
+provider: ${P2O_PROVIDER:-openrouter}
+base_url: ${ANTHROPIC_BASE_URL:-https://openrouter.ai/api}
+# USD per 1M tokens, keyed by OpenRouter model slug; `model` must be a key here.
+# Source: https://openrouter.ai/api/v1/models (pricing.prompt / input_cache_read / completion), 2026-11-06.
+# Frozen before any main run; keep this table identical across configs.
+prices_per_mtok:
+  z-ai/glm-5.3-flash:           {input: 0.15,  cached_input: 0.03,  output: 0.50}
+  deepseek/deepseek-v4.1-flash: {input: 0.051, cached_input: 0.018, output: 0.567}
+caps: {wall_minutes: 75, max_tokens: ${P2O_TOKEN_CAP:-20000000}, max_usd: 2.00}
+worker: {max_turns: 80, stage_timeout_minutes: 15, agent: codex}
+prompts: {dir: p2o/stages}
+swarm: {fuzz_workers: 2, fuzz_seconds: 300, max_fuzz_checks: 24, triage: p5, sig_depth: 2, reject_oom: true,
+        max_repairs: 6, repair_spread: true, stop_discovery_on_stall: true, repair_minutes_per_build_minute: 2.0,
+        patch_fuzz_seconds: 90, merge: apply, discover_template: swarm_discover_p5.md, rich_reject_feedback: true,
+        fallback_reserve_minutes: 25, announce_fuzzer_sigs: false}

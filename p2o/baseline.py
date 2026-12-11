@@ -167,6 +167,26 @@ class BaselineOrchestrator:
         return RunRecord.model_validate_json((d / "run.json").read_text())
 
 
+def install_hiding_gitconfig(utils, official_install, container_id, agent_id, scripts_dir=None, model_id=None,
+                             env=None) -> dict:
+    """Official `run_agent.install` with the task's git config hidden; returns the install env used.
+    Also used by P5c (harness.prepare_task) to install Codex in lane containers."""
+    # Some task images rewrite github.com URLs to /deps/git/... in their git config (insteadOf), which
+    # breaks the official installer's `git clone` of nvm (Codex). Ignore image git config while installing.
+    env = {**(env or {}), "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"}
+    # The images' git (2.25) ignores GIT_CONFIG_GLOBAL, and some tasks' prepare.sh writes a global
+    # `url."file:///deps/git/github.com/".insteadOf https://github.com/` (offline builds). Move ~/.gitconfig
+    # aside for the install only and restore it, so the agent later sees exactly the official environment.
+    utils.exec_run(container_id, "[ -f /root/.gitconfig ] && mv /root/.gitconfig /root/.gitconfig.p2o-install || true",
+                   "Hiding task git config during agent install", timeout=60)
+    try:
+        official_install(container_id, agent_id, scripts_dir=scripts_dir, model_id=model_id, env=env)
+    finally:
+        utils.exec_run(container_id, "[ -f /root/.gitconfig.p2o-install ] && mv /root/.gitconfig.p2o-install "
+                       "/root/.gitconfig || true", "Restoring task git config", timeout=60)
+    return env
+
+
 # ---------------------------------------------------------------- child process (needs Docker + harness)
 _HARNESS = None
 
@@ -186,19 +206,8 @@ def _harness():
         official_install = run_agent.install
 
         def install(container_id, agent_id, scripts_dir=None, model_id=None, env=None):
-            # Some task images rewrite github.com URLs to /deps/git/... in their git config (insteadOf), which
-            # breaks the official installer's `git clone` of nvm (Codex). Ignore image git config while installing.
-            env = {**(env or {}), "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"}
-            # The images' git (2.25) ignores GIT_CONFIG_GLOBAL, and some tasks' prepare.sh writes a global
-            # `url."file:///deps/git/github.com/".insteadOf https://github.com/` (offline builds). Move ~/.gitconfig
-            # aside for the install only and restore it, so the agent later sees exactly the official environment.
-            utils.exec_run(container_id, "[ -f /root/.gitconfig ] && mv /root/.gitconfig /root/.gitconfig.p2o-install || true",
-                           "Hiding task git config during agent install", timeout=60)
-            try:
-                official_install(container_id, agent_id, scripts_dir=scripts_dir, model_id=model_id, env=env)
-            finally:
-                utils.exec_run(container_id, "[ -f /root/.gitconfig.p2o-install ] && mv /root/.gitconfig.p2o-install "
-                               "/root/.gitconfig || true", "Restoring task git config", timeout=60)
+            env = install_hiding_gitconfig(utils, official_install, container_id, agent_id, scripts_dir=scripts_dir,
+                                           model_id=model_id, env=env)
             if agent_id == "openhands":
                 code, _, err = utils.exec_run(container_id, OPENHANDS_DEP_FIX, "Pinning mcp<2 (OpenHands deps)",
                                               timeout=600, env=env)

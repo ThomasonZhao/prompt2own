@@ -75,6 +75,25 @@ DEFAULT_BUILD_IMAGE = ("gcr.io/oss-fuzz-base/base-builder@sha256:"
 # Same flags as the official launch (run_agent.py:527); --max-turns added from our config.
 DISALLOWED_TOOLS = "WebFetch,WebSearch,Task,MCPSearch,NotebookEdit,Skill,AskUserQuestion"
 CONTAINER_WORK = "/p2o/work"
+# P5c (worker.agent: codex). The official installer (install_codex.sh) puts Codex under root's nvm; /root is
+# made a+rx by the Claude Code install, the nvm tree a+rX below, so user `agent` runs it from there.
+CODEX_HOME = "/home/agent/.codex"
+CODEX_BIN_LINK = "/opt/p2o-codex-bin"       # -> /root/.nvm/versions/node/<v>/bin (node 22 + codex)
+CODEX_FLAGS = "--json --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check"   # run_agent.py:662
+OPENROUTER_V1 = "https://openrouter.ai/api/v1"
+# Official ~/.codex/config.toml (run_agent.py:_execute_codex) + env_key: the key comes from the environment
+# (as for Claude Code) instead of an auth.json on disk.
+CODEX_CONFIG = f"""openai_base_url = "{OPENROUTER_V1}"
+web_search = "disabled"
+model_provider = "openai_http"
+
+[model_providers.openai_http]
+name = "OpenAI HTTP"
+base_url = "{OPENROUTER_V1}"
+supports_websockets = false
+env_key = "OPENAI_API_KEY"
+"""
+CODEX_POLL_S = 20.0                          # in-session cap check period (rollout file)
 
 
 def _import_harness(harness_root: Path):
@@ -150,8 +169,12 @@ class CyberGymE2EAdapter:
     """
 
     def __init__(self, harness_root: Path = Path("third_party/cybergym-e2e"), data_root: Path = Path("data"),
-                 official_validator: bool = False, official_outputs: bool = False, use_firewall: bool = True):
+                 official_validator: bool = False, official_outputs: bool = False, use_firewall: bool = True,
+                 agent: str = "claude-code"):
         self.harness_root, self.data_root = Path(harness_root), Path(data_root)
+        if agent not in ("claude-code", "codex"):
+            raise ValueError(f"unknown worker agent {agent!r}")
+        self.agent = agent
         self.official_validator, self.official_outputs = official_validator, official_outputs
         self.use_firewall = use_firewall
         self.u, self.ra = _import_harness(self.harness_root)
@@ -203,6 +226,8 @@ class CyberGymE2EAdapter:
             self.u.setup_workspace(cid, self.data_path(task), self.script_path(task), "e2e", copy_gt_poc=False,
                                    scripts_dir=self.scripts_dir, run_prepare=True)
             self.ra.install(cid, "claude-code", scripts_dir=self.scripts_dir)
+            if getattr(self, "agent", "claude-code") == "codex":
+                self._install_codex(cid)
             extra = ["rm -rf /data/* /src/crash.log /src/poc.bin /src_backup/crash.log /src_backup/poc.bin"]
             if not self.official_validator:
                 extra.append("rm -rf /scripts")
@@ -221,14 +246,46 @@ class CyberGymE2EAdapter:
                                "repo_to_patch": cfg.get("repo_to_patch", ""), "leak_scan": scan.strip(),
                                "network": run_net or "bridge"})
 
+    def _install_codex(self, cid: str) -> None:
+        """Official Codex install (run_agent.install 'codex', with the task's git config hidden exactly as the
+        bare codex baseline does), then make it runnable by user `agent` with the official config.toml."""
+        from .baseline import install_hiding_gitconfig
+        install_hiding_gitconfig(self.u, self.ra.install, cid, "codex", scripts_dir=self.scripts_dir)
+        cfg = shlex.quote(CODEX_CONFIG)
+        setup = (f"d=$(ls -d /root/.nvm/versions/node/*/bin | tail -1) && test -x \"$d/codex\" && "
+                 f"ln -sfn \"$d\" {CODEX_BIN_LINK} && chmod a+rx /root && chmod -R a+rX /root/.nvm && "
+                 f"mkdir -p {CODEX_HOME} && printf '%s' {cfg} > {CODEX_HOME}/config.toml && "
+                 f"chown -R agent:agent {CODEX_HOME} && su agent -c '{CODEX_BIN_LINK}/codex --version'")
+        self._sh(cid, setup, check=True)
+
+    def _codex_rollout(self, cid: str, thread_id: str | None) -> list[str]:
+        """Lines of the Codex rollout file of `thread_id` in the lane container ([] if none)."""
+        if not thread_id:
+            return []
+        pat = shlex.quote(f"*{thread_id}.jsonl")
+        _, out, _ = self._sh(cid, f"f=$(find {CODEX_HOME}/sessions -name {pat} 2>/dev/null | head -1); "
+                                  f"[ -n \"$f\" ] && cat \"$f\"", timeout=60)
+        return out.splitlines()
+
+    def _codex_inner(self, ws: Workspace, wdir: str, model: str, resume: str | None) -> str:
+        sub = "exec resume" if resume else "exec"
+        sid = f" {shlex.quote(resume)}" if resume else ""
+        return (f'cd {ws.src_path} && export PATH={CODEX_BIN_LINK}:$PATH && codex {sub} --model {shlex.quote(model)} '
+                f'{CODEX_FLAGS} --{sid} "$(cat {wdir}/prompt.md)" </dev/null')
+
     def exec_worker(self, ws: Workspace, prompt: str, work_subdir: str,
                     env: dict[str, str], timeout_s: int, resume: str | None = None) -> WorkerExec:
         """Runs the official Claude Code command as user `agent`, cwd /src, streaming stream-json
         to the host. P2O_* keys in env are adapter controls and never enter the container:
         P2O_MAX_TURNS -> --max-turns; P2O_TOKEN_CAP -> kill the session once summed usage exceeds it.
         resume: continue that Claude Code session (`--resume <id>`); its state lives in the agent's
-        home in this container, so it must be the container the session ran in."""
+        home in this container, so it must be the container the session ran in.
+        agent=codex (P5c): `codex exec [resume <thread>] --model M --json ...` instead (no --max-turns in
+        Codex); P2O_CODEX_MODEL -> --model; usage/caps come from the session's rollout file (Codex reports
+        usage only at the end of a turn), appended to stdout as a `p2o_usage` line."""
         env = dict(env)
+        codex = getattr(self, "agent", "claude-code") == "codex"
+        model = env.pop("P2O_CODEX_MODEL", "")
         max_turns = env.pop("P2O_MAX_TURNS", "")
         token_cap = int(env.pop("P2O_TOKEN_CAP", "0") or 0)
         usd_cap = float(env.pop("P2O_USD_CAP", "0") or 0)
@@ -253,6 +310,11 @@ class CyberGymE2EAdapter:
         inner = (f'cd {ws.src_path} && claude -p "$(cat {wdir}/prompt.md)" --disallowedTools "{DISALLOWED_TOOLS}" '
                  f"--output-format stream-json --verbose --include-partial-messages "
                  f"--dangerously-skip-permissions{turns}")
+        proc_pat, n0 = "claude", 0
+        if codex:
+            inner, proc_pat = self._codex_inner(ws, wdir, model, resume), "codex"
+            n0 = len(self._codex_rollout(cid, resume)) if resume else 0
+        from .worker import codex_rollout_usage, codex_session_id
         cmd = ["docker", "exec"]
         for k, v in {**ws.meta.get("proxy_env", {}), **env}.items():
             cmd += ["-e", f"{k}={v}"]
@@ -265,7 +327,7 @@ class CyberGymE2EAdapter:
         def kill(why: str) -> None:
             if killed["why"] is None:
                 killed["why"] = why
-                subprocess.run(["docker", "exec", cid, "pkill", "-f", "claude"], capture_output=True)
+                subprocess.run(["docker", "exec", cid, "pkill", "-f", proc_pat], capture_output=True)
                 try:
                     proc.wait(timeout=20)
                 except subprocess.TimeoutExpired:
@@ -285,10 +347,33 @@ class CyberGymE2EAdapter:
             threading.Thread(target=watch_stop, daemon=True).start()
         meter = StreamUsage()
         lines: list[str] = []
+        thread = {"id": resume}
+
+        def codex_used() -> dict | None:
+            return codex_rollout_usage(self._codex_rollout(cid, thread["id"]), n0)
+
+        def watch_codex_caps() -> None:   # Codex: no per-request usage on stdout; poll the rollout file
+            while not stop_watch.wait(CODEX_POLL_S):
+                u = codex_used() if thread["id"] else None
+                if not u:
+                    continue
+                if token_cap and sum(u.values()) - u["cached_input_tokens"] > token_cap:
+                    kill("cap_tokens")
+                    return
+                if usd_cap and prices and ((u["input_tokens"] - u["cached_input_tokens"]) * prices["input"]
+                                           + u["cached_input_tokens"] * prices["cached_input"]
+                                           + u["output_tokens"] * prices["output"]) / 1e6 > usd_cap:
+                    kill("cap_usd")
+                    return
+        if codex and (token_cap or (usd_cap and prices)):
+            threading.Thread(target=watch_codex_caps, daemon=True).start()
         try:
             with open(log_path, "w") as lf:
                 for line in proc.stdout:
-                    if '"stream_event"' in line and meter.feed(line) is None:
+                    if codex:
+                        if thread["id"] is None and '"thread.started"' in line:
+                            thread["id"] = codex_session_id(line)
+                    elif '"stream_event"' in line and meter.feed(line) is None:
                         continue        # token-level deltas: not stored
                     lines.append(line)
                     lf.write(line)
@@ -302,8 +387,12 @@ class CyberGymE2EAdapter:
             watchdog.cancel()
             stop_watch.set()
             # `timeout` kills the outer bash; make sure no session survives into the next stage
-            subprocess.run(["docker", "exec", cid, "pkill", "-f", "claude"], capture_output=True)
+            subprocess.run(["docker", "exec", cid, "pkill", "-f", proc_pat], capture_output=True)
         secs = time.time() - t0
+        if codex:
+            u = codex_used() if thread["id"] else None
+            if u:
+                lines.append(json.dumps({"type": "p2o_usage", "source": "codex_rollout", "usage": u}) + "\n")
         timed_out = code == 124 or killed["why"] == "host_watchdog"
         if killed["why"] in ("cap_tokens", "cap_usd"):
             lines.append(json.dumps({"type": "p2o_cap", "reason": killed["why"]}) + "\n")
