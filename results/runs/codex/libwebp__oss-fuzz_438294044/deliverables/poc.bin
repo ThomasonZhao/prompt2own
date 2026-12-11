@@ -1,0 +1,40 @@
+FUZZTESTv1
+sub { s: "P6\0124 4\012255\012AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" }
+sub { i:0 }
+sub { i:0 }
+sub {
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+sub { i:0 }
+}
+sub {
+ sub {
+  sub { i:1 }
+  sub { sub { i:1 } sub { i:1 } }
+ }
+ sub {
+  sub { i:1 }
+  sub { sub { i:1 } sub { i:1 } }
+ }
+}
