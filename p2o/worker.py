@@ -138,6 +138,14 @@ class ClaudeCodeWorker:
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",   # model endpoint only (firewall rule)
         }
 
+    @staticmethod
+    def _session_id(stdout: str) -> str | None:
+        return session_id_of(stdout)
+
+    @staticmethod
+    def _parse(stdout: str) -> tuple[Usage, dict | None, str | None]:
+        return parse_stream(stdout)
+
     def run(self, ws, stage, attempt, prompt, artifact_dir, prompt_hash, *, resume: str | None = None,
             sub: str | None = None, timeout_s: int | None = None,
             usd_cap: float | None = None) -> StageOutput:
@@ -155,10 +163,10 @@ class ClaudeCodeWorker:
                 env["P2O_USD_CAP"] = f"{max(usd_cap, 0.01):.4f}"
             ex = (self.h.exec_worker(ws, prompt, sub, env, timeout_s, resume=resume) if resume
                   else self.h.exec_worker(ws, prompt, sub, env, timeout_s))
-            out.session_id = session_id_of(ex.stdout)
+            out.session_id = self._session_id(ex.stdout)
             self.h.copy_out(ws, f"/p2o/work/{sub}", artifact_dir)
             (artifact_dir / "worker_stdout.json").write_text(ex.stdout)
-            usage, result, cap = parse_stream(ex.stdout)
+            usage, result, cap = self._parse(ex.stdout)
             out.usage, out.exit_code = usage, ex.exit_code
             if cap:
                 out.worker_error = cap          # "cap_tokens" | "cap_usd"
@@ -173,3 +181,123 @@ class ClaudeCodeWorker:
         # The orchestrator still rejects any attempt that has a worker_error.
         out.claim, out.rca, out.schema_error = parse_outputs(stage, artifact_dir)
         return out
+
+
+# ---------------------------------------------------------------- P5c: OpenAI Codex CLI as the worker
+def _codex_usage(u: dict) -> Usage:
+    """Codex/OpenAI usage: input_tokens INCLUDES cached_input_tokens; output_tokens includes reasoning."""
+    cached = int(u.get("cached_input_tokens", 0) or 0)
+    return Usage(tokens_in=int(u.get("input_tokens", 0) or 0) - cached, tokens_cached=cached,
+                 tokens_out=int(u.get("output_tokens", 0) or 0))
+
+
+def _json_lines(text_or_lines):
+    lines = text_or_lines.splitlines() if isinstance(text_or_lines, str) else text_or_lines
+    for line in lines:
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            d = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(d, dict):
+            yield d
+
+
+def codex_session_id(stdout: str) -> str | None:
+    """`thread_id` of the first `thread.started` event of `codex exec --json` (also on `exec resume`)."""
+    for d in _json_lines(stdout):
+        if d.get("type") == "thread.started" and d.get("thread_id"):
+            return str(d["thread_id"])
+    return None
+
+
+_CODEX_KEYS = ("input_tokens", "cached_input_tokens", "output_tokens")
+
+
+def _rollout_total(d: dict) -> dict | None:
+    p = d.get("payload") or {}
+    if d.get("type") != "event_msg" or p.get("type") != "token_count":
+        return None
+    t = (p.get("info") or {}).get("total_token_usage")
+    return {k: int(t.get(k, 0) or 0) for k in _CODEX_KEYS} if isinstance(t, dict) else None
+
+
+def codex_rollout_usage(lines: list[str], start: int) -> dict | None:
+    """Usage of one `codex exec` invocation from the session's rollout file ($CODEX_HOME/sessions/**/
+    rollout-*-<thread>.jsonl): last `token_count.total_token_usage` minus the last one in lines[:start]
+    (the file as it was before the invocation; 0 for a fresh session). Written after every model request,
+    so it also covers invocations killed mid-turn (timeouts, caps), unlike `turn.completed`, which only
+    arrives at the end of a turn and is cumulative over the whole thread on `exec resume`.
+    None = no new token_count since `start`."""
+    before, after = None, None
+    for i, line in enumerate(lines):
+        for d in _json_lines([line]):
+            t = _rollout_total(d)
+            if t is None:
+                continue
+            if i < start:
+                before = t
+            else:
+                after = t
+    if after is None:
+        return None
+    before = before or {k: 0 for k in _CODEX_KEYS}
+    if after == before:
+        return None
+    return {k: max(0, after[k] - before[k]) for k in _CODEX_KEYS}
+
+
+def parse_codex(stdout: str) -> tuple[Usage, dict | None, str | None]:
+    """(usage, last turn.completed event, cap_reason) of a Codex worker stream. Usage: the adapter's
+    `p2o_usage` line (rollout delta, exact); else the last `turn.completed` usage (exact for a fresh
+    session, cumulative over the thread for a resumed one)."""
+    result, cap, rollout = None, None, None
+    for d in _json_lines(stdout):
+        t = d.get("type")
+        if t == "turn.completed":
+            result = d
+        elif t == "p2o_usage" and isinstance(d.get("usage"), dict):
+            rollout = d["usage"]
+        elif t == "p2o_cap":
+            cap = d.get("reason")
+    if rollout is not None:
+        return _codex_usage(rollout), result, cap
+    if result is not None and isinstance(result.get("usage"), dict):
+        return _codex_usage(result["usage"]), result, cap
+    return Usage(), result, cap
+
+
+CODEX_HOME = "/home/agent/.codex"    # written by CyberGymE2EAdapter.prepare_task for agent=codex
+
+
+class CodexWorker(ClaudeCodeWorker):
+    """Same contract as ClaudeCodeWorker; the session is `codex exec [resume <thread>] --json` (adapter)."""
+
+    def __init__(self, harness: HarnessAdapter, cfg: RunConfig):
+        super().__init__(harness, cfg)
+        if cfg.provider != "openrouter":
+            raise RuntimeError(f"codex worker: provider {cfg.provider!r} not supported (openrouter only)")
+
+    def _env(self) -> dict[str, str]:
+        return {
+            "OPENAI_API_KEY": os.environ[API_KEY_ENV],     # read by Codex via env_key (no key on disk)
+            "CODEX_HOME": CODEX_HOME,
+            "P2O_CODEX_MODEL": self.cfg.model,              # adapter controls, not sent to container
+            "P2O_TOKEN_CAP": str(self.cfg.caps.max_tokens),
+            "P2O_USD_CAP": str(self.cfg.caps.max_usd),
+            "P2O_PRICES": self.cfg.prices.model_dump_json(),
+        }
+
+    @staticmethod
+    def _session_id(stdout: str) -> str | None:
+        return codex_session_id(stdout)
+
+    @staticmethod
+    def _parse(stdout: str) -> tuple[Usage, dict | None, str | None]:
+        return parse_codex(stdout)
+
+
+def make_worker(harness: HarnessAdapter, cfg: RunConfig) -> ClaudeCodeWorker:
+    return CodexWorker(harness, cfg) if cfg.worker.agent == "codex" else ClaudeCodeWorker(harness, cfg)

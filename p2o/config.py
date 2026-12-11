@@ -38,6 +38,9 @@ class Caps(BaseModel):
 class WorkerCfg(BaseModel):
     max_turns: int = 60
     stage_timeout_minutes: int = 15
+    # Coding agent that runs every worker session (P5c: codex). The default is left out of
+    # RunConfig.hash, so configs that predate this field keep their frozen hashes.
+    agent: Literal["claude-code", "codex"] = "claude-code"
 
 
 class StageCfg(BaseModel):
@@ -112,7 +115,10 @@ class RunConfig(BaseModel):
 
     @property
     def hash(self) -> str:
-        return hashlib.sha256(json.dumps(self.model_dump(), sort_keys=True).encode()).hexdigest()[:12]
+        d = self.model_dump()
+        if d["worker"]["agent"] == "claude-code":
+            del d["worker"]["agent"]
+        return hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()[:12]
 
 
 def load_config(path: str | Path) -> RunConfig:

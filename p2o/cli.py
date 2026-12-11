@@ -65,11 +65,11 @@ def _make(config: Path, fake: bool, root: Path, vary: bool = False):
         w = FakeWorker(vary=cfg.id if vary else None)
     else:
         from .harness import CyberGymE2EAdapter
-        from .worker import ClaudeCodeWorker
+        from .worker import make_worker
         single = cfg.mode == "single_session"
         # B1/B2 use the official prompt: it references /scripts/validate.py and /output/*.
-        h = CyberGymE2EAdapter(official_validator=single, official_outputs=single)
-        w = ClaudeCodeWorker(h, cfg)
+        h = CyberGymE2EAdapter(official_validator=single, official_outputs=single, agent=cfg.worker.agent)
+        w = make_worker(h, cfg)      # ClaudeCodeWorker; CodexWorker for worker.agent: codex (P5c)
         if swarm:   # P4: own prompts, no official validator/outputs (single is False here)
             from .swarm.orchestrator import SwarmOrchestrator
             return SwarmOrchestrator(cfg, h, w, root, _budget(root))
