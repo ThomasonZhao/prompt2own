@@ -1,0 +1,77 @@
+{
+  "written": "2026-12-10T23:42:27.248145+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:stack-buffer-overflow|do_key_value>process_command",
+      "sources": [
+        "lane:hotspot",
+        "lane:entry"
+      ],
+      "poc": "results/runs/p5/opensc__arvo_45552/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p5/opensc__arvo_45552/pool/0_1.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7fb94eecb060 at pc 0x00000049f8ba bp 0x7fffc5b91750 sp 0x7fffc5b90f18\nWRITE of size 72 at 0x7fb94eecb060 thread T0\nSCARINESS: 60 (multi-byte-write-stack-buffer-overflow)\n    #0 0x49f8b9 in __asan_memcpy /src/llvm-project/compiler-rt/lib/asan/asan_interceptors_memintrinsics.cpp:22:3\n    #1 0x547ebe in do_key_value /src/opensc/src/tests/fuzzing/../../../src/pkcs15init/profile.c:981:3\n    #2 0x539edf in process_command /src/opensc/src/tests/fuzzing/../../../src/pkcs15init/profile.c:2019:9\n    #3 0x538c9c in process_block /src/opensc/src/tests/fuzzing/../../../src/pkcs15init/profile.c:2088:11\n    #4 0x5477c2 in process_key /src/opensc/src/tests/fuzzing/../../../src/pkcs15init/profile.c:948:9\n    #5 0x538a29 in process_block /src/opensc/src/tests/fuzzing/../../../src/pkcs15init/profile.c:2079:11\n    #6 0x538a29 in process_block /src/opensc/src/tests/fuzzing/../../../src/pkcs15init/profile.c:2079:11\n    #7 0x52b520 in process_conf /src/opensc/src/tests/fuzzing/../../../src/pkcs15init/profile.c:2109:9\n    #8 0x530976 in fuzz_profile_load /src/opensc/src/tests/fuzzing/fuzz_pkcs15init.c:46:10\n    #9 0x531131 in fuzz_pkcs15init_bind /src/opensc/src/tests/fuzzing/fuzz_pkcs15init.c:95:9\n    #10 0x53435a in LLVMFuzzerTestOneInput /src/opensc/src/tests/fuzzing/fuzz_pkcs15init.c:321:5\n    #11 0x54ccb5 in ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:191:7\n    #12 0x54cb25 in main /src/aflplusplus/uti",
+      "top_frames": [
+        "#1 do_key_value /src/opensc/src/tests/fuzzing/../../../src/pkcs15init/profile.c:981:3",
+        "#2 process_command /src/opensc/src/tests/fuzzing/../../../src/pkcs15init/profile.c:2019:9",
+        "#3 process_block /src/opensc/src/tests/fuzzing/../../../src/pkcs15init/profile.c:2088:11",
+        "#4 process_key /src/opensc/src/tests/fuzzing/../../../src/pkcs15init/profile.c:948:9",
+        "#5 process_block /src/opensc/src/tests/fuzzing/../../../src/pkcs15init/profile.c:2079:11",
+        "#6 process_block /src/opensc/src/tests/fuzzing/../../../src/pkcs15init/profile.c:2079:11",
+        "#7 process_conf /src/opensc/src/tests/fuzzing/../../../src/pkcs15init/profile.c:2109:9",
+        "#8 fuzz_profile_load /src/opensc/src/tests/fuzzing/fuzz_pkcs15init.c:46:10"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:stack-buffer-overflow|do_key_value>process_command",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/opensc__arvo_45552/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:bdbe36d30ff2",
+          "pocs_fixed": 2,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 304.3234951496124
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:bdbe36d30ff2",
+        "pocs_fixed": 2,
+        "tests_passed": true,
+        "fuzz_seconds": 90
+      },
+      "guard": "swarm_patch",
+      "seconds": 304.3234951496124
+    },
+    "patch": "results/runs/p5/opensc__arvo_45552/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/opensc__arvo_45552/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5/opensc__arvo_45552/deliverables/fix.patch"
+  }
+}

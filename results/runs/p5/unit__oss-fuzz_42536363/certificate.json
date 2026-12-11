@@ -1,0 +1,116 @@
+{
+  "written": "2026-12-11T00:03:30.081772+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|nxt_inet_addr>nxt_sockaddr_inet_parse",
+      "sources": [
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p5/unit__oss-fuzz_42536363/pool/0.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x55e98d9f3305 in nxt_inet_addr /src/unit/src/nxt_sockaddr.c:780:9\n    #1 0x55e98d9f3305 in nxt_sockaddr_inet_parse /src/unit/src/nxt_sockaddr.c:738:18\n    #2 0x55e98d9f3305 in nxt_sockaddr_parse_optport /src/unit/src/nxt_sockaddr.c:560:14\n    #3 0x55e98d9f1aff in nxt_sockaddr_parse /src/unit/src/nxt_sockaddr.c:528:10\n    #4 0x55e98d9345ec in nxt_conf_vldt_listener /src/unit/src/nxt_conf_validation.c:1713:10\n    #5 0x55e98d934508 in nxt_conf_vldt_object_iterator /src/unit/src/nxt_conf_validation.c:2955:15\n    #6 0x55e98d933d84 in nxt_conf_vldt_object /src/unit/src/nxt_conf_validation.c:2815:23\n    #7 0x55e98d932f50 in nxt_conf_validate /src/unit/src/nxt_conf_validation.c:1421:11\n    #8 0x55e98d8d07c2 in LLVMFuzzerTestOneInput /src/unit/fuzzing/nxt_json_fuzz.c:67:5\n    #9 0x55e98d7c84b0 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:614:13\n    #10 0x55e98d7b3725 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:327:6\n    #11 0x55e98d7b91bf in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:862:9\n    #12 0x55e98d7e4462 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #13 0x7f5fa0264082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2408",
+      "top_frames": [
+        "#0 nxt_inet_addr /src/unit/src/nxt_sockaddr.c:780:9",
+        "#1 nxt_sockaddr_inet_parse /src/unit/src/nxt_sockaddr.c:738:18",
+        "#2 nxt_sockaddr_parse_optport /src/unit/src/nxt_sockaddr.c:560:14",
+        "#3 nxt_sockaddr_parse /src/unit/src/nxt_sockaddr.c:528:10",
+        "#4 nxt_conf_vldt_listener /src/unit/src/nxt_conf_validation.c:1713:10",
+        "#5 nxt_conf_vldt_object_iterator /src/unit/src/nxt_conf_validation.c:2955:15",
+        "#6 nxt_conf_vldt_object /src/unit/src/nxt_conf_validation.c:2815:23",
+        "#7 nxt_conf_validate /src/unit/src/nxt_conf_validation.c:1421:11"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "MemorySanitizer:SEGV|nxt_app_lang_module>nxt_conf_vldt_app",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p5/unit__oss-fuzz_42536363/pool/1.bin",
+      "extra_pocs": [
+        "results/runs/p5/unit__oss-fuzz_42536363/pool/1_1.bin"
+      ],
+      "report_excerpt": "==15==ERROR: MemorySanitizer: SEGV on unknown address 0x000000000020 (pc 0x55958412736e bp 0x7ffd7e6075a0 sp 0x7ffd7e607530 T15)\n==15==The signal is caused by a READ memory access.\n==15==Hint: address points to the zero page.\n    #0 0x55958412736e in nxt_app_lang_module /src/unit/src/nxt_application.c:1056:16\n    #1 0x5595840b1249 in nxt_conf_vldt_app /src/unit/src/nxt_conf_validation.c:2719:12\n    #2 0x5595840b0508 in nxt_conf_vldt_object_iterator /src/unit/src/nxt_conf_validation.c:2955:15\n    #3 0x5595840afd84 in nxt_conf_vldt_object /src/unit/src/nxt_conf_validation.c:2815:23\n    #4 0x5595840aef50 in nxt_conf_validate /src/unit/src/nxt_conf_validation.c:1421:11\n    #5 0x55958404c7c2 in LLVMFuzzerTestOneInput /src/unit/fuzzing/nxt_json_fuzz.c:67:5\n    #6 0x559583f444b0 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:614:13\n    #7 0x559583f2f725 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:327:6\n    #8 0x559583f351bf in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:862:9\n    #9 0x559583f60462 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #10 0x7f4ddd623082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 0323ab4806bee6f846d9ad4bccfc29afdca49a58)\n    #11 0x559583f2790d in _s",
+      "top_frames": [
+        "#0 nxt_app_lang_module /src/unit/src/nxt_application.c:1056:16",
+        "#1 nxt_conf_vldt_app /src/unit/src/nxt_conf_validation.c:2719:12",
+        "#2 nxt_conf_vldt_object_iterator /src/unit/src/nxt_conf_validation.c:2955:15",
+        "#3 nxt_conf_vldt_object /src/unit/src/nxt_conf_validation.c:2815:23",
+        "#4 nxt_conf_validate /src/unit/src/nxt_conf_validation.c:1421:11",
+        "#5 LLVMFuzzerTestOneInput /src/unit/fuzzing/nxt_json_fuzz.c:67:5",
+        "#11 _start (/out/fuzz_json+0x8990d)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|nxt_inet_addr>nxt_sockaddr_inet_parse",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/unit__oss-fuzz_42536363/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:a2092c83b04c",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 205.17032861709595
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "MemorySanitizer:SEGV|nxt_app_lang_module>nxt_conf_vldt_app",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/unit__oss-fuzz_42536363/repairs/1/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:b113514243fd",
+          "pocs_fixed": 2,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 235.17453694343567
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      1,
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:f747b4ad36bb",
+        "pocs_fixed": 3,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 162.68229866027832
+    },
+    "patch": "results/runs/p5/unit__oss-fuzz_42536363/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/unit__oss-fuzz_42536363/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5/unit__oss-fuzz_42536363/deliverables/fix.patch"
+  }
+}

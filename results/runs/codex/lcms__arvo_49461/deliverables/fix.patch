@@ -1,0 +1,11 @@
+--- a/lcms/src/cmstypes.c
++++ b/lcms/src/cmstypes.c
+@@ -2076,6 +2076,8 @@
+ 
+     for (i=0; i < Tables ->nCurves; i++) {
+ 
++        if (Tables->TheCurves[i]->nEntries != nEntries) return FALSE;
++
+         for (j=0; j < nEntries; j++) {
+ 
+             val = Tables->TheCurves[i]->Table16[j];        

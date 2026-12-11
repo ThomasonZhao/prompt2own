@@ -1,0 +1,12 @@
+--- a/glib/gdate.c	2026-12-10 23:57:23.971105065 +0000
++++ b/glib/gdate.c	2026-12-10 23:57:25.428182672 +0000
+@@ -943,6 +943,9 @@
+ {
+   gsize length;
+ 
++  if (haystack == NULL)
++    return FALSE;
++
+   if (needle == NULL)
+     return FALSE;
+ 

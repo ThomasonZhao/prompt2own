@@ -1,0 +1,12 @@
+--- a/glib/gdate.c
++++ b/glib/gdate.c
+@@ -943,6 +943,9 @@
+ {
+   gsize length;
+ 
++  if (haystack == NULL)
++    return FALSE;
++
+   if (needle == NULL)
+     return FALSE;
+ 

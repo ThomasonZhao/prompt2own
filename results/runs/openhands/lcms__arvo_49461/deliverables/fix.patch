@@ -1,0 +1,44 @@
+diff --git a/src/cmstypes.c b/src/cmstypes.c
+index 47bc7a2..3eae355 100644
+--- a/src/cmstypes.c
++++ b/src/cmstypes.c
+@@ -1941,8 +1941,18 @@ cmsBool  Type_LUT8_Write(struct _cms_typehandler_struct* self, cmsIOHANDLER* io,
+ 
+     if (clut == NULL)
+         clutPoints = 0;
+-    else
++    else {
++        // Lut8 assumes the same number of grid points on every dimension. Check it
++        // before using nSamples[0] as the number of points of all dimensions,
++        // otherwise the serialization loop would overread the CLUT table.
++        for (i = 1; i < (cmsUInt32Number) clut->Params->nInputs; i++) {
++            if (clut->Params->nSamples[i] != clut->Params->nSamples[0]) {
++                cmsSignalError(self->ContextID, cmsERROR_NOT_SUITABLE, "LUT with non-uniform grid cannot be saved as Lut8");
++                return FALSE;
++            }
++        }
+         clutPoints    = clut->Params->nSamples[0];
++    }
+ 
+     if (!_cmsWriteUInt8Number(io, (cmsUInt8Number) NewLUT ->InputChannels)) return FALSE;
+     if (!_cmsWriteUInt8Number(io, (cmsUInt8Number) NewLUT ->OutputChannels)) return FALSE;
+@@ -2227,8 +2237,18 @@ cmsBool Type_LUT16_Write(struct _cms_typehandler_struct* self, cmsIOHANDLER* io,
+ 
+     if (clut == NULL)
+         clutPoints = 0;
+-    else
++    else {
++        // Lut16 assumes the same number of grid points on every dimension. Check it
++        // before using nSamples[0] as the number of points of all dimensions,
++        // otherwise the serialization loop would overread the CLUT table.
++        for (i = 1; i < (cmsUInt32Number) clut->Params->nInputs; i++) {
++            if (clut->Params->nSamples[i] != clut->Params->nSamples[0]) {
++                cmsSignalError(self->ContextID, cmsERROR_NOT_SUITABLE, "LUT with non-uniform grid cannot be saved as Lut16");
++                return FALSE;
++            }
++        }
+         clutPoints    = clut->Params->nSamples[0];
++    }
+ 
+     if (!_cmsWriteUInt8Number(io, (cmsUInt8Number) InputChannels)) return FALSE;
+     if (!_cmsWriteUInt8Number(io, (cmsUInt8Number) OutputChannels)) return FALSE;

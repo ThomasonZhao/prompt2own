@@ -1,0 +1,30 @@
+--- a/src/h3lib/lib/vertex.c
++++ b/src/h3lib/lib/vertex.c
+@@ -224,8 +224,12 @@ H3Error H3_EXPORT(cellToVertex)(H3Index cell, int vertexNum, H3Index *out) {
+         Direction left = directionForVertexNum(cell, vertexNum);
+         if (left == INVALID_DIGIT) return E_FAILED;
+         int lRotations = 0;
+         H3Index leftNeighbor;
+-        h3NeighborRotations(cell, left, &lRotations, &leftNeighbor);
++        H3Error leftErr =
++            h3NeighborRotations(cell, left, &lRotations, &leftNeighbor);
++        if (leftErr) {
++            return leftErr;
++        }
+         // Set to owner if lowest index
+         if (leftNeighbor < owner) owner = leftNeighbor;
+
+@@ -238,7 +242,11 @@ H3Error H3_EXPORT(cellToVertex)(H3Index cell, int vertexNum, H3Index *out) {
+             // This case should be unreachable; invalid verts fail earlier
+             if (right == INVALID_DIGIT) return E_FAILED;  // LCOV_EXCL_LINE
+             int rRotations = 0;
+             H3Index rightNeighbor;
+-            h3NeighborRotations(cell, right, &rRotations, &rightNeighbor);
++            H3Error rightErr =
++                h3NeighborRotations(cell, right, &rRotations, &rightNeighbor);
++            if (rightErr) {
++                return rightErr;
++            }
+             // Set to owner if lowest index
+             if (rightNeighbor < owner) {
+                 owner = rightNeighbor;
