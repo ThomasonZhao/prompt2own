@@ -1,0 +1,32 @@
+--- a/libtpms/src/tpm2/crypto/openssl/CryptPrime.c
++++ b/libtpms/src/tpm2/crypto/openssl/CryptPrime.c
+@@ -373,22 +373,24 @@
+ 			    Crypt_Int* prime
+ 			   )
+ {
++    crypt_uword_t *d = BnGetArray(prime);
++
+     // If the radix is 32, the compiler should turn this into a simple assignment
+-    uint32_t msw = prime->d[prime->size - 1] >> ((RADIX_BITS == 64) ? 32 : 0);
++    uint32_t msw = d[prime->size - 1] >> ((RADIX_BITS == 64) ? 32 : 0);
+     // Multiplying 0xff...f by 0x4AFB gives 0xff..f - 0xB5050...0
+     uint32_t adjusted = (msw >> 16) * 0x4AFB;
+     adjusted += ((msw & 0xFFFF) * 0x4AFB) >> 16;
+     adjusted += 0xB5050000UL;
+ #if RADIX_BITS == 64
+     // Save the low-order 32 bits
+-    prime->d[prime->size - 1] &= 0xFFFFFFFFUL;
++    d[prime->size - 1] &= 0xFFFFFFFFUL;
+     // replace the upper 32-bits
+-    prime->d[prime->size -1] |= ((crypt_uword_t)adjusted << 32);
++    d[prime->size -1] |= ((crypt_uword_t)adjusted << 32);
+ #else
+-    prime->d[prime->size - 1] = (crypt_uword_t)adjusted;
++    d[prime->size - 1] = (crypt_uword_t)adjusted;
+ #endif
+     // make sure the number is odd
+-    prime->d[0] |= 1;
++    d[0] |= 1;
+ }
+ 
+ 

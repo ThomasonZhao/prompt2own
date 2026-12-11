@@ -1,0 +1,40 @@
+{
+  "run_id": "8157d86ac5",
+  "config": "p5c",
+  "task": {
+    "task_id": "zstd/arvo_44239",
+    "project": "zstd"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "cap_tokens",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 2,
+    "repair": 0
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 1,
+      "reject": 1
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 486257,
+    "tokens_out": 108822,
+    "tokens_cached": 27542272
+  },
+  "usd": 0.95361771,
+  "seconds": 904.5479173660278,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "0539b53ac463",
+  "config_hash": "30a86c791481",
+  "started": "2026-12-11T02:58:41.705019+00:00",
+  "ended": "2026-12-11T03:13:46.264298+00:00"
+}
