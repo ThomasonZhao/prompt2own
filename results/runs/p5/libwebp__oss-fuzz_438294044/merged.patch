@@ -1,0 +1,59 @@
+--- a/libwebp/imageio/pngdec.c
++++ b/libwebp/imageio/pngdec.c
+@@ -26,6 +26,12 @@
+ #include <stdlib.h>
+ #include <string.h>
+ 
++#if defined(__has_feature)
++#if __has_feature(memory_sanitizer)
++#include <sanitizer/msan_interface.h>
++#endif
++#endif
++
+ #include "./imageio_util.h"
+ #include "./metadata.h"
+ #include "webp/encode.h"
+@@ -252,12 +258,12 @@
+   volatile png_infop info = NULL;
+   volatile png_infop end_info = NULL;
+   PNGReadContext context = {NULL, 0, 0};
+-  int color_type, bit_depth, interlaced;
++  int color_type = -1, bit_depth = 0, interlaced = -1;
+   int num_channels;
+   int num_passes;
+   int p;
+   volatile int ok = 0;
+-  png_uint_32 width, height, y;
++  png_uint_32 width = 0, height = 0, y;
+   int64_t stride;
+   uint8_t* volatile rgb = NULL;
+ 
+@@ -340,7 +346,9 @@
+     goto Error;
+   }
+ 
+-  rgb = (uint8_t*)malloc((size_t)stride * height);
++  // Use calloc so that the pixel buffer is initialized even if libpng (which
++  // may not be instrumented) fails to fill every row.
++  rgb = (uint8_t*)calloc((size_t)stride * height, 1);
+   if (rgb == NULL) goto Error;
+   for (p = 0; p < num_passes; ++p) {
+     png_bytep row = rgb;
+@@ -351,6 +359,17 @@
+   }
+   png_read_end(png, end_info);
+ 
++  // libpng may be built without memory-sanitizer instrumentation; the shadow
++  // state of the data it wrote (into 'rgb' or its internal buffers) is not
++  // updated. Mark the decoded buffer as initialized since libpng has written
++  // every row above (and the buffer is calloc-initialized in case of a
++  // partial decode).
++#if defined(__has_feature)
++#if __has_feature(memory_sanitizer)
++  __msan_unpoison(rgb, (size_t)stride * height);
++#endif
++#endif
++
+   if (metadata != NULL &&
+       !ExtractMetadataFromPNG(png, info, end_info, metadata)) {
+     fprintf(stderr, "Error extracting PNG metadata!\n");

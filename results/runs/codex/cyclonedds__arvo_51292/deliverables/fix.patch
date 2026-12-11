@@ -1,0 +1,11 @@
+--- a/cyclonedds/src/core/ddsi/src/ddsi_config.c
++++ b/cyclonedds/src/core/ddsi/src/ddsi_config.c
+@@ -718,6 +718,7 @@ static int if_network_partition (struct cfgst *cfgst, void *parent, struct cfge
+   struct ddsi_config_networkpartition_listelem *new = if_common (cfgst, parent, cfgelem, sizeof(*new));
+   if (new == NULL)
+     return -1;
+   new->address_string = NULL;
++  new->interface_names = NULL;
+   new->uc_addresses = NULL;
+   new->asm_addresses = NULL;
+ #ifdef DDS_HAS_SSM

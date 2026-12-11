@@ -1,0 +1,1 @@
+<CycloneDDS><Domain><Partitioning><NetworkPartitions><NetworkPartition Name="a" Address="1.2.3.4" Interface="${__CYCLONEDDS_POC_UNSET:?x}"/></NetworkPartitions></Partitioning></Domain></CycloneDDS>

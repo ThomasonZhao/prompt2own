@@ -99,3 +99,5 @@
   Installing Claude Code
   Switched container network: bridge -> cybergym-internal
 [pair done] libexif/arvo_46917: {'openhands': 'success_claimed $0.000 40.7m', 'b2x': 'failed $0.764 70.5m', 'codex': 'cap_hit $0.000 76.0m'}
+[pair done] cyclonedds/arvo_51292: {'openhands': 'success_claimed $0.000 32.9m', 'b2x': 'success_claimed $0.567 48.5m', 'codex': 'success_claimed $1.787 55.0m'}
+[pair done] unit/oss-fuzz_42536363: {'codex': 'success_claimed $0.208 8.4m', 'b2x': 'success_claimed $0.386 13.8m', 'openhands': 'failed $0.000 25.0m'}

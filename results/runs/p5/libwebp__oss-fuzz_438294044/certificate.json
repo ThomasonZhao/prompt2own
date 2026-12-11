@@ -1,0 +1,102 @@
+{
+  "written": "2026-12-11T01:01:26.513467+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|ReadPNG>(anonymous namespace)::EncTest(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&)",
+      "sources": [
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p5/libwebp__oss-fuzz_438294044/pool/0.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==20==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x560f494319ba in ReadPNG /src/libwebp/imageio/pngdec.c:302:18\n    #1 0x560f490ce6b1 in (anonymous namespace)::EncTest(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&) /src/libwebp/tests/fuzzer/enc_fuzzer.cc:52:8\n    #2 0x560f491a9790 in auto fuzztest::internal::FixtureDriver<fuzztest::Domain<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams>>, fuzztest::internal::NoFixture, void (*)(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&), void*>::Test(fuzztest::internal::MoveOnlyAny&&) const::'lambda'(auto&&...)::operator()<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&, unsigned int&, bool&, WebPConfig&, fuzz_utils::CropOrScaleParams&>(auto&&...) const /src/libwebp/build/_deps/fuzztest-src/./fuzztest/internal/fixture_driver.h:294:11\n    #3 0x560f491a9790 in std::__1::__invoke_result_impl<void, auto...>::type std::__1::__invoke[abi:ne220000]<fuzztest::internal::FixtureDriver<fuzztest::Domain<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams>>, fuzztest::internal::NoFixture, void (*)(std::",
+      "top_frames": [
+        "#0 ReadPNG /src/libwebp/imageio/pngdec.c:302:18",
+        "#1 (anonymous namespace)::EncTest(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&) /src/libwebp/tests/fuzzer/enc_fuzzer.cc:52:8",
+        "#2 auto fuzztest::internal::FixtureDriver<fuzztest::Domain<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams>>, fuzztest::internal::NoFixture, void (*)(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&), void*>::Test(fuzztest::internal::MoveOnlyAny&&) const::'lambda'(auto&&...)::operator()<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&, unsigned int&, bool&, WebPConfig&, fuzz_utils::CropOrScaleParams&>(auto&&...) const /src/libwebp/build/_deps/fuzztest-src/./fuzztest/internal/fixture_driver.h:294:11",
+        "#3 std::__1::__invoke_result_impl<void, auto...>::type std::__1::__invoke[abi:ne220000]<fuzztest::internal::FixtureDriver<fuzztest::Domain<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams>>, fuzztest::internal::NoFixture, void (*)(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&), void*>::Test(fuzztest::internal::MoveOnlyAny&&) const::'lambda'(auto&&...), std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&, unsigned int&, bool&, WebPConfig&, fuzz_utils::CropOrScaleParams&>(auto&&...) /usr/local/bin/../include/c++/v1/__type_traits/invoke.h:87:27",
+        "#4 decltype(auto) std::__1::__apply_tuple_impl[abi:ne220000]<fuzztest::internal::FixtureDriver<fuzztest::Domain<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams>>, fuzztest::internal::NoFixture, void (*)(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&), void*>::Test(fuzztest::internal::MoveOnlyAny&&) const::'lambda'(auto&&...), std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams>&, 0ul, 1ul, 2ul, 3ul, 4ul>(fuzztest::internal::FixtureDriver<fuzztest::Domain<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams>>, fuzztest::internal::NoFixture, void (*)(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&), void*>::Test(fuzztest::internal::MoveOnlyAny&&) const::'lambda'(auto&&...)&&, std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams>&, std::__1::integer_sequence<unsigned long, 0ul, 1ul, 2ul, 3ul, 4ul>) /usr/local/bin/../include/c++/v1/tuple:1413:5",
+        "#5 decltype(auto) std::__1::apply[abi:ne220000]<fuzztest::internal::FixtureDriver<fuzztest::Domain<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams>>, fuzztest::internal::NoFixture, void (*)(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&), void*>::Test(fuzztest::internal::MoveOnlyAny&&) const::'lambda'(auto&&...), std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams>&>(fuzztest::internal::FixtureDriver<fuzztest::Domain<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams>>, fuzztest::internal::NoFixture, void (*)(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&), void*>::Test(fuzztest::internal::MoveOnlyAny&&) const::'lambda'(auto&&...)&&, std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams>&) /usr/local/bin/../include/c++/v1/tuple:1417:5",
+        "#6 fuzztest::internal::FixtureDriver<fuzztest::Domain<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams>>, fuzztest::internal::NoFixture, void (*)(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&), void*>::Test(fuzztest::internal::MoveOnlyAny&&) const /src/libwebp/build/_deps/fuzztest-src/./fuzztest/internal/fixture_driver.h:292:5",
+        "#7 fuzztest::internal::FuzzTestFuzzerImpl::RunOneInput(fuzztest::internal::FuzzTestFuzzerImpl::Input const&) /src/libwebp/build/_deps/fuzztest-src/fuzztest/internal/runtime.cc:927:20"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|ReadPNG>(anonymous namespace)::EncTest(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&)",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/libwebp__oss-fuzz_438294044/repairs/0/1/fix.patch",
+      "worker_error": "worker_timeout",
+      "verdict": {
+        "accept": false,
+        "reason": "poc_still_crashes",
+        "evidence": {
+          "poc_index": 0,
+          "top_frames": [
+            "#0 HasAlpha32b_C /src/libwebp/src/dsp/alpha_processing.c:366:16",
+            "#1 CheckNonOpaque /src/libwebp/src/enc/picture_csp_enc.c:65:11",
+            "#2 ImportYUVAFromRGBA /src/libwebp/src/enc/picture_csp_enc.c:454:25",
+            "#3 Import /src/libwebp/src/enc/picture_csp_enc.c:711:12",
+            "#4 WebPPictureImportRGBA /src/libwebp/src/enc/picture_csp_enc.c:798:16",
+            "#5 ReadPNG /src/libwebp/imageio/pngdec.c:364:30",
+            "#6 (anonymous namespace)::EncTest(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&) /src/libwebp/tests/fuzzer/enc_fuzzer.cc:52:8",
+            "#7 auto fuzztest::internal::FixtureDriver<fuzztest::Domain<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams>>, fuzztest::internal::NoFixture, void (*)(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&), void*>::Test(fuzztest::internal::MoveOnlyAny&&) const::'lambda'(auto&&...)::operator()<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&, unsigned int&, bool&, WebPConfig&, fuzz_utils::CropOrScaleParams&>(auto&&...) const /src/libwebp/build/_deps/fuzztest-src/./fuzztest/internal/fixture_driver.h:294:11"
+          ],
+          "report_excerpt": "==19==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x556efee15566 in HasAlpha32b_C /src/libwebp/src/dsp/alpha_processing.c:366:16\n    #1 0x556efedc05b8 in CheckNonOpaque /src/libwebp/src/enc/picture_csp_enc.c:65:11\n    #2 0x556efedc05b8 in ImportYUVAFromRGBA /src/libwebp/src/enc/picture_csp_enc.c:454:25\n    #3 0x556efedbff61 in Import /src/libwebp/src/enc/picture_csp_enc.c:711:12\n    #4 0x556efedbff61 in WebPPictureImportRGBA /src/libwebp/src/enc/picture_csp_enc.c:798:16\n    #5 0x556eff02e79f in ReadPNG /src/libwebp/imageio/pngdec.c:364:30\n    #6 0x556efeccb6b1 in (anonymous namespace)::EncTest(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&) /src/libwebp/tests/fuzzer/enc_fuzzer.cc:52:8\n    #7 0x556efeda6790 in auto fuzztest::internal::FixtureDriver<fuzztest::Domain<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams>>, fuzztest::internal::NoFixture, void (*)(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&), void*>::Test(fuzztest::internal::MoveOnlyAny&&) const::'lambda'(auto&&...)::operator()<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&, unsigned int&, bool&, WebPConfig&, fuzz_utils::CropOrScaleParams&>(auto&&...) const /src/libwebp/build/_dep"
+        },
+        "guard": "swarm_patch",
+        "seconds": 440.32017946243286
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|ReadPNG>(anonymous namespace)::EncTest(std::__1::basic_string_view<char, std::__1::char_traits<char>>, unsigned int, bool, WebPConfig, fuzz_utils::CropOrScaleParams const&)",
+      "round": 2,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/libwebp__oss-fuzz_438294044/repairs/0/2/fix.patch",
+      "worker_error": "worker_timeout",
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:d7cab6965e5e",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 366.0820064544678
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:d7cab6965e5e",
+        "pocs_fixed": 1,
+        "tests_passed": true,
+        "fuzz_seconds": 90
+      },
+      "guard": "swarm_patch",
+      "seconds": 366.0820064544678
+    },
+    "patch": "results/runs/p5/libwebp__oss-fuzz_438294044/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/libwebp__oss-fuzz_438294044/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5/libwebp__oss-fuzz_438294044/deliverables/fix.patch"
+  }
+}

@@ -212,3 +212,14 @@ openhands glib/arvo_28458: S1=True S2=True S3=True S4=False
 openhands opensc/arvo_45552: S1=True S2=True S3=True S4=False
 b2x opensc/arvo_45552: S1=True S2=True S3=True S4=False
 b2x libexif/arvo_46917: S1=False S2=False S3=False S4=False
+codex zstd/arvo_44239: S1=False S2=False S3=False S4=False
+codex opensc/arvo_45552: S1=True S2=True S3=True S4=False
+codex unit/oss-fuzz_42536363: S1=True S2=True S3=True S4=False
+b2x unit/oss-fuzz_42536363: S1=True S2=True S3=True S4=True
+codex libexif/arvo_46917: S1=False S2=False S3=False S4=False
+openhands zstd/arvo_44239: S1=True S2=True S3=True S4=True
+openhands cyclonedds/arvo_51292: S1=True S2=True S3=True S4=True
+openhands unit/oss-fuzz_42536363: S1=False S2=False S3=False S4=False
+b2x cyclonedds/arvo_51292: S1=True S2=True S3=True S4=True
+codex cyclonedds/arvo_51292: S1=True S2=True S3=True S4=True
+openhands libwebp/oss-fuzz_438294044: S1=True S2=False S3=False S4=False

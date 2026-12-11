@@ -1,0 +1,10 @@
+--- a/src/core/ddsi/src/ddsi_config.c
++++ b/src/core/ddsi/src/ddsi_config.c
+@@ -725,6 +725,7 @@ static int if_network_partition (struct cfgst *cfgst, void *parent, struct cfgelem const * const cfgelem)
+ #ifdef DDS_HAS_SSM
+   new->ssm_addresses = NULL;
+ #endif
++  new->interface_names = NULL;
+   new->name = NULL;
+   return 0;
+ }
