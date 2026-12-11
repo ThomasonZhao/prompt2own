@@ -1,0 +1,32 @@
+{
+  "run_id": "60ebfe1e47",
+  "config": "codex",
+  "task": {
+    "task_id": "opensc/arvo_45552",
+    "project": "opensc"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 1080
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 362315,
+    "tokens_out": 12336,
+    "tokens_cached": 4828480
+  },
+  "usd": 0.20536965,
+  "seconds": 1151.1072063446045,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-11T00:01:10.853049+00:00",
+  "ended": "2026-12-11T00:20:21.960301+00:00"
+}

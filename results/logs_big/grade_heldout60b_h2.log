@@ -51,3 +51,5 @@ p5 h3/arvo_51224: S1=True S2=True S3=True S4=True
 p5 libexif/arvo_46917: S1=False S2=False S3=False S4=False
 p5 opensc/arvo_45552: S1=True S2=True S3=True S4=False
 p5 cyclonedds/arvo_51292: S1=False S2=False S3=False S4=False
+p5 unit/oss-fuzz_42536363: S1=True S2=True S3=True S4=False
+p5 glib/arvo_28458: S1=True S2=True S3=True S4=True

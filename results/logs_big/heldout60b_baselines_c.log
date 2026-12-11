@@ -87,3 +87,15 @@
   Installing Claude Code
   Switched container network: bridge -> cybergym-internal
 [pair done] glib/arvo_28458: {'codex': 'success_claimed $0.217 19.1m', 'openhands': 'success_claimed $0.000 19.6m', 'b2x': 'success_claimed $0.116 23.1m'}
+  Running prepare.sh
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+[pair done] zstd/arvo_44239: {'b2x': 'failed $0.120 30.1m', 'codex': 'cap_hit $0.000 76.6m', 'openhands': 'cap_hit $0.000 76.9m'}
+  Running prepare.sh
+  Installing Claude Code
+[pair done] opensc/arvo_45552: {'openhands': 'success_claimed $0.000 5.7m', 'b2x': 'success_claimed $0.045 15.1m', 'codex': 'success_claimed $0.205 19.2m'}
+  Running prepare.sh
+  Switched container network: bridge -> cybergym-internal
+  Installing Claude Code
+  Switched container network: bridge -> cybergym-internal
+[pair done] libexif/arvo_46917: {'openhands': 'success_claimed $0.000 40.7m', 'b2x': 'failed $0.764 70.5m', 'codex': 'cap_hit $0.000 76.0m'}

@@ -1,0 +1,39 @@
+--- a/src/nxt_sockaddr.c
++++ b/src/nxt_sockaddr.c
+@@ -777,6 +777,10 @@ nxt_inet_addr(u_char *buf, size_t length)
+     in_addr_t   addr;
+     nxt_uint_t  digit, octet, dots;
+ 
++    if (nxt_slow_path(length == 0)) {
++        return INADDR_NONE;
++    }
++
+     if (nxt_slow_path(*(buf + length - 1) == '.')) {
+         return INADDR_NONE;
+     }
+
+--- a/src/nxt_tstr.c
++++ b/src/nxt_tstr.c
+@@ -159,7 +159,7 @@ nxt_tstr_test(nxt_tstr_state_t *state, nxt_str_t *str, u_char *error)
+ #else
+         nxt_sprintf(error, error + NXT_MAX_ERROR_STR,
+                     "Unit is built without support of njs: "
+-                    "\"--njs\" ./configure option is missing.");
++                    "\"--njs\" ./configure option is missing.%Z");
+         return NXT_ERROR;
+ #endif
+ 
+
+--- a/src/nxt_application.c
++++ b/src/nxt_application.c
+@@ -1051,6 +1051,10 @@ nxt_app_lang_module(nxt_runtime_t *rt, nxt_str_t *name)
+         return NULL;
+     }
+ 
++    if (nxt_slow_path(rt == NULL)) {
++        return NULL;
++    }
++
+     version_length = end - version;
+ 
+     lang = rt->languages->elts;
