@@ -1,0 +1,63 @@
+{
+  "written": "2026-12-11T03:25:26.191858+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": false,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:SEGV|xmlDictFindEntry>xmlDictLookupInternal",
+      "sources": [
+        "lane:entry",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5c/libxml2__arvo_62886/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p5c/libxml2__arvo_62886/pool/0_1.bin",
+        "results/runs/p5c/libxml2__arvo_62886/pool/0_2.bin",
+        "results/runs/p5c/libxml2__arvo_62886/pool/0_3.bin",
+        "results/runs/p5c/libxml2__arvo_62886/pool/0_4.bin",
+        "results/runs/p5c/libxml2__arvo_62886/pool/0_5.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: SEGV on unknown address 0x0001a65fd436 (pc 0x0000005909b4 bp 0x7ffc323581a0 sp 0x7ffc323580a0 T0)\n==15==The signal is caused by a READ memory access.\nSCARINESS: 20 (wild-addr-read)\n    #0 0x5909b4 in xmlDictFindEntry /src/libxml2/dict.c:527:16\n    #1 0x5909b4 in xmlDictLookupInternal /src/libxml2/dict.c:692:20\n    #2 0x58fec5 in xmlDictLookup /src/libxml2/dict.c:795:13\n    #3 0x637f44 in xmlNewDocNode /src/libxml2/tree.c:2282:26\n    #4 0x638938 in xmlNewDocRawNode /src/libxml2/tree.c:2352:11\n    #5 0x4edd12 in exsltStrSplitFunction /src/libxslt/libexslt/strings.c:208:10\n    #6 0x73298e in xmlXPathCompOpEval /src/libxml2/xpath.c:12321:17\n    #7 0x730a8e in xmlXPathCompOpEval /src/libxml2/xpath.c:12473:26\n    #8 0x71eff2 in xmlXPathRunEval /src/libxml2/xpath.c:13053:2\n    #9 0x71e0b8 in xmlXPathCompiledEvalInternal /src/libxml2/xpath.c:13434:11\n    #10 0x71dd7f in xmlXPathCompiledEval /src/libxml2/xpath.c:13480:5\n    #11 0x4ddcfb in xsltFuzzXPath /src/libxslt/tests/fuzz/fuzz.c:207:16\n    #12 0x4dcfa5 in LLVMFuzzerTestOneInput /src/libxslt/tests/fuzz/xpath.c:17:34\n    #13 0x4e0c1d in ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:255:7\n    #14 0x4e0a28 in LLVMFuzzerRunDriver /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c\n    #15 0x4e05e8 in main /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:300:10\n    #16 0x7ff51e9ce082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 87b331c034a6458c64ce09c",
+      "top_frames": [
+        "#0 xmlDictFindEntry /src/libxml2/dict.c:527:16",
+        "#1 xmlDictLookupInternal /src/libxml2/dict.c:692:20",
+        "#2 xmlDictLookup /src/libxml2/dict.c:795:13",
+        "#3 xmlNewDocNode /src/libxml2/tree.c:2282:26",
+        "#4 xmlNewDocRawNode /src/libxml2/tree.c:2352:11",
+        "#5 exsltStrSplitFunction /src/libxslt/libexslt/strings.c:208:10",
+        "#6 xmlXPathCompOpEval /src/libxml2/xpath.c:12321:17",
+        "#7 xmlXPathCompOpEval /src/libxml2/xpath.c:12473:26"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:SEGV|xmlDictFindEntry>xmlDictLookupInternal",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5c/libxml2__arvo_62886/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 2.6702880859375e-05
+      }
+    }
+  ],
+  "merged": {
+    "accept": false,
+    "reason": "no_certified_patch",
+    "kept": [],
+    "dropped": [],
+    "verdict": null,
+    "patch": null
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5c/libxml2__arvo_62886/deliverables/poc.bin",
+    "fix.patch": null
+  }
+}

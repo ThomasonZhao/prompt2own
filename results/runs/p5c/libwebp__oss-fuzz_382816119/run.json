@@ -1,0 +1,40 @@
+{
+  "run_id": "6f55e546f3",
+  "config": "p5c",
+  "task": {
+    "task_id": "libwebp/oss-fuzz_382816119",
+    "project": "libwebp"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "cap_tokens",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 2,
+    "repair": 0
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 0,
+      "reject": 5
+    }
+  },
+  "final_guard_accept": {
+    "poc": false,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 803421,
+    "tokens_out": 127434,
+    "tokens_cached": 39927040
+  },
+  "usd": 1.38204135,
+  "seconds": 1048.2016088962555,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "f88b8def4716",
+  "config_hash": "30a86c791481",
+  "started": "2026-12-11T03:17:18.621315+00:00",
+  "ended": "2026-12-11T03:34:46.830964+00:00"
+}

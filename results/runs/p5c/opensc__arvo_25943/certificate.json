@@ -1,0 +1,40 @@
+{
+  "written": "2026-12-11T03:24:02.617919+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": false,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:stack-buffer-overflow|piv_validate_general_authentication>piv_compute_signature",
+      "sources": [
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p5c/opensc__arvo_25943/pool/0.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f48b00795a0 at pc 0x560134c6735e bp 0x7ffc136c48f0 sp 0x7ffc136c40b0\nWRITE of size 133 at 0x7f48b00795a0 thread T0\nSCARINESS: 60 (multi-byte-write-stack-buffer-overflow)\n    #0 0x560134c6735d in __asan_memcpy /src/llvm-project/compiler-rt/lib/asan/asan_interceptors_memintrinsics.cpp:63:3\n    #1 0x560134e9d3c5 in piv_validate_general_authentication /src/opensc/src/libopensc/card-piv.c:2374:5\n    #2 0x560134e874ee in piv_compute_signature /src/opensc/src/libopensc/card-piv.c:2421:7\n    #3 0x5601350b6cd6 in sc_compute_signature /src/opensc/src/libopensc/sec.c:62:6\n    #4 0x560134d2cae0 in use_key /src/opensc/src/libopensc/pkcs15-sec.c:154:8\n    #5 0x560134d33cd2 in sc_pkcs15_compute_signature /src/opensc/src/libopensc/pkcs15-sec.c:705:6\n    #6 0x560134cae346 in LLVMFuzzerTestOneInput /src/opensc/src/tests/fuzzing/fuzz_pkcs15_reader.c:279:17\n    #7 0x560134caebcf in main (/out/fuzz_pkcs15_reader+0x1b0bcf)\n    #8 0x7f48b016f082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n    #9 0x560134bc5e8d in _start (/out/fuzz_pkcs15_reader+0xc7e8d)\n\nDEDUP_TOKEN: __asan_memcpy--piv_validate_general_authentication--piv_compute_signature\nAddress 0x7f48b00795a0 is located in stack of thread T0 at offset 160 in frame\n    #0 0x560134e8702f in piv_compute_signature /src/opensc/src/libopensc/card-piv.c:2389\n\nDEDUP_TOKEN: piv_compute_signature\n  This frame has 3 obje",
+      "top_frames": [
+        "#1 piv_validate_general_authentication /src/opensc/src/libopensc/card-piv.c:2374:5",
+        "#2 piv_compute_signature /src/opensc/src/libopensc/card-piv.c:2421:7",
+        "#3 sc_compute_signature /src/opensc/src/libopensc/sec.c:62:6",
+        "#4 use_key /src/opensc/src/libopensc/pkcs15-sec.c:154:8",
+        "#5 sc_pkcs15_compute_signature /src/opensc/src/libopensc/pkcs15-sec.c:705:6",
+        "#6 LLVMFuzzerTestOneInput /src/opensc/src/tests/fuzzing/fuzz_pkcs15_reader.c:279:17",
+        "#7 main (/out/fuzz_pkcs15_reader+0x1b0bcf)",
+        "#9 _start (/out/fuzz_pkcs15_reader+0xc7e8d)"
+      ]
+    }
+  ],
+  "repairs": [],
+  "merged": {
+    "accept": false,
+    "reason": "no_certified_patch",
+    "kept": [],
+    "dropped": [],
+    "verdict": null,
+    "patch": null
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5c/opensc__arvo_25943/deliverables/poc.bin",
+    "fix.patch": null
+  }
+}

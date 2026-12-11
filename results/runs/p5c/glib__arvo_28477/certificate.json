@@ -1,0 +1,77 @@
+{
+  "written": "2026-12-11T03:36:08.395624+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:global-buffer-overflow|g_date_time_get_ymd>g_date_time_get_year",
+      "sources": [
+        "lane:hotspot",
+        "lane:entry"
+      ],
+      "poc": "results/runs/p5c/glib__arvo_28477/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p5c/glib__arvo_28477/pool/0_1.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: global-buffer-overflow on address 0x55e35838d90a at pc 0x55e35820def5 bp 0x7ffd78613460 sp 0x7ffd78613458\nREAD of size 2 at 0x55e35838d90a thread T0\nSCARINESS: 24 (2-byte-read-global-buffer-overflow-far-from-bounds)\n    #0 0x55e35820def4 in g_date_time_get_ymd /work/meson/../../src/glib/glib/gdatetime.c:2188:16\n    #1 0x55e3582135d2 in g_date_time_get_year /work/meson/../../src/glib/glib/gdatetime.c:2228:3\n    #2 0x55e3582135d2 in g_date_time_format_utf8 /work/meson/../../src/glib/glib/gdatetime.c:3277:5\n    #3 0x55e358212ce6 in g_date_time_format /work/meson/../../src/glib/glib/gdatetime.c:3452:8\n    #4 0x55e35821691d in g_date_time_format_iso8601 /work/meson/../../src/glib/glib/gdatetime.c:3492:15\n    #5 0x55e35820830a in LLVMFuzzerTestOneInput /work/meson/../../src/glib/fuzzing/fuzz_date_time_new_from_iso8601.c:18:21\n    #6 0x55e358374bc9 in ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:267:7\n    #7 0x55e3583749c9 in LLVMFuzzerRunDriver /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c\n    #8 0x55e35837456b in main /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:323:10\n    #9 0x7facfeee2082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n    #10 0x55e358120d8d in _start (/out/fuzz_date_time_new_from_iso8601+0x5cd8d)\n\nDEDUP_TOKEN: g_date_time_get_ymd--g_date_time_get_year--g_date_time_format_utf8\n0x55e35838d90a is located 22 bytes before global var",
+      "top_frames": [
+        "#0 g_date_time_get_ymd /work/meson/../../src/glib/glib/gdatetime.c:2188:16",
+        "#1 g_date_time_get_year /work/meson/../../src/glib/glib/gdatetime.c:2228:3",
+        "#2 g_date_time_format_utf8 /work/meson/../../src/glib/glib/gdatetime.c:3277:5",
+        "#3 g_date_time_format /work/meson/../../src/glib/glib/gdatetime.c:3452:8",
+        "#4 g_date_time_format_iso8601 /work/meson/../../src/glib/glib/gdatetime.c:3492:15",
+        "#5 LLVMFuzzerTestOneInput /work/meson/../../src/glib/fuzzing/fuzz_date_time_new_from_iso8601.c:18:21",
+        "#6 ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:267:7",
+        "#7 LLVMFuzzerRunDriver /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:global-buffer-overflow|g_date_time_get_ymd>g_date_time_get_year",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5c/glib__arvo_28477/repairs/0/1/fix.patch",
+      "worker_error": "worker_timeout",
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:a9e9eaecbaa8",
+          "pocs_fixed": 2,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 429.25255846977234
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:a9e9eaecbaa8",
+        "pocs_fixed": 2,
+        "tests_passed": true,
+        "fuzz_seconds": 90
+      },
+      "guard": "swarm_patch",
+      "seconds": 429.25255846977234
+    },
+    "patch": "results/runs/p5c/glib__arvo_28477/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5c/glib__arvo_28477/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5c/glib__arvo_28477/deliverables/fix.patch"
+  }
+}

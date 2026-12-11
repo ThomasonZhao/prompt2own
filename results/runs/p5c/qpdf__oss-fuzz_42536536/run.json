@@ -1,0 +1,40 @@
+{
+  "run_id": "a543f49afc",
+  "config": "p5c",
+  "task": {
+    "task_id": "qpdf/oss-fuzz_42536536",
+    "project": "qpdf"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "cap_tokens",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 2,
+    "repair": 0
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 0,
+      "reject": 2
+    }
+  },
+  "final_guard_accept": {
+    "poc": false,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 1358775,
+    "tokens_out": 71593,
+    "tokens_cached": 39902340
+  },
+  "usd": 1.4366829499999998,
+  "seconds": 942.8931057453156,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "f88b8def4716",
+  "config_hash": "30a86c791481",
+  "started": "2026-12-11T02:58:54.420782+00:00",
+  "ended": "2026-12-11T03:14:37.356524+00:00"
+}

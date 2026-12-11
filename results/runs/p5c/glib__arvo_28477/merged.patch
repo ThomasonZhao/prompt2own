@@ -1,0 +1,24 @@
+--- a/glib/glib/gdatetime.c
++++ b/glib/glib/gdatetime.c
+@@ -1180,7 +1180,7 @@
+ get_iso8601_seconds (const gchar *text, gsize length, gdouble *value)
+ {
+   gsize i;
+-  gdouble divisor = 1, v = 0;
++  gdouble divisor = 1, parsed_seconds, v = 0;
+ 
+   if (length < 2)
+     return FALSE;
+@@ -1213,7 +1213,11 @@
+       divisor *= 10;
+     }
+ 
+-  *value = v / divisor;
++  parsed_seconds = v / divisor;
++  if (!(parsed_seconds >= 0.0 && parsed_seconds < 60.0))
++    return FALSE;
++
++  *value = parsed_seconds;
+   return TRUE;
+ }
+ 

@@ -1,0 +1,44 @@
+{
+  "run_id": "403d8d7d66",
+  "config": "p5c",
+  "task": {
+    "task_id": "libxml2/arvo_62886",
+    "project": "libxml2"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "cap_tokens",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 2,
+    "repair": 1
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 7,
+      "reject": 2
+    },
+    "swarm_patch": {
+      "accept": 0,
+      "reject": 1
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 1205506,
+    "tokens_out": 46673,
+    "tokens_cached": 25555624
+  },
+  "usd": 0.9708311199999999,
+  "seconds": 1598.0540091991425,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "f88b8def4716",
+  "config_hash": "30a86c791481",
+  "started": "2026-12-11T02:58:54.426049+00:00",
+  "ended": "2026-12-11T03:25:32.513310+00:00"
+}
