@@ -73,5 +73,11 @@ used to diagnose P4 and is reported only as development evidence.
   they will be rerun if the key is funded. Runs on the original key never hit 402. If the 60-task set cannot be
   completed, the analysis set is the longest set of tasks with all four configs finished on a working key (per the
   "Analysis set" rule), reported with the reason.
+- **2026-12-10 ~18:45 PT — EXPLORATORY config P5c, added after the held-out v2 results were seen.** The primary
+  analysis above is final (all 60 × 4 graded; P5 vs B2x not significant). P5c = the frozen P5 swarm with every lane
+  session run by Codex CLI instead of Claude Code (same prompts, triage, repair, guards, merge, caps and model). It was
+  motivated by the held-out result itself (P5 ties Codex; P5's losses are discovery failures, Codex's strength), so
+  any P5c result on heldout60b is **exploratory, post hoc**, not confirmatory, and is reported separately from the
+  pre-registered comparison. No P5/baseline config, prompt or result changes.
 - Baselines started on the big host at ~02:45 PT; P5 held-out runs are split across hosts: tasks 1–30 on the 19-vCPU
   host, 31–60 on the 30-vCPU host (concurrently with the remaining baseline runs there).
