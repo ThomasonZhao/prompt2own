@@ -48,6 +48,14 @@ With the same cheap model, the Prompt2Own architecture fixes the target bug more
 S4, and gives the most reliable success claims of all four harnesses. The advantage over Claude Code is consistent in
 direction (dev set 5 vs 2, held-out 8 vs 3) but not statistically significant at n = 60.
 
+## Sensitivity and exploratory follow-up
+
+- **Strict wall cap.** Two P5 S4 successes (kmime 109 min, glib/arvo_28458 89 min) ended past the 75-min cap because
+  guard time is not counted. Counting both as failures: P5 S4 25/60 (42%), vs Claude Code 6 vs 3 (p ≈ 0.51), vs
+  Codex 25 vs 27. Directions unchanged.
+- **P5c (P5 with Codex lanes, exploratory, 25 tasks):** S4 8 vs P5 11 / Codex 11 on the same tasks; 14 of 25 runs hit
+  the shared 20M-token cap before repairs finished. See `docs/final_report.md` §5.
+
 ## Run integrity
 
 All 240 runs completed with a working API key; no infra exclusions remain. Infra incidents (all disclosed as

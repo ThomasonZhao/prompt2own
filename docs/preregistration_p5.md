@@ -79,5 +79,10 @@ used to diagnose P4 and is reported only as development evidence.
   motivated by the held-out result itself (P5 ties Codex; P5's losses are discovery failures, Codex's strength), so
   any P5c result on heldout60b is **exploratory, post hoc**, not confirmatory, and is reported separately from the
   pre-registered comparison. No P5/baseline config, prompt or result changes.
+- **2026-12-10 ~19:45 PT — P5c stopped; wall-cap disclosure.** P5c was stopped by the user's choice after 25 tasks
+  (1–17 and 49–56 in file order; budget): 14 of 25 runs hit the shared 20M-token cap. Reported as exploratory in
+  `docs/final_report.md` §5. Post-hoc check: P5's wall cap does not count guard time; two P5 runs ended past 75 min
+  (kmime 109 min, glib/arvo_28458 89 min, both S4 = 1). The report gives a strict-cap sensitivity analysis (both
+  counted as failures) next to the pre-registered result; neither changes the direction of any comparison.
 - Baselines started on the big host at ~02:45 PT; P5 held-out runs are split across hosts: tasks 1–30 on the 19-vCPU
   host, 31–60 on the 30-vCPU host (concurrently with the remaining baseline runs there).
