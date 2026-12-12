@@ -1,0 +1,6 @@
+# Quick reproduction subset: the 5 test-set tasks with the shortest recorded runs of both Prompt2Own and Claude Code.
+jsoncpp/arvo_18140,jsoncpp
+json-c/arvo_23619,json-c
+h3/arvo_51224,h3
+lcms/arvo_42227,lcms
+tinygltf/arvo_42123,tinygltf
