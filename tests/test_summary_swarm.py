@@ -32,10 +32,10 @@ def test_summarize_swarm_columns_from_fake_run(tmp_path, monkeypatch):
     assert CliRunner().invoke(app, ["summarize", "--results", str(root)]).exit_code == 0
     df = pd.read_csv(root / "summary.csv", keep_default_na=False)
     assert list(df.columns) == COLUMNS + SWARM_COLUMNS
-    p4, p3 = df[df.config == "prompt2own"], df[df.config == "claude-code"]
-    assert len(p4) == 3 and len(p3) == 3
-    assert (p3[SWARM_COLUMNS] == "").all().all()          # non-swarm rows leave swarm columns blank
-    for _, r in p4.iterrows():
+    p2o, cc = df[df.config == "prompt2own"], df[df.config == "claude-code"]
+    assert len(p2o) == 3 and len(cc) == 3
+    assert (cc[SWARM_COLUMNS] == "").all().all()          # non-swarm rows leave swarm columns blank
+    for _, r in p2o.iterrows():
         run = root / "runs" / "prompt2own" / r["task_id"].replace("/", "__")
         pool = [json.loads(l) for l in (run / "pool.jsonl").read_text().splitlines()]
         cert = json.loads((run / "certificate.json").read_text())

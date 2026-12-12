@@ -9,7 +9,7 @@ def test_parallel_record_and_read_is_safe(tmp_path):
     b = Budget(tmp_path / "budget.json", 1000.0)
 
     def work(i):
-        b.record("p3" if i % 2 else "b1", 0.01)
+        b.record("prompt2own" if i % 2 else "claude-code", 0.01)
         return b.can_start(0.75), b.remaining()
 
     with ThreadPoolExecutor(max_workers=16) as ex:
@@ -17,5 +17,5 @@ def test_parallel_record_and_read_is_safe(tmp_path):
     assert all(ok for ok, _ in res)
     assert abs(b.spent() - 4.0) < 1e-6
     d = b._read()
-    assert abs(d["by_config"]["p3"] - 2.0) < 1e-6 and abs(d["by_config"]["b1"] - 2.0) < 1e-6
+    assert abs(d["by_config"]["prompt2own"] - 2.0) < 1e-6 and abs(d["by_config"]["claude-code"] - 2.0) < 1e-6
     assert not list(tmp_path.glob(".budget.json.*.tmp"))

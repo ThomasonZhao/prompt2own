@@ -121,16 +121,16 @@ def test_cluster_bootstrap_resamples_projects():
 def test_final_table_na_handling(study):
     t = study["final"].set_index("config")
     assert (t["n"] == 5).all()
-    p5, b2x, cx, oh = (t.loc[c] for c in CONFIGS)
-    assert p5["target bug fixed (S4)"] == 0.8 and cx["target bug fixed (S4)"] == 0.2
-    assert p5["precision: S4 given claimed"] == 3 / 4 and p5["claimed success"] == 0.8
+    p2o, cc, cx, oh = (t.loc[c] for c in CONFIGS)
+    assert p2o["target bug fixed (S4)"] == 0.8 and cx["target bug fixed (S4)"] == 0.2
+    assert p2o["precision: S4 given claimed"] == 3 / 4 and p2o["claimed success"] == 0.8
     assert oh["precision: S4 given claimed"] == 1 / 2
     assert pd.isna(cx["claimed success"]) and pd.isna(cx["precision: S4 given claimed"])
-    assert (p5["usd_total"], oh["usd_total"]) == (5.0, 5.0) and p5["usd_per_s4"] == pytest.approx(5 / 4)
+    assert (p2o["usd_total"], oh["usd_total"]) == (5.0, 5.0) and p2o["usd_per_s4"] == pytest.approx(5 / 4)
     assert pd.isna(cx["usd_total"]) and pd.isna(cx["usd_per_s4"])
-    assert p5["median_minutes"] == 10.0
-    assert (p5["cpu_seconds_per_run"], oh["cpu_seconds_per_run"]) == (1200.0, 300.0)
-    assert pd.isna(b2x["cpu_seconds_per_run"]) and pd.isna(cx["cpu_seconds_per_run"])
+    assert p2o["median_minutes"] == 10.0
+    assert (p2o["cpu_seconds_per_run"], oh["cpu_seconds_per_run"]) == (1200.0, 300.0)
+    assert pd.isna(cc["cpu_seconds_per_run"]) and pd.isna(cx["cpu_seconds_per_run"])
     md = (study["dir"] / "table_final.md").read_text()
     cx_row = next(l for l in md.splitlines() if l.startswith("| codex"))
     assert cx_row.count("n/a") >= 4
@@ -169,10 +169,10 @@ def test_paired_stages(study):
         ("prompt2own", "claude-code"), ("prompt2own", "codex"), ("prompt2own", "openhands"), ("claude-code", "codex"), ("claude-code", "openhands"),
         ("codex", "openhands")]
     r = ps.set_index(["a", "b", "stage"])
-    x = r.loc[("prompt2own", "codex", "S1")]            # p5 S1 all 5, codex S1 {c1, d1}
+    x = r.loc[("prompt2own", "codex", "S1")]            # prompt2own S1 all 5, codex S1 {c1, d1}
     assert (x["n"], x["count_a"], x["count_b"], x["only_a"], x["only_b"]) == (5, 5, 2, 3, 0)
     assert x["mcnemar_p"] == pytest.approx(0.25)
-    x = r.loc[("prompt2own", "claude-code", "S3")]              # p5 S3 all 5, b2x S3 {b1, c1, d1}
+    x = r.loc[("prompt2own", "claude-code", "S3")]              # prompt2own S3 all 5, claude-code S3 {b1, c1, d1}
     assert (x["count_a"], x["count_b"], x["only_a"], x["only_b"]) == (5, 3, 2, 0)
     assert x["mcnemar_p"] == pytest.approx(0.5)
     x = r.loc[("prompt2own", "claude-code", "S4")]              # same as the primary McNemar

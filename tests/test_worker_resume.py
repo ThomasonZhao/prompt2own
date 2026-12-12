@@ -1,4 +1,4 @@
-"""Worker session resume, put_file, swarm stages and the P4 config (no Docker, no Claude Code)."""
+"""Worker session resume, put_file, Prompt2Own session stages and config (no Docker, no Claude Code)."""
 import json
 import os
 import types

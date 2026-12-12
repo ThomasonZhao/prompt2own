@@ -1,4 +1,4 @@
-"""max_fuzz_checks and p5 parallel fuzzer replay."""
+"""max_fuzz_checks and parallel replay of fuzzer crash files."""
 import os
 import threading
 import time
