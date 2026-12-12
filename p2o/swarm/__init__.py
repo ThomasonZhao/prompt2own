@@ -1,1 +1,1 @@
-"""P4 swarm: crash pool, fuzzer lane, guards, orchestrator."""
+"""Prompt2Own: orchestrator, guards, verified crash pool, fuzzer, patch merge, certificate."""

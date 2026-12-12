@@ -14,8 +14,7 @@ COLUMNS = ["config", "task_id", "project", "seed", "status", "stop_reason", "fai
            "final_poc_guard_accept", "final_patch_guard_accept", "model", "provider",
            "prompt_hash", "config_hash", "claimed_poc", "claimed_patch", "stratum"]
 
-# P4 (mode swarm) only; appended to the CSV only when the results root holds a swarm run, so summaries
-# of b1/b2/p3 stay byte-identical.
+# Prompt2Own (mode swarm) only; appended to the CSV only when the results root holds a swarm run.
 SWARM_COLUMNS = ["n_crashes", "crash_sources", "fixed_source", "n_certified", "discover_rounds",
                  "repair_sessions"]
 

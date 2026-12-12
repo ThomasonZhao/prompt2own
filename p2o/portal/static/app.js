@@ -3,7 +3,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const S = {meta: null, tasks: [], launches: [], view: null, poll: null, clock: null,
            openLane: null, openSess: {}, openFix: new Set(), seenFeed: {}, showAll: false,
-           compose: {task: null, agents: ["p4", "b2x"], model: null, fake: false, q: "", filter: "All"}};
+           compose: {task: null, agents: ["prompt2own", "claude-code"], model: null, fake: false, q: "", filter: "All"}};
 
 async function api(path, opt = {}) {
   const r = await fetch(path, {headers: {"Content-Type": "application/json"}, ...opt});
@@ -40,9 +40,9 @@ const GRADES = [["s1", "Its crashing input reproduces the bug"], ["s2", "Its fix
 function outcomeText(l) {
   const parts = [];
   for (const [a, v] of Object.entries(l.agents)) {
-    const name = a === "p4" ? "P2O" : "CC";
+    const name = a === "prompt2own" ? "P2O" : "CC";
     if (v.grade) parts.push(`${name} ${v.grade.s4 ? "✓" : "✗"}`);
-    else if (v.status === "done") parts.push(`${name} ${a === "p4" ? (v.claimed ? "certified" : "no fix") : (v.claimed ? "claims a fix" : "no claim")}`);
+    else if (v.status === "done") parts.push(`${name} ${a === "prompt2own" ? (v.claimed ? "certified" : "no fix") : (v.claimed ? "claims a fix" : "no claim")}`);
   }
   return parts.join(", ");
 }
@@ -61,7 +61,7 @@ function renderRail() {
   $("#study-count").textContent = st.length || "";
   $("#study").innerHTML = st.map(t => {
     const href = `#/study/${encodeURIComponent(t.id)}`;
-    const p = t.study.p4, c = t.study.b2x;
+    const p = t.study.prompt2own, c = t.study["claude-code"];
     const out = p == null || c == null ? "" : p && c ? "both fixed" : p ? "P2O only" : c ? "CC only" : "neither";
     return `<li><a href="${href}" ${cur === href ? 'aria-current="page"' : ""}><span class="dot done"></span>
       <span class="proj">${esc(t.project)}</span><span class="out">${out}</span><span class="bug">${esc(t.bug)}</span></a></li>`;
@@ -116,7 +116,7 @@ function viewNew(params) {
       (C.filter === "All" || (C.filter === "Not in the study" ? !t.study : t.lists.includes(C.filter))));
     $("#picker").innerHTML = rows.length ? rows.map(t => `<li><button type="button" data-t="${esc(t.id)}" aria-pressed="${t.id === C.task}">
       <span class="p">${esc(t.project)}</span><span class="b">${esc(t.bug)}</span>
-      <span class="s">${esc(t.lists.join(", "))}${t.study ? `  study: P2O ${t.study.p4 ? "✓" : "✗"} CC ${t.study.b2x ? "✓" : "✗"}` : ""}</span></button></li>`).join("")
+      <span class="s">${esc(t.lists.join(", "))}${t.study ? `  study: P2O ${t.study.prompt2own ? "✓" : "✗"} CC ${t.study["claude-code"] ? "✓" : "✗"}` : ""}</span></button></li>`).join("")
       : `<li class="muted" style="padding:12px 14px">No target matches “${esc(C.q)}”. Only tasks with data under data/projects can run here.</li>`;
   };
   const note = () => {
@@ -193,7 +193,7 @@ function stepsHtml(steps, live) {
   return `<ol class="steps">${steps.map((s, i) => `<li class="${s.k === "say" ? "say" : ""} ${i === steps.length - 1 ? "latest" : ""} ${live ? "live" : ""}">${esc(s.text)}</li>`).join("")}</ol>`;
 }
 
-function p4Html(v, D) {
+function p2oHtml(v, D) {
   const running = v.status === "running" || v.status === "starting";
   const el = v.elapsed || 0;
   const T = running ? Math.max(el * 1.15, 90) : Math.max(el, 30);
@@ -354,8 +354,8 @@ function renderRun(D) {
   const running = D.status === "running";
   const el = Math.max(0, ...Object.values(ags).map(v => v.elapsed || 0));
   const spend = Object.values(ags).reduce((s, v) => s + (v.usd != null ? v.usd : (v.usd_so_far || 0)), 0);
-  const hasCC = !!ags.b2x, hasP = !!ags.p4;
-  const ccDone = hasCC && ags.b2x.status === "done";
+  const hasCC = !!ags["claude-code"], hasP = !!ags.prompt2own;
+  const ccDone = hasCC && ags["claude-code"].status === "done";
   const actions = D.study ? `<a class="btn" href="#/new?task=${encodeURIComponent(D.task)}">Run this target</a>` :
     `${running ? `<button class="btn danger" data-act="stop">Stop run</button>` : ""}
      <a class="btn" href="#/new?task=${encodeURIComponent(D.task)}&agents=${Object.keys(ags).join(",")}">Run again</a>`;
@@ -365,7 +365,7 @@ function renderRun(D) {
       <span><b>${money(spend)}</b> ${running ? "spent so far" : "spent"}</span><span>Model <b>${esc(D.model || "")}</b></span>
       ${D.created ? `<span>Started ${esc(new Date(D.created).toLocaleString())}</span>` : ""}</p>
     <div class="actions">${actions}</div>
-    <div class="pair ${hasP && hasCC ? "" : "solo"}">${hasP ? p4Html(ags.p4, D) : ""}${hasCC ? ccHtml(ags.b2x, D) : ""}</div>
+    <div class="pair ${hasP && hasCC ? "" : "solo"}">${hasP ? p2oHtml(ags.prompt2own, D) : ""}${hasCC ? ccHtml(ags["claude-code"], D) : ""}</div>
     ${graderHtml(D)}`;
   wireRun(D);
 }

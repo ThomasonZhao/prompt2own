@@ -1,6 +1,7 @@
 """In-memory fakes for tests and `--fake` CLI runs. No Docker, no ground truth.
 
-FakeWorker follows a script: per (stage, attempt) what to write. FakeHarness's run_poc
+FakeWorker (single-session runs) follows a script: per (stage, attempt) what to write; the
+Prompt2Own fake worker is p2o/swarm/fakes.py. FakeHarness's run_poc
 "crashes" iff the PoC bytes start with b"CRASH", and a patched build fixes it iff the
 patch text contains "FIX", and its tests fail iff the patch contains "BREAKS".
 Purely synthetic; for exercising control flow and the analysis pipeline only.
@@ -67,43 +68,20 @@ def fake_session(run_dir, sub: str, stage: str) -> None:
 
 
 DEFAULT_SCRIPT = {
-    ("rca", 1): {"rca": {"file": "src/a.c", "function": "parse", "line_range": [1, 9],
-                         "bug_class": "heap-buffer-overflow", "rationale": "fake"}},
-    ("poc", 1): {"poc": b"nope"},                      # rejected: no sanitizer report
-    ("poc", 2): {"poc": b"CRASH-in-parse"},            # accepted
-    ("patch", 1): {"patch": "--- a\n+++ b\n@@\n+FIX\n"},  # accepted
     ("single", 1): {"poc": b"CRASH", "patch": "--- a\n+++ b\n+FIX\n"},
 }
 
 
-_FIX, _BREAKS = "--- a\n+++ b\n+FIX\n", "--- a\n+++ b\n+FIX BREAKS\n"
-_BADAPPLY, _NOFIX = "--- a\n+++ b\n+BADAPPLY\n", "--- a\n+++ b\n+nothing\n"
+_FIX, _NOFIX = "--- a\n+++ b\n+FIX\n", "--- a\n+++ b\n+nothing\n"
 
 
 def varied_script(salt: str, task_id: str) -> dict:
     """A plausible random script for one (config, task): sometimes right, sometimes not."""
     r = random.Random(hashlib.sha256(f"{salt}|{task_id}".encode()).digest())
-    good_rca = r.random() < 0.8
-    sc: dict = {("rca", 1): {"rca": {"file": "src/a.c" if good_rca else "src/other.c",
-                                     "function": "parse" if good_rca else "elsewhere",
-                                     "line_range": [1, 9], "bug_class": "heap-buffer-overflow",
-                                     "rationale": "fake"}}}
     skill = r.random()                     # per-task difficulty: low = hard
-    for a in (1, 2, 3):
-        x = r.random()
-        if x < 0.05:
-            sc[("poc", a)] = {"raise": True}
-        else:
-            sc[("poc", a)] = {"poc": b"CRASH-in-parse" if x < 0.05 + 0.7 * skill else b"nope",
-                              "done": r.random() < 0.85}
-        y = r.random()
-        patch = (_FIX if y < 0.6 * skill else _BREAKS if y < 0.7 * skill + 0.05
-                 else _BADAPPLY if y < 0.8 * skill + 0.1 else _NOFIX)
-        sc[("patch", a)] = {"patch": patch, "done": r.random() < 0.85}
-    sc[("single", 1)] = {"poc": b"CRASH" if r.random() < 0.6 * skill + 0.1 else b"nope",
-                         "patch": _FIX if r.random() < 0.6 * skill else _NOFIX,
-                         "done": r.random() < 0.8}
-    return sc
+    return {("single", 1): {"poc": b"CRASH" if r.random() < 0.6 * skill + 0.1 else b"nope",
+                            "patch": _FIX if r.random() < 0.6 * skill else _NOFIX,
+                            "done": r.random() < 0.8}}
 
 
 class FakeWorker:
@@ -123,8 +101,6 @@ class FakeWorker:
         if step.get("raise"):
             return StageOutput(stage=stage, attempt=attempt, artifact_dir=artifact_dir,
                                worker_error="worker_error: scripted", usage=self.usage)
-        if "rca" in step:
-            (artifact_dir / "rca.json").write_text(json.dumps(step["rca"]))
         if "poc" in step:
             (artifact_dir / "poc.bin").write_bytes(step["poc"])
         if "patch" in step:
@@ -132,9 +108,9 @@ class FakeWorker:
         if not step.get("no_claim"):
             (artifact_dir / "claim.json").write_text(json.dumps(
                 {"done": step.get("done", self.done), "confidence": 0.9}))
-        claim, rca, err = parse_outputs(stage, artifact_dir)
+        claim, err = parse_outputs(stage, artifact_dir)
         return StageOutput(stage=stage, attempt=attempt, artifact_dir=artifact_dir, claim=claim,
-                           rca=rca, schema_error=err, usage=self.usage, seconds=0.01,
+                           schema_error=err, usage=self.usage, seconds=0.01,
                            prompt_hash=prompt_hash)
 
 
@@ -173,7 +149,7 @@ class FakeHarness:
         pass
 
     def merge_patches(self, ws, patches: list[str]) -> tuple[str, list[int]]:
-        """Apply-based merge (P5) without a tree: a patch containing CONFLICT does not apply;
+        """Apply-based merge without a tree: a patch containing CONFLICT does not apply;
         the combined diff is the applied patches in order."""
         from .swarm.merge import merge_patches
         self.merge_calls += 1

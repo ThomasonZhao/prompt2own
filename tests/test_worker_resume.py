@@ -87,29 +87,27 @@ def test_put_file(tmp_path, monkeypatch):
     assert "chown agent:agent /src/seed.bin" in cap["sh"]
 
 
-def test_load_p4_config(monkeypatch):
+def test_load_prompt2own_config(monkeypatch):
     monkeypatch.chdir(ROOT)
-    cfg = load_config("configs/p4.yaml")
-    assert cfg.id == "p4"
+    cfg = load_config("configs/prompt2own.yaml")
+    assert cfg.id == "prompt2own"
     assert cfg.mode == "swarm"
     assert cfg.swarm.lanes == ["entry", "hotspot"]
-    assert cfg.swarm.max_repairs == 3 and cfg.swarm.mutate is False
+    assert cfg.swarm.max_repairs == 6
     assert cfg.caps.max_usd == 2.0
     assert cfg.caps.wall_minutes == 75
-    assert cfg.prices == load_config("configs/b2.yaml").prices
+    assert cfg.prices == load_config("configs/claude-code.yaml").prices
 
 
-def test_old_configs_still_load(monkeypatch):
+def test_swarm_defaults_are_the_frozen_system(monkeypatch):
     monkeypatch.chdir(ROOT)
-    for p in ("configs/b2.yaml", "configs/p3.yaml"):
-        cfg = load_config(p)
-        assert cfg.mode in ("stage_graph", "single_session")
-        assert cfg.swarm.lanes == ["entry", "hotspot"]   # default, unused
+    from p2o.config import SwarmCfg
+    assert load_config("configs/prompt2own.yaml").swarm == SwarmCfg()
 
 
-@pytest.mark.parametrize("stage", [Stage.DISCOVER, Stage.REPAIR, Stage.MUTATE])
+@pytest.mark.parametrize("stage", [Stage.DISCOVER, Stage.REPAIR])
 def test_parse_outputs_swarm_stages(tmp_path, stage):
-    assert parse_outputs(stage, tmp_path) == (None, None, None)
+    assert parse_outputs(stage, tmp_path) == (None, None)
 
 
 class _RecHarness:
@@ -131,7 +129,7 @@ def test_worker_run_resume_and_sub(tmp_path, monkeypatch):
     monkeypatch.chdir(ROOT)
     monkeypatch.setenv("OPENROUTER_API_KEY", "k")
     from p2o.worker import ClaudeCodeWorker
-    cfg = load_config("configs/p4.yaml")
+    cfg = load_config("configs/prompt2own.yaml")
     h = _RecHarness()
     w = ClaudeCodeWorker(h, cfg)
     ws = _ws(tmp_path)

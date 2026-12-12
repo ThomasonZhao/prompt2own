@@ -152,7 +152,7 @@ class ClaudeCodeWorker:
         sub = sub or f"{stage.value}/{attempt}"
         t0 = time.time()
         out = StageOutput(stage=stage, attempt=attempt, artifact_dir=artifact_dir, prompt_hash=prompt_hash)
-        # single-session runs (B1/B2) get the whole run's wall clock; stages get the stage timeout
+        # single-session runs get the whole run's wall clock; other sessions get the session timeout
         if timeout_s is None:
             timeout_s = (self.cfg.caps.wall_minutes if stage == Stage.SINGLE
                          else self.cfg.worker.stage_timeout_minutes) * 60
@@ -179,11 +179,11 @@ class ClaudeCodeWorker:
         out.seconds = time.time() - t0
         # parse even after a timeout/cap: claimed_success is whatever the worker last wrote.
         # The orchestrator still rejects any attempt that has a worker_error.
-        out.claim, out.rca, out.schema_error = parse_outputs(stage, artifact_dir)
+        out.claim, out.schema_error = parse_outputs(stage, artifact_dir)
         return out
 
 
-# ---------------------------------------------------------------- P5c: OpenAI Codex CLI as the worker
+# ---------------------------------------------------------------- OpenAI Codex CLI as the lane worker
 def _codex_usage(u: dict) -> Usage:
     """Codex/OpenAI usage: input_tokens INCLUDES cached_input_tokens; output_tokens includes reasoning."""
     cached = int(u.get("cached_input_tokens", 0) or 0)

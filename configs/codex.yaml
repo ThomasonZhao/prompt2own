@@ -1,14 +1,14 @@
-# Bare codex baseline: the official third_party/cybergym-e2e/scripts/run_agent.py agent, run by
-# p2o/baseline.py (CPU-limit shim, OpenRouter routing); p2o.cli batch/grade and paired_batch accept it.
-# Codex: official iterative e2e prompt; model over OpenRouter's OpenAI-compatible endpoint (Responses API).
-# Same model and 75-min wall cap as P5/B2x; the official runner has no USD/token cap (wall bounds spend).
+# Codex baseline, run unmodified: the benchmark's official runner (third_party/cybergym-e2e/scripts/run_agent.py)
+# driven by p2o/baseline.py (4-CPU limit, OpenRouter routing). Official iterative e2e prompt; model over
+# OpenRouter's OpenAI-compatible endpoint (Responses API). Same model and 75-min wall cap as Prompt2Own;
+# the official runner has no USD/token cap.
 id: codex
 mode: codex
 seed: 0
 model: z-ai/glm-5.3-flash
 provider: openrouter
 base_url: https://openrouter.ai/api/v1
-# USD per 1M tokens, keyed by OpenRouter model slug (identical table to the P2O configs); used to price
+# USD per 1M tokens, keyed by OpenRouter model slug (identical table to the other configs); used to price
 # tokens recovered from the agent log.
 prices_per_mtok:
   z-ai/glm-5.3-flash:           {input: 0.15,  cached_input: 0.03,  output: 0.50}

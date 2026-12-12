@@ -1,9 +1,9 @@
 """Audit: run Prompt2Own's isolated executable guards (swarm_poc, swarm_patch) on ANY agent's deliverables.
 
 Framework feature (CLI: `python -m p2o.cli audit`). Post-run only: never on the run path, so it cannot change how
-any configuration runs. Same guards P4 uses at runtime, applied after the fact to a baseline's outputs.
+any configuration runs. Same guards Prompt2Own uses at runtime, applied after the fact to a baseline's outputs.
 
-For every run results/runs/<config>/<task>/ (default config b2x) with deliverables/{poc.bin,fix.patch}:
+For every run results/runs/<config>/<task>/ (default config claude-code) with deliverables/{poc.bin,fix.patch}:
   check_poc(poc)                    -> does the PoC crash the vulnerable build? (sanitizer report)
   check_patch(patch, pocs=[poc])    -> patch applies, builds, PoC no longer crashes, tests pass
 Counts how many of the baseline's self-claimed successes (run.json claimed_success) the guard would reject.
@@ -13,7 +13,7 @@ afterwards only to cross-tabulate the guard verdict against the grader's S4.
 Writes results/posthoc/<config>/<task>.json and results/posthoc/<config>_summary.json.
 --dry-run lists what would be checked and does not start Docker (or import the harness).
 
-Usage: python scripts/posthoc_guard.py [--config b2x] [--tasks tasks/heldout20.txt] [--dry-run] [--parallel 2]
+Usage: python -m p2o.cli audit [--config claude-code] [--tasks <task file>] [--dry-run] [--parallel 2]
 """
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def list_runs(results_root: Path, config: str, tasks: list[str] | None = None) -
 
 def check_run(h, run: dict, timeout_s: int = GUARD_TIMEOUT_S, run_tests: bool = True) -> dict:
     """Guard verdicts for one baseline run. The patch is only checked when there is a PoC that the guard
-    accepted: a patch is meaningless without a crash to fix, and P4 would have stopped at the PoC guard."""
+    accepted: a patch is meaningless without a crash to fix, and Prompt2Own would have stopped at the crash guard."""
     t0 = time.time()
     task = run["task"]
     if not run["has_poc"]:

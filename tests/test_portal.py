@@ -41,14 +41,14 @@ def _wait(portal, lid, timeout=60):
 def test_fake_launch_end_to_end(repo):
     p = Portal(repo, max_active=2)
     assert [t["id"] for t in p.tasks()] == [TASK]
-    rec = p.launch(TASK, ["p4", "b2x"], None, fake=True)
+    rec = p.launch(TASK, ["prompt2own", "claude-code"], None, fake=True)
     st = _wait(p, rec["id"])
     assert st["status"] == "done" and not st["study"]
-    p4, cc = st["agents"]["p4"], st["agents"]["b2x"]
-    assert p4["status"] == "done" and cc["status"] == "done"
-    assert p4["mode"] == "swarm" and p4["lanes"] and p4["feed"]
-    assert p4["certificate"] is not None
-    assert all((repo / "results/portal" / rec["id"] / "runs" / a).is_dir() for a in ("p4", "b2x"))
+    p2o, cc = st["agents"]["prompt2own"], st["agents"]["claude-code"]
+    assert p2o["status"] == "done" and cc["status"] == "done"
+    assert p2o["mode"] == "swarm" and p2o["lanes"] and p2o["feed"]
+    assert p2o["certificate"] is not None
+    assert all((repo / "results/portal" / rec["id"] / "runs" / a).is_dir() for a in ("prompt2own", "claude-code"))
     assert not (repo / "results" / "runs").exists()          # never writes into study results
     assert p.launches()[0]["id"] == rec["id"]
 
@@ -56,13 +56,13 @@ def test_fake_launch_end_to_end(repo):
 def test_stop_is_cooperative(repo, monkeypatch):
     monkeypatch.setenv("P2O_FAKE_PACE", "3")       # each fake session takes 3 s
     p = Portal(repo)
-    rec = p.launch(TASK, ["p4", "b2x"], None, fake=True)
+    rec = p.launch(TASK, ["prompt2own", "claude-code"], None, fake=True)
     time.sleep(1.5)
     assert p.launch_state(rec["id"])["status"] == "running"
     p.stop(rec["id"])
     st = _wait(p, rec["id"], timeout=30)
     assert st["status"] == "stopped"
-    for a in ("p4", "b2x"):
+    for a in ("prompt2own", "claude-code"):
         run = json.loads((repo / "results/portal" / rec["id"] / "runs" / a / "demo__fake_1/run.json").read_text())
         assert run["stop_reason"] == "stopped_by_user", (a, run["stop_reason"])
         assert st["agents"][a]["status"] == "stopped"
@@ -71,11 +71,11 @@ def test_stop_is_cooperative(repo, monkeypatch):
 def test_launch_validation(repo):
     p = Portal(repo)
     with pytest.raises(ValueError):
-        p.launch("../../etc", ["p4"], None, fake=True)
+        p.launch("../../etc", ["prompt2own"], None, fake=True)
     with pytest.raises(ValueError):
         p.launch(TASK, [], None, fake=True)
     with pytest.raises(ValueError):
-        p.launch(TASK, ["p4"], "not/a-model", fake=True)
+        p.launch(TASK, ["prompt2own"], "not/a-model", fake=True)
     with pytest.raises(KeyError):
         p.launch_state("../x")
 

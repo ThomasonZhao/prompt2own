@@ -1,5 +1,0 @@
-{"config": "b2x", "guard": "swarm_poc + swarm_patch (pocs=[poc])", "n_checked": 34, "n_claimed": 18,
- "n_claimed_guard_accepts": 18, "n_claimed_guard_rejects": 0, "claimed_reject_rate": 0.0, "reject_reasons": {},
- "n_unclaimed": 16, "n_unclaimed_guard_accepts": 3,
- "vs_grader_among_claimed": {"n_graded": 18, "guard_accept_and_s4": 8, "guard_accept_not_s4": 10,
-                             "guard_reject_and_s4": 0, "guard_reject_not_s4": 0}}

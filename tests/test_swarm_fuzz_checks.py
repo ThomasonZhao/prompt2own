@@ -44,12 +44,11 @@ def _fuzz(n):
     return fn
 
 
-@pytest.mark.parametrize("triage,parallel", [("p4", False), ("p5", True)])
-def test_max_fuzz_checks_and_parallel(tmp_path, monkeypatch, triage, parallel):
+
+def test_max_fuzz_checks_and_parallel(tmp_path, monkeypatch):
     monkeypatch.chdir(ROOT)
-    cfg = load_config("configs/p4.yaml")
+    cfg = load_config("configs/prompt2own.yaml")
     cfg.swarm.max_fuzz_checks = 6
-    cfg.swarm.triage = triage
     h = ThreadHarness()
     orch = SwarmOrchestrator(cfg, h, FakeSwarmWorker(), tmp_path / "results", Budget(tmp_path / "b.json", 150.0),
                              fuzz_fn=_fuzz(20))
@@ -57,4 +56,4 @@ def test_max_fuzz_checks_and_parallel(tmp_path, monkeypatch, triage, parallel):
     ev = read_jsonl(orch.run_dir(T) / "events.jsonl")
     fuzzed = [e for e in ev if e["event"] == "poc_verdict" and e.get("source") == "fuzzer"]
     assert len(fuzzed) == 6
-    assert (len(h.fuzz_threads) > 1) == parallel
+    assert len(h.fuzz_threads) > 1          # fuzzer crash files are replayed in parallel

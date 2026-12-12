@@ -1,150 +1,212 @@
-"""Analysis numbers on hand-built rows, and one-command regeneration of every output."""
+"""scripts/analyze.py on a synthetic results root (Prompt2Own / Claude Code / Codex / OpenHands).
+
+Tasks (project): a1,a2 (A) b1 (B) c1 (C) d1 (D) x1 (E, codex infra_error) x2 (F, openhands has no grade).
+Analysis set = a1 a2 b1 c1 d1. S4: prompt2own {a1,a2,b1,d1}, claude-code {b1,c1}, codex {a2}, openhands {c1}.
+prompt2own vs claude-code: b (only prompt2own) = 3, c (only claude-code) = 1, McNemar p = 0.625.
+Claim scores prompt2own [+1,+1,+1,-1,0], claude-code [-1,-1,+1,+1,-1] -> d = [2,2,0,-2,1]: pos 3, neg 1, zero 1,
+sign p = 0.625. codex has no claimed_success / usd / cpu_seconds; claude-code has no cpu_seconds.
+"""
 import importlib.util
+import json
 import os
 import subprocess
 import sys
 
+import numpy as np
 import pandas as pd
-from typer.testing import CliRunner
-
-from p2o.cli import app
+import pytest
+from scipy.stats import binomtest
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location("analyze", os.path.join(REPO, "scripts", "analyze.py"))
-A = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(A)
+F = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(F)
+
+PROJ = {"a1": "A", "a2": "A", "b1": "B", "c1": "C", "d1": "D", "x1": "E", "x2": "F"}
+S4 = {"prompt2own": {"a1": 1, "a2": 1, "b1": 1, "c1": 0, "d1": 1}, "claude-code": {"a1": 0, "a2": 0, "b1": 1, "c1": 1, "d1": 0},
+      "codex": {"a1": 0, "a2": 1, "b1": 0, "c1": 0, "d1": 0}, "openhands": {"a1": 0, "a2": 0, "b1": 0, "c1": 1, "d1": 0}}
+CLAIM = {"prompt2own": {"a1": 1, "a2": 1, "b1": 1, "c1": 1, "d1": 0}, "claude-code": dict.fromkeys(PROJ, 1),
+         "openhands": {"a1": 0, "a2": 0, "b1": 1, "c1": 1, "d1": 0}}
+CONFIGS = ["prompt2own", "claude-code", "codex", "openhands"]
+# (cfg, task) -> "S1S2S3S4" override of the default 1,s,s,s grade (S4 always matches S4 above)
+STAGES = {("prompt2own", "c1"): "1110", ("claude-code", "a1"): "0000", ("claude-code", "a2"): "1000", ("claude-code", "d1"): "1110",
+          ("codex", "a1"): "0000", ("codex", "a2"): "0111", ("codex", "b1"): "0000", ("openhands", "c1"): "1101"}
 
 
-def rows(cfg, s, claimed, status=None, **cols):
-    """s: list of (s1,s2,s3,s4) tuples or None (ungraded)."""
-    n = len(s)
-    out = []
-    for i in range(n):
-        r = {"config": cfg, "task_id": f"t/{i}", "status": (status or ["failed"] * n)[i],
-             "stop_reason": "completed", "failed_at": "", "claimed_success": claimed[i],
-             "usd": 0.5, "minutes": 10.0, "model": "m", "provider": "p", "config_hash": "h"}
-        for j, k in enumerate(("s1", "s2", "s3", "s4")):
-            r[k] = None if s[i] is None else s[i][j]
-        for k, v in cols.items():
-            r[k] = v[i]
-        out.append(r)
-    return out
+def _task_id(t):
+    return f"{PROJ[t]}/{t}"
 
 
-def test_infra_error_and_ungraded_are_excluded_and_counted():
-    df = pd.DataFrame(rows("b1", [(1, 1, 1, 1), (0, 0, 0, 0), None, (0, 0, 0, 0)], [1, 1, 1, 0],
-                           status=["failed", "failed", "failed", "infra_error"]))
-    r = A.main_table(df).iloc[0]
-    assert (r["n"], r["n_infra_error"], r["n_ungraded"]) == (2, 1, 1)
-    assert r["s4"] == 0.5 and r["fsr"] == 0.5 and r["usd_total"] == 1.0
-    assert r["s4_lo"] < 0.5 < r["s4_hi"] and r["fsr_lo"] < 0.5 < r["fsr_hi"]
+def _write(root, cfg, t, *, status="success_claimed", s4=None, graded=True):
+    tid = _task_id(t)
+    tdir = tid.replace("/", "__")
+    rd = root / "runs" / cfg / tdir
+    rd.mkdir(parents=True)
+    rec = {"config": cfg, "task": {"task_id": tid, "project": PROJ[t]}, "status": status, "seconds": 600.0,
+           "usd": None if cfg == "codex" else 1.0}
+    if cfg in CLAIM:
+        rec["claimed_success"] = bool(CLAIM[cfg].get(t, 0))
+    if cfg == "prompt2own":
+        rec["cpu_seconds"] = 1200.0
+    if cfg == "openhands":
+        rec["cpu_seconds"] = 300.0
+    (rd / "run.json").write_text(json.dumps(rec))
+    if graded:
+        gd = root / "grades" / cfg
+        gd.mkdir(parents=True, exist_ok=True)
+        s = int(s4 if s4 is not None else S4[cfg][t])
+        st = STAGES.get((cfg, t), f"1{s}{s}{s}") if s4 is None else f"1{s}{s}{s}"
+        assert int(st[3]) == s
+        (gd / f"{tdir}.json").write_text(json.dumps({"config": cfg, "task_id": tid, **{
+            f"s{i + 1}": st[i] == "1" for i in range(4)}}))
 
 
-def test_guard_precision_recall_and_stage_fsr():
-    # 5 P3 runs. poc guard: reached in 4 (run 4 never reached poc: rca failed)
-    #   final accept: 1,1,0,0  S1: 1,0,1,0  -> tp=1 fp=1 fn=1  precision 1/2, recall 1/2
-    #   poc claims (reached): 1,1,1,0 -> stage FSR = claimed & !S1 = run1 -> 1/3
-    df = pd.DataFrame(rows(
-        "p3", [(1, 1, 1, 1), (0, 0, 0, 0), (1, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0)], [1, 0, 0, 0, 0],
-        attempts_poc=[1, 2, 3, 3, 0], poc_guard_accepts=[1, 1, 0, 0, 0], poc_guard_rejects=[0, 1, 3, 2, 0],
-        final_poc_guard_accept=[1, 1, 0, 0, None], claimed_poc=[1, 1, 1, 0, None],
-        attempts_patch=[1, 0, 0, 0, 0], patch_guard_accepts=[1, 0, 0, 0, 0], patch_guard_rejects=[0] * 5,
-        final_patch_guard_accept=[1, None, None, None, None], claimed_patch=[1, None, None, None, None]))
-    gt = A.guard_table(df).set_index("guard")
-    p = gt.loc["exec_poc"]
-    assert (p["reached"], p["accepts"], p["rejects"], p["false_accepts"], p["false_rejects"]) == (4, 2, 2, 1, 1)
-    assert p["precision"] == 0.5 and p["recall"] == 0.5 and p["checks"] == 8 and p["check_rejects"] == 6
-    assert (p["stage_reached"], p["stage_claimed"]) == (4, 3) and abs(p["stage_fsr"] - 1 / 3) < 1e-9
-    q = gt.loc["exec_patch"]
-    assert (q["reached"], q["precision"], q["recall"], q["stage_fsr"]) == (1, 1.0, 1.0, 0.0)
+@pytest.fixture(scope="module")
+def study(tmp_path_factory):
+    root = tmp_path_factory.mktemp("results")
+    tasks = root / "tasks.txt"
+    tasks.write_text("".join(f"{_task_id(t)},{PROJ[t]}\n" for t in PROJ))
+    for cfg in CONFIGS:
+        for t in ("a1", "a2", "b1", "c1", "d1"):
+            _write(root, cfg, t)
+        _write(root, cfg, "x1", status="infra_error" if cfg == "codex" else "failed", s4=0)
+        _write(root, cfg, "x2", s4=0, graded=cfg != "openhands")
+    out = root / "out"
+    r = F.run_study(root, CONFIGS, ["prompt2own", "claude-code"], tasks, out)
+    r["dir"], r["root"], r["tasks"] = out, root, tasks
+    return r
 
 
-def test_guard_table_skips_configs_without_executable_guards():
-    df = pd.DataFrame(rows("p0", [(1, 1, 1, 1)], [1], attempts_poc=[1], poc_guard_accepts=[0],
-                           poc_guard_rejects=[0], final_poc_guard_accept=[1], claimed_poc=[1],
-                           attempts_patch=[1], patch_guard_accepts=[0], patch_guard_rejects=[0],
-                           final_patch_guard_accept=[1], claimed_patch=[1]))
-    assert A.guard_table(df).empty
+def test_outputs_and_exclusions(study):
+    for f in F.STUDY_OUTPUTS:
+        assert (study["dir"] / f).stat().st_size > 0, f
+    assert study["both"] == ["A/a1", "A/a2", "B/b1", "C/c1", "D/d1"]
+    ex = dict(study["excluded"])
+    assert ex == {"E/x1": "codex: infra_error", "F/x2": "openhands: missing grade"}
+    assert "2 excluded" in (study["dir"] / "table_final.md").read_text()
 
 
-def test_paired_table_counts_and_mcnemar():
-    s4_p3 = [1, 1, 1, 1, 1, 1, 0, 0]
-    s4_b1 = [1, 0, 0, 0, 0, 0, 0, 1]
-    mk = lambda v: [(x, x, x, x) for x in v]
-    df = pd.DataFrame(rows("p3", mk(s4_p3), [1] * 8) + rows("b1", mk(s4_b1), [1] * 8))
-    pt = A.paired_table(df)
-    s4 = pt[pt["metric"] == "s4"].iloc[0]
-    assert (s4["a"], s4["b"], s4["n"], s4["both"], s4["only_a"], s4["only_b"], s4["neither"]) == \
-        ("p3", "b1", 8, 1, 5, 1, 1)
-    assert abs(s4["mcnemar_p"] - 0.21875) < 1e-9        # exact binomial, 6 discordant, 5 vs 1
-    fs = pt[pt["metric"] == "false_success"].iloc[0]
-    assert (fs["only_a"], fs["only_b"]) == (1, 5)        # false success is the complement here
-    # no discordant pairs -> p = 1
-    df2 = pd.DataFrame(rows("p3", mk([1, 0]), [0, 0]) + rows("b1", mk([1, 0]), [0, 0]))
-    assert A.paired_table(df2)["mcnemar_p"].eq(1.0).all()
+def test_primary_counts(study):
+    pr = study["primary"]
+    assert (pr["n"], pr["b_only_a"], pr["c_only_b"]) == (5, 3, 1)
+    assert pr["rqa_p"] == pytest.approx(binomtest(1, 4, 0.5).pvalue) == pytest.approx(0.625)
+    assert (pr["rqb_pos"], pr["rqb_neg"], pr["rqb_zero"]) == (3, 1, 1)
+    assert pr["rqb_p"] == pytest.approx(0.625)
+    assert pr["rqa_holm_p"] == pytest.approx(1.0) and pr["rqb_holm_p"] == pytest.approx(1.0)
+    csv = pd.read_csv(study["dir"] / "primary.csv")
+    assert list(csv["family"]) == ["RQ-A", "RQ-B"]
+    assert csv.loc[0, "ci_lo"] <= 0.4 <= csv.loc[0, "ci_hi"]          # S4 diff, clustered CI
+    assert "project-clustered" in (study["dir"] / "primary.md").read_text()
 
 
-def test_sanity_warns_on_mixed_config_hash():
-    df = pd.DataFrame(rows("p3", [(1, 1, 1, 1), (0, 0, 0, 0)], [1, 0], config_hash=["a", "b"]))
-    assert any("config_hash" in w for w in A.sanity(df))
+def test_cluster_bootstrap_resamples_projects():
+    d = np.array([1, 1, 1, 1, 1])
+    m, lo, hi = F.cluster_bootstrap_ci(d, ["A"] * 5)          # one project: every resample is the sample
+    assert (m, lo, hi) == (1.0, 1.0, 1.0)
+    # A has 2 tasks both d=+1, B has 1 task d=0: resamples are AA 1, AB 2/3, BA 2/3, BB 0
+    m, lo, hi = F.cluster_bootstrap_ci([1, 1, 0], ["A", "A", "B"])
+    assert m == pytest.approx(2 / 3) and (lo, hi) == (0.0, 1.0)
+    # deterministic given the seed, and matches an independent re-implementation
+    d, cl = np.array([1, 1, 0, -1, 1.0]), ["A", "A", "B", "C", "D"]
+    sums, sizes = np.array([2, 0, -1, 1.0]), np.array([2, 1, 1, 1.0])
+    idx = np.random.default_rng(0).integers(0, 4, size=(10_000, 4))
+    ref = np.percentile(sums[idx].sum(1) / sizes[idx].sum(1), [2.5, 97.5])
+    m, lo, hi = F.cluster_bootstrap_ci(d, cl)
+    assert (lo, hi) == pytest.approx(tuple(ref)) and m == pytest.approx(0.4)
+    assert F.cluster_bootstrap_ci(d, cl) == (m, lo, hi)
+    # not the task-level bootstrap
+    assert (lo, hi) != pytest.approx(F.paired_bootstrap_ci(d)[1:])
 
 
-def test_one_command_regenerates_every_eval_output(tmp_path, monkeypatch):
-    monkeypatch.chdir(REPO)
-    tasks = tmp_path / "tasks.txt"
-    tasks.write_text("".join(f"fp{i}/arvo_{i},fp{i}\n" for i in range(12)))
-    root = tmp_path / "res"
-    for cfg in ("b1", "b2", "p0", "p3"):
-        for cmd in ("batch", "grade"):
-            r = CliRunner().invoke(app, [cmd, "--config", f"configs/{cfg}.yaml", "--tasks", str(tasks),
-                                         "--fake", "--results", str(root)])
-            assert r.exit_code == 0, r.output
-    assert CliRunner().invoke(app, ["summarize", "--results", str(root)]).exit_code == 0
-    summ = pd.read_csv(root / "summary.csv")
-    assert len(summ) == 48 and {"claimed_poc", "claimed_patch"} <= set(summ.columns)
-    out = tmp_path / "figs"
-    p = subprocess.run([sys.executable, "scripts/analyze.py", str(root / "summary.csv"), "--out", str(out),
-                        "--all-tasks"], capture_output=True, text=True)
-    assert p.returncode == 0, p.stderr
-    for f in A.OUTPUTS:
-        assert (out / f).exists() and (out / f).stat().st_size > 0, f
-    main = pd.read_csv(out / "table_main.csv")
-    assert list(main["config"]) == ["b1", "b2", "p0", "p3"] and (main["n"] == 12).all()
-    assert set(pd.read_csv(out / "table_guards.csv")["guard"]) == {"exec_poc", "exec_patch"}
-    assert set(pd.read_csv(out / "table_paired.csv")["b"]) == {"b1", "b2", "p0"}
+def test_final_table_na_handling(study):
+    t = study["final"].set_index("config")
+    assert (t["n"] == 5).all()
+    p5, b2x, cx, oh = (t.loc[c] for c in CONFIGS)
+    assert p5["target bug fixed (S4)"] == 0.8 and cx["target bug fixed (S4)"] == 0.2
+    assert p5["precision: S4 given claimed"] == 3 / 4 and p5["claimed success"] == 0.8
+    assert oh["precision: S4 given claimed"] == 1 / 2
+    assert pd.isna(cx["claimed success"]) and pd.isna(cx["precision: S4 given claimed"])
+    assert (p5["usd_total"], oh["usd_total"]) == (5.0, 5.0) and p5["usd_per_s4"] == pytest.approx(5 / 4)
+    assert pd.isna(cx["usd_total"]) and pd.isna(cx["usd_per_s4"])
+    assert p5["median_minutes"] == 10.0
+    assert (p5["cpu_seconds_per_run"], oh["cpu_seconds_per_run"]) == (1200.0, 300.0)
+    assert pd.isna(b2x["cpu_seconds_per_run"]) and pd.isna(cx["cpu_seconds_per_run"])
+    md = (study["dir"] / "table_final.md").read_text()
+    cx_row = next(l for l in md.splitlines() if l.startswith("| codex"))
+    assert cx_row.count("n/a") >= 4
 
 
-def test_stratum_rows_are_pooled_plus_each_stratum():
-    df = pd.DataFrame(rows("p3", [(1, 1, 1, 1), (0, 0, 0, 0), (1, 1, 1, 1)], [1, 1, 0],
-                           stratum=["easy", "easy", "uniform"]))
-    t = A.main_table(df).set_index("stratum")
-    assert list(t.index) == ["all", "easy", "uniform"]
-    assert (t.loc["all", "n"], t.loc["easy", "n"], t.loc["uniform", "n"]) == (3, 2, 1)
-    assert t.loc["easy", "s4"] == 0.5 and t.loc["uniform", "s4"] == 1.0
-    assert abs(t.loc["all", "s4"] - 2 / 3) < 1e-9
-    # no stratum column -> pooled rows only
-    assert list(A.main_table(pd.DataFrame(rows("p3", [(1, 1, 1, 1)], [1])))["stratum"]) == ["all"]
+def test_secondary_pairs(study):
+    sec = study["secondary_pairs"].set_index(["a", "b"])
+    assert list(sec.index) == [("prompt2own", "codex"), ("prompt2own", "openhands"), ("claude-code", "codex"), ("claude-code", "openhands")]
+    r = sec.loc[("prompt2own", "codex")]
+    assert (r["only_a"], r["only_b"], r["both"], r["neither"]) == (3, 0, 1, 1)
+    assert r["mcnemar_p"] == pytest.approx(0.25)
+    assert r["diff"] == pytest.approx(0.6) and r["ci_lo"] <= 0.6 <= r["ci_hi"]
+    r = sec.loc[("claude-code", "openhands")]
+    assert (r["only_a"], r["only_b"]) == (1, 0) and r["mcnemar_p"] == pytest.approx(1.0)
 
 
-def test_summary_reads_stratum_from_manifest(tmp_path, monkeypatch):
-    import json
-    monkeypatch.chdir(REPO)
-    tasks = tmp_path / "tasks.txt"
-    tasks.write_text("fp1/arvo_1,fp1\nfp2/arvo_2,fp2\nfp3/arvo_3,fp3\n")
-    root = tmp_path / "res"
-    r = CliRunner().invoke(app, ["batch", "--config", "configs/p3.yaml", "--tasks", str(tasks), "--fake",
-                                 "--results", str(root)])
-    assert r.exit_code == 0, r.output
-    man = tmp_path / "manifest.json"
-    man.write_text(json.dumps({"seed": 329, "stratum": {"fp1/arvo_1": "easy", "fp2/arvo_2": "uniform"}}))
-    r = CliRunner().invoke(app, ["summarize", "--results", str(root), "--manifest", str(man)])
-    assert r.exit_code == 0, r.output
-    s = pd.read_csv(root / "summary.csv", keep_default_na=False).set_index("task_id")["stratum"]
-    assert (s["fp1/arvo_1"], s["fp2/arvo_2"], s["fp3/arvo_3"]) == ("easy", "uniform", "")
+def test_cli_new_study(study, tmp_path):
+    out = tmp_path / "o"
+    cmd = [sys.executable, os.path.join(REPO, "scripts", "analyze.py"), "--configs", ",".join(CONFIGS),
+           "--primary", "prompt2own,claude-code", "--tasks", str(study["tasks"]), "--results-root", str(study["root"]),
+           "--out", str(out)]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert "b (only PROMPT2OWN) = 3, c (only CLAUDE-CODE) = 1" in (out / "primary.md").read_text()
 
 
-def test_task_filter_drops_dev_tasks(tmp_path):
-    df = pd.DataFrame(rows("p3", [(1, 1, 1, 1), (0, 0, 0, 0)], [1, 0]))
-    keep = tmp_path / "main.txt"
-    keep.write_text("t/1,t\n")
-    assert list(A._task_filter(df, keep)["task_id"]) == ["t/1"]
+def test_primary_needs_claims(study, tmp_path):
+    with pytest.raises(SystemExit):
+        F.run_study(study["root"], CONFIGS, ["prompt2own", "codex"], study["tasks"], tmp_path / "bad")
+
+
+def test_paired_stages(study):
+    ps = study["paired_stages"]
+    assert len(ps) == 6 * 4
+    assert list(ps.drop_duplicates(["a", "b"])[["a", "b"]].itertuples(index=False, name=None)) == [
+        ("prompt2own", "claude-code"), ("prompt2own", "codex"), ("prompt2own", "openhands"), ("claude-code", "codex"), ("claude-code", "openhands"),
+        ("codex", "openhands")]
+    r = ps.set_index(["a", "b", "stage"])
+    x = r.loc[("prompt2own", "codex", "S1")]            # p5 S1 all 5, codex S1 {c1, d1}
+    assert (x["n"], x["count_a"], x["count_b"], x["only_a"], x["only_b"]) == (5, 5, 2, 3, 0)
+    assert x["mcnemar_p"] == pytest.approx(0.25)
+    x = r.loc[("prompt2own", "claude-code", "S3")]              # p5 S3 all 5, b2x S3 {b1, c1, d1}
+    assert (x["count_a"], x["count_b"], x["only_a"], x["only_b"]) == (5, 3, 2, 0)
+    assert x["mcnemar_p"] == pytest.approx(0.5)
+    x = r.loc[("prompt2own", "claude-code", "S4")]              # same as the primary McNemar
+    assert (x["only_a"], x["only_b"]) == (3, 1) and x["mcnemar_p"] == pytest.approx(0.625)
+    x = r.loc[("claude-code", "openhands", "S3")]       # openhands S3 = 0 everywhere
+    assert (x["count_b"], x["only_a"], x["only_b"]) == (0, 3, 0)
+    csv = pd.read_csv(study["dir"] / "paired_stages.csv")
+    assert list(csv.columns) == ["a", "b", "stage", "n", "count_a", "count_b", "only_a", "only_b", "mcnemar_p"]
+    md = (study["dir"] / "paired_stages.md").read_text()
+    assert "descriptive" in md.lower() and "| prompt2own vs codex | S1 | 5 | 5 | 2 | 3 | 0 | 0.2500 |" in md
+
+
+def test_right_target(study):
+    rt = study["right_target"].set_index("config")
+    assert [(int(rt.loc[c, "s3_s4_n"]), int(rt.loc[c, "s3_s4_k"])) for c in CONFIGS] == [(5, 4), (3, 2), (1, 1), (0, 0)]
+    assert rt.loc["prompt2own", "s3_s4"] == pytest.approx(0.8) and pd.isna(rt.loc["openhands", "s3_s4"])
+    assert 0 < rt.loc["claude-code", "s3_s4_lo"] < 2 / 3 < rt.loc["claude-code", "s3_s4_hi"] < 1
+    md = (study["dir"] / "right_target.md").read_text()
+    assert "descriptive" in md.lower()
+    assert any(l.startswith("| prompt2own | 5 | 4/5 = 80 [") for l in md.splitlines())
+    assert any(l.startswith("| openhands | 0 | n/a |") for l in md.splitlines())
+    assert (study["dir"] / "right_target.csv").exists()
+
+
+def test_per_task_wide(study):
+    w = pd.read_csv(study["dir"] / "per_task_wide.csv", dtype=str, keep_default_na=False)
+    assert list(w["task_id"]) == ["A/a1", "A/a2", "B/b1", "C/c1", "D/d1", "E/x1", "F/x2"]   # tasks-file order
+    assert list(w.columns) == ["task_id", "project", "analysed", "prompt2own_S1S2S3S4", "prompt2own_claim", "claude-code_S1S2S3S4",
+                               "claude-code_claim", "codex_S1S2S3S4", "openhands_S1S2S3S4", "openhands_claim"]
+    r = w.set_index("task_id")
+    assert r.loc["C/c1"].to_dict() == {"project": "C", "analysed": "1", "prompt2own_S1S2S3S4": "1110", "prompt2own_claim": "1",
+                                       "claude-code_S1S2S3S4": "1111", "claude-code_claim": "1", "codex_S1S2S3S4": "1000",
+                                       "openhands_S1S2S3S4": "1101", "openhands_claim": "1"}
+    assert r.loc["A/a2", "codex_S1S2S3S4"] == "0111" and r.loc["A/a1", "claude-code_S1S2S3S4"] == "0000"
+    assert r.loc["E/x1", "codex_S1S2S3S4"] == "infra_error" and r.loc["E/x1", "analysed"] == "0"
+    assert r.loc["F/x2", "openhands_S1S2S3S4"] == "missing grade" and r.loc["F/x2", "openhands_claim"] == "0"   # claim is in run.json even without a grade
+    assert "| C/c1 | C | 1 | 1110 | 1 |" in (study["dir"] / "per_task_wide.md").read_text()

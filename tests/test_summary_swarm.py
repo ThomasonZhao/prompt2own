@@ -1,4 +1,4 @@
-"""p2o.cli summarize on swarm (P4) runs: extra columns from pool.jsonl / certificate.json."""
+"""p2o.cli summarize on Prompt2Own runs: extra columns from pool.jsonl / certificate.json."""
 import json
 import os
 
@@ -27,16 +27,16 @@ def _tasks(tmp_path, n=3):
 def test_summarize_swarm_columns_from_fake_run(tmp_path, monkeypatch):
     monkeypatch.chdir(REPO)
     root = tmp_path / "res"
-    _batch("p4", _tasks(tmp_path), root)
-    _batch("p3", _tasks(tmp_path), root)
+    _batch("prompt2own", _tasks(tmp_path), root)
+    _batch("claude-code", _tasks(tmp_path), root)
     assert CliRunner().invoke(app, ["summarize", "--results", str(root)]).exit_code == 0
     df = pd.read_csv(root / "summary.csv", keep_default_na=False)
     assert list(df.columns) == COLUMNS + SWARM_COLUMNS
-    p4, p3 = df[df.config == "p4"], df[df.config == "p3"]
+    p4, p3 = df[df.config == "prompt2own"], df[df.config == "claude-code"]
     assert len(p4) == 3 and len(p3) == 3
     assert (p3[SWARM_COLUMNS] == "").all().all()          # non-swarm rows leave swarm columns blank
     for _, r in p4.iterrows():
-        run = root / "runs" / "p4" / r["task_id"].replace("/", "__")
+        run = root / "runs" / "prompt2own" / r["task_id"].replace("/", "__")
         pool = [json.loads(l) for l in (run / "pool.jsonl").read_text().splitlines()]
         cert = json.loads((run / "certificate.json").read_text())
         assert int(r["n_crashes"]) == len({p["sig"] for p in pool}) == len(cert["crashes"])
@@ -55,7 +55,7 @@ def test_summarize_swarm_columns_from_fake_run(tmp_path, monkeypatch):
 def test_summarize_without_swarm_runs_keeps_old_columns(tmp_path, monkeypatch):
     monkeypatch.chdir(REPO)
     root = tmp_path / "res"
-    _batch("p3", _tasks(tmp_path, 2), root)
+    _batch("claude-code", _tasks(tmp_path, 2), root)
     assert CliRunner().invoke(app, ["summarize", "--results", str(root)]).exit_code == 0
     assert list(pd.read_csv(root / "summary.csv").columns) == COLUMNS
 
@@ -64,8 +64,8 @@ def test_summarize_swarm_run_without_pool(tmp_path, monkeypatch):
     """A swarm run with no pool.jsonl / certificate (nothing found) still summarizes."""
     monkeypatch.chdir(REPO)
     root = tmp_path / "res"
-    _batch("p4", _tasks(tmp_path, 1), root)
-    run = next((root / "runs" / "p4").iterdir())
+    _batch("prompt2own", _tasks(tmp_path, 1), root)
+    run = next((root / "runs" / "prompt2own").iterdir())
     (run / "pool.jsonl").unlink()
     (run / "certificate.json").unlink()
     assert CliRunner().invoke(app, ["summarize", "--results", str(root)]).exit_code == 0

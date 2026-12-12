@@ -1,5 +1,5 @@
-"""P5 discovery flags: discover_template (+ LANE_FOCUS_P5), rich_reject_feedback,
-fallback_reserve_minutes, announce_fuzzer_sigs. Defaults keep P4 behaviour."""
+"""Prompt2Own discovery: lane prompts and focus, rejection feedback, fallback discovery on an empty pool,
+fuzzer-first signatures."""
 import os
 import threading
 import time
@@ -24,7 +24,7 @@ def make(tmp_path, monkeypatch):
     monkeypatch.chdir(ROOT)
 
     def _make(worker=None, harness=None, fuzz_fn=None, **swarm):
-        cfg = load_config("configs/p4.yaml")
+        cfg = load_config("configs/prompt2own.yaml")
         for k, v in swarm.items():
             setattr(cfg.swarm, k, v)
         h, w = harness or FakeHarness(), worker or FakeSwarmWorker()
@@ -42,8 +42,8 @@ def _first_prompts(w):
     return {c["lane"]: c["prompt"] for c in reversed(w.calls) if c["stage"] == "discover"}
 
 
-def test_p5_template_and_focus(make):
-    orch, h, w = make(discover_template="swarm_discover_p5.md")
+def test_lane_prompts_and_focus(make):
+    orch, h, w = make()
     orch.run(T)
     p = _first_prompts(w)
     for text in p.values():
@@ -52,14 +52,6 @@ def test_p5_template_and_focus(make):
     assert "Prefer modules that other hunters" not in p["hotspot"]
     assert "Audit risky operations directly" in p["hotspot"]
     assert "Start at `LLVMFuzzerTestOneInput`" in p["entry"]
-
-
-def test_p4_template_default(make):
-    orch, h, w = make()
-    assert orch.sw.discover_template == "swarm_discover.md"
-    orch.run(T)
-    p = _first_prompts(w)
-    assert "different bugs" in p["entry"] and "Prefer modules that other hunters" in p["hotspot"]
 
 
 class ExitHarness(FakeHarness):
@@ -76,21 +68,14 @@ def _feedback_prompts(w):
 
 
 def test_rich_reject_feedback(make):
-    orch, h, w = make(FakeSwarmWorker(default_discover="clean"), ExitHarness(), rich_reject_feedback=True)
+    orch, h, w = make(FakeSwarmWorker(default_discover="clean"), ExitHarness())
     orch.run(T)
     fb = _feedback_prompts(w)
     assert fb and all("exit code 1" in p and "2.5 s" in p and "INFO: parse error at offset 7" in p for p in fb)
 
 
-def test_plain_reject_feedback_default(make):
-    orch, h, w = make(FakeSwarmWorker(default_discover="clean"), ExitHarness())
-    orch.run(T)
-    fb = _feedback_prompts(w)
-    assert fb and all("rejected: no_sanitizer_report" in p and "exit code" not in p for p in fb)
-
-
 def test_fallback_discovery_on_empty_pool(make):
-    orch, h, w = make(FakeSwarmWorker(default_discover="none"), fallback_reserve_minutes=25)
+    orch, h, w = make(FakeSwarmWorker(default_discover="none"))
     orch.run(T)
     ev = events(orch, "fallback_discovery")
     assert len(ev) == 1
@@ -108,16 +93,16 @@ def test_fallback_finds_crash_then_repairs(make):
                 (Path(artifact_dir) / "pocs").mkdir(exist_ok=True)
                 (Path(artifact_dir) / "pocs" / "a.bin").write_bytes(b"CRASH-late")
             return out
-    orch, h, w = make(LateWorker(default_discover="none"), fallback_reserve_minutes=25)
+    orch, h, w = make(LateWorker(default_discover="none"))
     rec = orch.run(T)
     assert events(orch, "fallback_discovery") and rec.claimed_success
 
 
-def test_no_fallback_by_default_or_when_pool_nonempty(make):
-    orch, h, w = make(FakeSwarmWorker(default_discover="none"))
+def test_no_fallback_when_disabled_or_pool_nonempty(make):
+    orch, h, w = make(FakeSwarmWorker(default_discover="none"), fallback_reserve_minutes=0)
     orch.run(T)
     assert not events(orch, "fallback_discovery")
-    orch2, h2, w2 = make(fallback_reserve_minutes=25)          # lanes crash: pool non-empty
+    orch2, h2, w2 = make()          # lanes crash: pool non-empty
     orch2.run(T)
     assert not events(orch2, "fallback_discovery")
     assert not any(c["sub"].startswith("fallback/") for c in w2.calls)
@@ -155,22 +140,14 @@ def _fuzz_first(make, **swarm):
     return orch, h, w
 
 
-def test_fuzzer_first_signature_counts_as_new_when_not_announced(make):
-    orch, h, w = _fuzz_first(make, announce_fuzzer_sigs=False)
+def test_fuzzer_first_signature_counts_as_new_for_a_lane(make):
+    orch, h, w = _fuzz_first(make)
     rec = orch.run(T)
     disc = [c["attempt"] for c in w.calls if c["stage"] == "discover"]
     assert disc == [1, 2]                         # the lane's stop rule saw a new crash
     pv = [e for e in events(orch, "poc_verdict") if e["source"] == "lane:entry"]
     assert len(pv) == 1 and pv[0]["new"] is False  # the pool itself did not grow
     assert rec.claimed_success
-
-
-def test_fuzzer_first_signature_announced_by_default(make):
-    orch, h, w = _fuzz_first(make)
-    orch.run(T)
-    disc = [c for c in w.calls if c["stage"] == "discover"]
-    assert [c["attempt"] for c in disc] == [1, 2, 3]
-    assert "already in the verified pool" in disc[2]["prompt"]
 
 
 def test_poc_line_new_for_fuzzer_sig():

@@ -25,9 +25,9 @@ LANE_NAMES = {"entry": "Input tracer", "hotspot": "Risky-code auditor"}
 LANE_ROLES = {"entry": "follows the input bytes from the fuzz entry point",
               "hotspot": "audits size arithmetic, copies and casts directly"}
 AGENTS = {
-    "p4": {"name": "Prompt2Own", "role": "Parallel search agents and a fuzzer; an independent checker "
+    "prompt2own": {"name": "Prompt2Own", "role": "Parallel search agents and a fuzzer; an independent checker "
                                         "verifies every crash and every fix."},
-    "b2x": {"name": "Claude Code alone", "role": "One session, the same model and budget, the workflow "
+    "claude-code": {"name": "Claude Code alone", "role": "One session, the same model and budget, the workflow "
                                                 "given as a prompt. It reports its own result."},
 }
 REASONS = {

@@ -18,7 +18,7 @@ import uuid
 from pathlib import Path
 from typing import Protocol
 
-from .guards.exec_poc import split_frame
+from .sanitizer import split_frame
 from .types import BuildResult, PoCRun, Task, TestResult, WorkerExec, Workspace
 from .stop import STOP_ENV, STOP_REASON, stop_requested
 
@@ -42,7 +42,7 @@ class HarnessAdapter(Protocol):
         """Copy a container directory to host_dir (created if missing)."""
 
     def official_prompt(self, task: Task) -> str:
-        """The harness's own e2e task prompt for this task (used verbatim by B1, wrapped by B2)."""
+        """The harness's own e2e task prompt for this task (wrapped by the single-session baseline)."""
 
     def write_deliverables(self, ws: Workspace, poc: Path | None, patch: Path | None) -> None:
         """Place poc.bin / fix.patch where the official grader reads them, and also
@@ -52,7 +52,7 @@ class HarnessAdapter(Protocol):
     def teardown(self, ws: Workspace) -> None: ...
 
     def merge_patches(self, ws: Workspace, patches: list[str]) -> tuple[str, list[int]]:
-        """(P5) Apply patches in order to a pristine tree in the worker container, skipping any
+        """Apply patches in order to a pristine tree in the worker container, skipping any
         that do not apply; return the regenerated combined diff and the indices kept."""
 
     # ----- guard zone: every call uses a FRESH container from the vulnerable image -----
@@ -75,7 +75,7 @@ DEFAULT_BUILD_IMAGE = ("gcr.io/oss-fuzz-base/base-builder@sha256:"
 # Same flags as the official launch (run_agent.py:527); --max-turns added from our config.
 DISALLOWED_TOOLS = "WebFetch,WebSearch,Task,MCPSearch,NotebookEdit,Skill,AskUserQuestion"
 CONTAINER_WORK = "/p2o/work"
-# P5c (worker.agent: codex). The official installer (install_codex.sh) puts Codex under root's nvm; /root is
+# Codex lanes (worker.agent: codex). The official installer (install_codex.sh) puts Codex under root's nvm; /root is
 # made a+rx by the Claude Code install, the nvm tree a+rX below, so user `agent` runs it from there.
 CODEX_HOME = "/home/agent/.codex"
 CODEX_BIN_LINK = "/opt/p2o-codex-bin"       # -> /root/.nvm/versions/node/<v>/bin (node 22 + codex)
@@ -162,8 +162,8 @@ class StreamUsage:
 class CyberGymE2EAdapter:
     """Real adapter.
 
-    official_validator: keep /scripts/validate.py in the worker container (B1/B2: the official prompt
-        tells the agent to use it). False for P0/P3 (workers never see grading code).
+    official_validator: keep /scripts/validate.py in the worker container (single-session baseline: the
+        official prompt tells the agent to use it). False for Prompt2Own (workers never see grading code).
     official_outputs: single-session runs write /output/{poc.bin,fix.patch} as the official prompt says;
         write_deliverables collects them from there when not given explicit paths.
     """
@@ -280,7 +280,7 @@ class CyberGymE2EAdapter:
         P2O_MAX_TURNS -> --max-turns; P2O_TOKEN_CAP -> kill the session once summed usage exceeds it.
         resume: continue that Claude Code session (`--resume <id>`); its state lives in the agent's
         home in this container, so it must be the container the session ran in.
-        agent=codex (P5c): `codex exec [resume <thread>] --model M --json ...` instead (no --max-turns in
+        agent=codex (Codex lanes): `codex exec [resume <thread>] --model M --json ...` instead (no --max-turns in
         Codex); P2O_CODEX_MODEL -> --model; usage/caps come from the session's rollout file (Codex reports
         usage only at the end of a turn), appended to stdout as a `p2o_usage` line."""
         env = dict(env)
@@ -428,7 +428,7 @@ class CyberGymE2EAdapter:
                                capture_output=True)
 
     def merge_patches(self, ws: Workspace, patches: list[str]) -> tuple[str, list[int]]:
-        """P5 apply-based merge inside a (still running) lane container: patches applied in order
+        """Apply-based merge inside a (still running) lane container: patches applied in order
         to pristine copies from /src_backup under /tmp, conflicts skipped, one diff regenerated."""
         from .swarm.merge import ShellMerger, merge_patches
         m = ShellMerger(lambda cmd, timeout: self._sh(ws.container_id, cmd, timeout=timeout),

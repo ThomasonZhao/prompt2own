@@ -20,7 +20,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-import tomli
+import tomllib
 
 CRITERIA = {
     "E1": "ground-truth fix (projects/<p>/<t>/patch.diff) touches exactly 1 file",
@@ -85,8 +85,8 @@ def load_index(harness_root: Path) -> list[dict]:
     for cfg in sorted(projects.glob("*/*/config.toml")):
         tdir = cfg.parent
         proj = tdir.parent.name
-        merged = tomli.loads((tdir.parent / "project.toml").read_text())
-        merged.update(tomli.loads(cfg.read_text()))
+        merged = tomllib.loads((tdir.parent / "project.toml").read_text())
+        merged.update(tomllib.loads(cfg.read_text()))
         files, lines = diff_stats(tdir / "patch.diff") if (tdir / "patch.diff").exists() else (-1, -1)
         out.append({"task_id": f"{proj}/{tdir.name}", "project": proj,
                     "build_image": merged.get("build_image",

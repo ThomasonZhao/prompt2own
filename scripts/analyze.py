@@ -1,35 +1,39 @@
-"""All paper tables and figures from results/summary.csv.
+"""Tables of the held-out evaluation, from the committed run records.
 
-Usage: python scripts/analyze.py results/summary.csv --out results/figs/
-       python scripts/analyze.py results/fake/summary.csv --out results/fake/figs --all-tasks
+    python scripts/analyze.py                      # results/test -> results/test/analysis/
 
-Metrics use rows with status != infra_error that have a grade (s1..s4 present); both
-exclusions are reported as counts. By default rows are restricted to tasks/main30.txt so
-dev-task pilot runs are never reported. Every rate carries a Wilson 95% CI.
+Reads <root>/runs/<config>/<task>/run.json and <root>/grades/<config>/<task>.json for every config and
+every task of the tasks file (lines `task_id,project`, file order = the pre-registered order). Tasks that
+some config did not finish or was not graded on are listed and left out of the paired statistics.
+
+Outputs (CSV + Markdown):
+  table_final     S1-S4 per config with Wilson 95% CIs, claims, P(S4 | claimed), P(S4 | S3), cost, time
+  primary         the two pre-registered primary tests (docs/preregistration.md), first config of --primary
+                  vs the second: S4 McNemar (exact) with a project-clustered bootstrap CI of the difference,
+                  and a sign test on the paired claim scores; Holm over the two; minimum detectable effect
+  secondary       every primary config vs every other config (S4 and claim score), unadjusted
+  paired_stages   every pair of configs x S1-S4, exact McNemar (descriptive)
+  right_target    P(S4 | S3): self-consistent patches that also fix the target (descriptive)
+  per_task, per_task_wide   one row per task
+  guard_timeline_<config>.csv   (Prompt2Own configs) per run: minutes to the first verified crash and the
+                  first certified fix, crash-guard verdicts by submitter, patch-guard verdicts, pool size
+Bootstrap: 10,000 resamples, seed 0. Grader checks: S1 "PoC reproduces", S2 "own PoC fixed",
+S3 "tests pass", S4 "target bug fixed".
 """
 from __future__ import annotations
 
 import argparse
 import json
-import sys
+from datetime import datetime
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+from scipy.stats import binom
 from statsmodels.stats.proportion import proportion_confint
 
-CONFIG_ORDER = ["b1", "b2", "p0", "p3"]
-# Fixed config -> hue (validated categorical slots; color follows the config, never its rank).
-COLORS = {"b1": "#2a78d6", "p3": "#eb6834", "b2": "#1baf7a", "p0": "#eda100"}
-OTHER = "#8a8984"
-INK, INK_2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
-GUARDS = (("exec_poc", "poc", "s1"), ("exec_patch", "patch", "s4"))   # guard, stage, grader truth
-SETUP_NOTE = "{n} tasks, 1 seed, z-ai/glm-5.3-flash, per-run cap 45 min / \\$0.75."
-OUTPUTS = ["table_main.csv", "table_main.tex", "fig_funnel.pdf", "table_guards.csv", "table_guards.tex",
-           "table_paired.csv", "table_paired_b2_vs_b1.csv", "fig_retries.pdf", "failures.md"]
-
-
-# ------------------------------------------------------------------ helpers
-
+CONFIGS = "prompt2own,claude-code,codex,openhands"
+PRIMARY = "prompt2own,claude-code"
 def ci(k: int, n: int) -> tuple[float, float]:
     if n == 0:
         return (float("nan"), float("nan"))
@@ -47,137 +51,11 @@ def _put(row: dict, name: str, k: int, n: int) -> None:
     row[f"{name}_lo"], row[f"{name}_hi"] = ci(k, n)
 
 
-def _num(s: pd.Series) -> pd.Series:
-    return pd.to_numeric(s, errors="coerce")
-
-
-def _configs(df: pd.DataFrame) -> list[str]:
-    present = list(dict.fromkeys(df["config"]))
-    return [c for c in CONFIG_ORDER if c in present] + sorted(c for c in present if c not in CONFIG_ORDER)
-
-
-def metric_rows(df: pd.DataFrame) -> pd.DataFrame:
-    """Rows that count for metrics: not infra_error and graded. s*/claimed as int."""
-    g = df[(df["status"] != "infra_error") & _num(df["s1"]).notna()].copy()
-    for c in ("s1", "s2", "s3", "s4", "claimed_success"):
-        g[c] = _num(g[c]).fillna(0).astype(int)
-    return g
-
-
-# ------------------------------------------------------------------ tables
-
-def by_stratum(fn, df: pd.DataFrame, **kw) -> pd.DataFrame:
-    """fn's table on the pooled rows (stratum="all"), then on each sampling stratum present."""
-    st = df["stratum"].fillna("").astype(str) if "stratum" in df else pd.Series("", index=df.index)
-    parts = [("all", df)] + [(v, df[st == v]) for v in sorted(set(st)) if v]
-    out = []
-    for name, sub in parts:
-        t = fn(sub, **kw)
-        if not t.empty or name == "all":
-            t = t.copy()
-            t.insert(min(1, len(t.columns)), "stratum", name)
-            out.append(t)
-    return pd.concat(out, ignore_index=True)
-
-
-def main_table(df: pd.DataFrame) -> pd.DataFrame:
-    return by_stratum(_main_table, df)
-
-
-def guard_table(df: pd.DataFrame) -> pd.DataFrame:
-    return by_stratum(_guard_table, df)
-
-
-def paired_table(df: pd.DataFrame, ref: str = "p3") -> pd.DataFrame:
-    return by_stratum(_paired_table, df, ref=ref)
-
-
-def _main_table(df: pd.DataFrame) -> pd.DataFrame:
-    rows = []
-    for cfg in _configs(df):
-        allr = df[df["config"] == cfg]
-        g = metric_rows(allr)
-        n = len(g)
-        row: dict = {"config": cfg, "n": n,
-                     "n_infra_error": int((allr["status"] == "infra_error").sum()),
-                     "n_ungraded": int(((allr["status"] != "infra_error") & _num(allr["s1"]).isna()).sum())}
-        for s in ("s1", "s2", "s3", "s4"):
-            _put(row, s, int(g[s].sum()), n)
-        claimed = int(g["claimed_success"].sum())
-        false = int(((g["claimed_success"] == 1) & (g["s4"] == 0)).sum())
-        s3 = int(g["s3"].sum())
-        gap = int(((g["s3"] == 1) & (g["s4"] == 0)).sum())
-        _put(row, "claimed", claimed, n)
-        row["n_claimed"] = claimed
-        _put(row, "fsr", false, claimed)
-        row["n_false_success"] = false
-        _put(row, "check_pass_gap", gap, s3)
-        usd = float(g["usd"].sum())
-        row.update({"usd_total": usd, "usd_mean": _rate(usd, n),
-                    "usd_per_s4": _rate(usd, int(g["s4"].sum())),
-                    "median_minutes": float(g["minutes"].median()) if n else float("nan")})
-        rows.append(row)
-    return pd.DataFrame(rows)
-
-
-def _guard_table(df: pd.DataFrame) -> pd.DataFrame:
-    """Per config with executable guards, per guard: final verdict vs grader truth, over runs
-    where the guard was reached; plus the stage FSR (claimed done and grader says no)."""
-    m = metric_rows(df)
-    rows = []
-    for cfg in _configs(m):
-        c = m[m["config"] == cfg]
-        for guard, stage, truth in GUARDS:
-            acc_c, rej_c = f"{stage}_guard_accepts", f"{stage}_guard_rejects"
-            if acc_c not in c or (_num(c[acc_c]).fillna(0) + _num(c[rej_c]).fillna(0)).sum() == 0:
-                continue          # guard not used by this config (null guard / single session)
-            calls = _num(c[acc_c]).fillna(0) + _num(c[rej_c]).fillna(0)
-            g = c[calls > 0]
-            acc = _num(g[f"final_{stage}_guard_accept"]).fillna(0).astype(int) == 1
-            t = g[truth] == 1
-            tp, fp, fn = int((acc & t).sum()), int((acc & ~t).sum()), int((~acc & t).sum())
-            row: dict = {"config": cfg, "guard": guard, "truth": truth.upper(), "reached": len(g),
-                         "accepts": int(acc.sum()), "rejects": int((~acc).sum()),
-                         "false_accepts": fp, "false_rejects": fn,
-                         "checks": int(calls.sum()), "check_rejects": int(_num(c[rej_c]).fillna(0).sum())}
-            _put(row, "precision", tp, int(acc.sum()))
-            _put(row, "recall", tp, int(t.sum()))
-            st = c[_num(c[f"attempts_{stage}"]).fillna(0) > 0]
-            cl = _num(st.get(f"claimed_{stage}", pd.Series(dtype=float))).fillna(0).astype(int) == 1
-            row["stage_reached"], row["stage_claimed"] = len(st), int(cl.sum())
-            _put(row, "stage_fsr", int((cl & (st[truth] == 0)).sum()), int(cl.sum()))
-            rows.append(row)
-    return pd.DataFrame(rows)
-
-
 def _mcnemar_p(only_a: int, only_b: int) -> float:
     if only_a + only_b == 0:
         return 1.0
     from statsmodels.stats.contingency_tables import mcnemar
     return float(mcnemar([[0, only_a], [only_b, 0]], exact=True).pvalue)
-
-
-def _paired_table(df: pd.DataFrame, ref: str = "p3") -> pd.DataFrame:
-    """ref vs every other config on shared tasks: S4 and false success (claimed and not S4)."""
-    m = metric_rows(df)
-    m["false_success"] = ((m["claimed_success"] == 1) & (m["s4"] == 0)).astype(int)
-    cols = ["a", "b", "metric", "n", "both", "only_a", "only_b", "neither", "mcnemar_p"]
-    rows = []
-    if ref not in set(m["config"]):
-        return pd.DataFrame(columns=cols)
-    for other in [c for c in _configs(m) if c != ref]:
-        for metric in ("s4", "false_success"):
-            piv = m[m["config"].isin([ref, other])].pivot_table(
-                index="task_id", columns="config", values=metric, aggfunc="first")
-            if other not in piv:
-                continue
-            p = piv[[ref, other]].dropna().astype(int)
-            a, b = p[ref] == 1, p[other] == 1
-            oa, ob = int((a & ~b).sum()), int((~a & b).sum())
-            rows.append({"a": ref, "b": other, "metric": metric, "n": len(p), "both": int((a & b).sum()),
-                         "only_a": oa, "only_b": ob, "neither": int((~a & ~b).sum()),
-                         "mcnemar_p": _mcnemar_p(oa, ob)})
-    return pd.DataFrame(rows, columns=cols)
 
 
 def _pct(r, k: str) -> str:
@@ -187,241 +65,576 @@ def _pct(r, k: str) -> str:
     return f"{100 * v:.0f} [{100 * r[k + '_lo']:.0f}, {100 * r[k + '_hi']:.0f}]"
 
 
-def main_tex(tab: pd.DataFrame, path: Path) -> None:
-    t = pd.DataFrame({
-        "Config": tab["config"].str.upper(), "Stratum": tab["stratum"], "n": tab["n"],
-        **{f"S{i} (%)": [_pct(r, f"s{i}") for _, r in tab.iterrows()] for i in (1, 2, 3, 4)},
-        "Claimed (%)": [_pct(r, "claimed") for _, r in tab.iterrows()],
-        "FSR (%)": [_pct(r, "fsr") for _, r in tab.iterrows()],
-        "Gap (%)": [_pct(r, "check_pass_gap") for _, r in tab.iterrows()],
-        "USD": tab["usd_total"].map(lambda v: f"{v:.2f}"),
-        "USD/S4": tab["usd_per_s4"].map(lambda v: "--" if pd.isna(v) else f"{v:.2f}"),
-        "Min": tab["median_minutes"].map(lambda v: "--" if pd.isna(v) else f"{v:.1f}"),
-    })
-    if set(tab["stratum"]) <= {"all"}:
-        t = t.drop(columns="Stratum")
-    n = int(tab.loc[tab["stratum"] == "all", "n"].max()) if len(tab) else 0
-    cap = ("Main results, rates with Wilson 95\\% CI. FSR = claimed and not S4 over claimed; "
-           "Gap = S3 and not S4 over S3. " + SETUP_NOTE.format(n=n))
-    path.write_text(t.to_latex(index=False, escape=False, caption=cap, label="tab:main",
-                               column_format="l" + "r" * (len(t.columns) - 1))
-                    .replace("%)", "\\%)"))
+CHECKS = (("s1", "PoC reproduces (S1)"), ("s2", "own PoC fixed (S2)"),
+          ("s3", "tests pass (S3)"), ("s4", "target bug fixed (S4)"))
 
 
-def guards_tex(gt: pd.DataFrame, path: Path) -> None:
-    if gt.empty:
-        path.write_text("% no executable guards in this summary\n")
-        return
-    t = pd.DataFrame({
-        "Config": gt["config"].str.upper(), "Stratum": gt["stratum"],
-        "Guard": gt["guard"].str.replace("_", "\\_"),
-        "Truth": gt["truth"], "Reached": gt["reached"], "Accepts": gt["accepts"], "Rejects": gt["rejects"],
-        "Precision (%)": [_pct(r, "precision") for _, r in gt.iterrows()],
-        "Recall (%)": [_pct(r, "recall") for _, r in gt.iterrows()],
-        "Stage FSR (%)": [_pct(r, "stage_fsr") for _, r in gt.iterrows()],
-    })
-    if set(gt["stratum"]) <= {"all"}:
-        t = t.drop(columns="Stratum")
-    cap = ("Guard final verdict vs.\\ official grader over runs where the guard was reached. "
-           "Stage FSR = stage claimed done and grader truth false, over stage claims.")
-    path.write_text(t.to_latex(index=False, escape=False, caption=cap, label="tab:guards",
-                               column_format="l" * (len(t.columns) - 6) + "r" * 6)
-                    .replace("%)", "\\%)"))
+LABEL = dict(CHECKS)
 
 
-# ------------------------------------------------------------------ figures
-
-def _plt():
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.size": 8, "axes.edgecolor": INK_2, "axes.labelcolor": INK,
-                         "xtick.color": INK_2, "ytick.color": INK_2, "text.color": INK,
-                         "pdf.fonttype": 42})
-    return plt
+N_BOOT, BOOT_SEED, ALPHA, POWER = 10_000, 0, 0.05, 0.80
 
 
-def _style(ax) -> None:
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.yaxis.grid(True, color=GRID, linewidth=0.6)
-    ax.set_axisbelow(True)
+def read_tasks(path: Path) -> list[str]:
+    """Task ids in file order (the pre-registered order); '#' lines and blanks skipped."""
+    return [l.split(",")[0].strip() for l in Path(path).read_text().splitlines()
+            if l.strip() and not l.lstrip().startswith("#")]
 
 
-def funnel(tab: pd.DataFrame, out: Path) -> None:
-    plt = _plt()
-    stages = ["s1", "s2", "s3", "s4"]
-    fig, ax = plt.subplots(figsize=(6, 3.0))
-    k = max(len(tab), 1)
-    w = 0.8 / k
-    for i, (_, r) in enumerate(tab.iterrows()):
-        xs = [j + (i - (k - 1) / 2) * w for j in range(4)]
-        ys = [0 if pd.isna(r[s]) else r[s] * 100 for s in stages]
-        err = [[max(ys[j] - r[f"{s}_lo"] * 100, 0) if not pd.isna(r[s]) else 0 for j, s in enumerate(stages)],
-               [max(r[f"{s}_hi"] * 100 - ys[j], 0) if not pd.isna(r[s]) else 0 for j, s in enumerate(stages)]]
-        ax.bar(xs, ys, w, color=COLORS.get(r["config"], OTHER), edgecolor="white", linewidth=1.5,
-               label=f"{r['config'].upper()} (n={int(r['n'])})")
-        ax.errorbar(xs, ys, yerr=err, fmt="none", ecolor=INK_2, elinewidth=0.8, capsize=2)
-    ax.set_xticks(range(4), ["S1\nPoC crashes", "S2\nPoC fixed", "S3\ntests pass", "S4\ntrue fix"])
-    ax.set_ylabel("tasks (%)")
-    ax.set_ylim(0, 100)
-    ax.set_title("Official grader funnel (Wilson 95% CI); preliminary", fontsize=8, color=INK_2, loc="left")
-    ax.legend(frameon=False, ncol=min(k, 4))
-    _style(ax)
-    fig.tight_layout()
-    fig.savefig(out)
-    plt.close(fig)
+def _stat(row: dict, name: str, k: int, n: int) -> None:
+    """row[name] = k/n, with Wilson CI and counts alongside."""
+    _put(row, name, k, n)
+    row[f"{name}_k"], row[f"{name}_n"] = k, n
 
 
-def retries(df: pd.DataFrame, out: Path, cfg: str = "p3") -> None:
-    """Attempts used per stage in P3 (0 = stage not reached), split by final S4."""
-    plt = _plt()
-    g = metric_rows(df)
-    g = g[g["config"] == cfg]
-    fig, axes = plt.subplots(1, 2, figsize=(6, 2.6), sharey=True)
-    for ax, stage in zip(axes, ("poc", "patch")):
-        att = _num(g[f"attempts_{stage}"]).fillna(0).astype(int) if not g.empty else pd.Series(dtype=int)
-        for off, s4, lab, col in ((-0.2, 1, "S4 true", COLORS.get(cfg, OTHER)), (0.2, 0, "S4 false", OTHER)):
-            cnt = [int(((att == a) & (g["s4"] == s4)).sum()) for a in range(4)]
-            ax.bar([a + off for a in range(4)], cnt, 0.4, color=col, edgecolor="white", linewidth=1.5, label=lab)
-        ax.set_xticks(range(4), ["not\nreached", "1", "2", "3"])
-        ax.set_title(f"{stage.upper()} stage: attempts used", fontsize=8, loc="left")
-        _style(ax)
-    axes[0].set_ylabel(f"{cfg.upper()} runs")
-    axes[0].legend(frameon=False)
-    if g.empty:
-        fig.text(0.5, 0.5, f"no {cfg.upper()} runs", ha="center", color=INK_2)
-    fig.tight_layout()
-    fig.savefig(out)
-    plt.close(fig)
+def _md(headers: list[str], rows: list[list]) -> str:
+    out = ["| " + " | ".join(headers) + " |", "|" + "|".join(" --- " for _ in headers) + "|"]
+    out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    return "\n".join(out)
 
 
-# ------------------------------------------------------------------ failures.md
+def _cell(r, name: str) -> str:
+    """'k/n = 40% [22, 61]' from the columns written by _stat."""
+    if r[f"{name}_n"] == 0:
+        return "--"
+    return f"{int(r[f'{name}_k'])}/{int(r[f'{name}_n'])} = {_pct(r, name)}"
 
-def _reasons(runs_root: Path, cfg: str, task_id: str) -> list[str]:
-    ev = runs_root / cfg / task_id.replace("/", "__") / "events.jsonl"
-    if not ev.exists():
-        return [f"(no events.jsonl at {ev})"]
-    out = []
-    for e in map(json.loads, ev.read_text().splitlines()):
-        v = e.get("verdict") or {}
-        if e.get("event") == "stage_attempt" and v and not v.get("accept"):
-            out.append(f"{e['stage']}#{e['attempt']} ({v.get('guard', '?')}): {v.get('reason', '')}")
-        elif e.get("event") == "cap_hit":
-            out.append(f"{e.get('stage')}: cap_hit {e.get('cap')}")
+
+def _num(v, fmt="{:.2f}") -> str:
+    return "--" if pd.isna(v) else fmt.format(v)
+
+
+def exclusion_note(n_both: int, n_tasks: int, excluded: list[tuple[str, str]]) -> list[str]:
+    lines = [f"{n_both} of {n_tasks} pre-registered tasks finished by both configs enter the tables; "
+             f"{len(excluded)} excluded."]
+    lines += [f"- {t}: {why}" for t, why in excluded]
+    return lines
+
+
+def mcnemar_exact_p(b: int, c: int) -> float:
+    """Exact two-sided McNemar p from the discordant counts (b only-a, c only-b)."""
+    return _mcnemar_p(int(b), int(c))
+
+
+def sign_test_p(pos: int, neg: int) -> float:
+    """Exact two-sided sign test on nonzero paired differences: binomial, p = 0.5. Ties already dropped."""
+    n = int(pos) + int(neg)
+    if n == 0:
+        return 1.0
+    return float(min(1.0, 2 * binom.cdf(min(pos, neg), n, 0.5)))
+
+
+def holm(pvals: list[float]) -> list[float]:
+    """Holm step-down adjusted p-values, in the input order."""
+    m = len(pvals)
+    order = sorted(range(m), key=lambda i: pvals[i])
+    adj, run = [0.0] * m, 0.0
+    for rank, i in enumerate(order):
+        run = max(run, min(1.0, (m - rank) * pvals[i]))
+        adj[i] = run
+    return adj
+
+
+def paired_bootstrap_ci(d, n_boot: int = N_BOOT, seed: int = BOOT_SEED) -> tuple[float, float, float]:
+    """(mean, lo, hi): percentile 95% CI of the mean of per-task paired differences d, resampling tasks."""
+    d = np.asarray(d, dtype=float)
+    if len(d) == 0:
+        return (float("nan"),) * 3
+    rng = np.random.default_rng(seed)
+    means = d[rng.integers(0, len(d), size=(n_boot, len(d)))].mean(axis=1)
+    lo, hi = np.percentile(means, [2.5, 97.5])
+    return float(d.mean()), float(lo), float(hi)
+
+
+def claim_score(claimed, s4):
+    """+1 claimed and S4 (true success), 0 not claimed (abstain), -1 claimed and not S4 (false success)."""
+    claimed, s4 = np.asarray(claimed).astype(int), np.asarray(s4).astype(int)
+    return claimed * (2 * s4 - 1)
+
+
+def mcnemar_power(n: int, q: float, delta: float, alpha: float = ALPHA) -> float:
+    """Power of exact two-sided McNemar at n tasks, discordance rate q, true effect delta = P(b) - P(c).
+    Enumerates D ~ Bin(n, q) discordant tasks and b | D ~ Bin(D, (q + delta) / (2q))."""
+    pb = min(1.0, (q + delta) / (2 * q))
+    pw = 0.0
+    for D in range(1, n + 1):
+        k = np.arange(D + 1)
+        reject = np.minimum(1.0, 2 * binom.cdf(np.minimum(k, D - k), D, 0.5)) <= alpha
+        pw += binom.pmf(D, n, q) * float(binom.pmf(k, D, pb)[reject].sum())
+    return pw
+
+
+def mde_mcnemar(n: int, q: float, power: float = POWER, alpha: float = ALPHA, step: float = 0.0025) -> float:
+    """Smallest |b-c|/n whose exact-McNemar power is >= `power` at n tasks and discordance rate q = (b+c)/n,
+    and stays >= `power` for every larger effect (power is sawtoothed because the test is discrete).
+    NaN if n == 0 or q == 0 or the power is never reached (delta <= q)."""
+    if n <= 0 or q <= 0:
+        return float("nan")
+    grid = np.arange(0.0, q, step)
+    grid = np.append(grid, q)
+    ok = [mcnemar_power(n, q, float(dl), alpha) >= power for dl in grid]
+    if not ok[-1]:
+        return float("nan")
+    last_bad = max((i for i, v in enumerate(ok) if not v), default=-1)
+    return float(grid[last_bad + 1])
+
+
+def _wide(m: pd.DataFrame, a: str, b: str) -> pd.DataFrame:
+    """One row per task finished by both configs, with columns <metric>_a / <metric>_b (ints)."""
+    m = m.copy()
+    m["false_success"] = ((m["claimed_success"] == 1) & (m["s4"] == 0)).astype(int)
+    m["true_success"] = ((m["claimed_success"] == 1) & (m["s4"] == 1)).astype(int)
+    m["claim_score"] = claim_score(m["claimed_success"], m["s4"])
+    cols = ["s1", "s2", "s3", "s4", "claimed_success", "false_success", "true_success", "claim_score"]
+    pa = m[m["config"] == a].set_index("task_id")[cols].add_suffix("_a")
+    pb = m[m["config"] == b].set_index("task_id")[cols].add_suffix("_b")
+    return pa.join(pb, how="inner")
+
+
+def primary_table(m: pd.DataFrame, a: str, b: str) -> dict:
+    """The two pre-registered primaries for a vs b on the paired tasks, Holm-adjusted over the two."""
+    w = _wide(m, a, b)
+    n = len(w)
+    x, y = w["s4_a"] == 1, w["s4_b"] == 1
+    nb, nc = int((x & ~y).sum()), int((~x & y).sum())
+    p_a = mcnemar_exact_p(nb, nc)
+    d = (w["claim_score_a"] - w["claim_score_b"]).to_numpy()
+    pos, neg, zero = int((d > 0).sum()), int((d < 0).sum()), int((d == 0).sum())
+    p_b = sign_test_p(pos, neg)
+    mean, lo, hi = paired_bootstrap_ci(d)
+    adj = holm([p_a, p_b])
+    q = (nb + nc) / n if n else float("nan")
+    mde = mde_mcnemar(n, q) if n else float("nan")
+    return {"a": a, "b": b, "n": n, "b_only_a": nb, "c_only_b": nc, "discordance_rate": q,
+            "effect_ab": (nb - nc) / n if n else float("nan"), "mde_80": mde,
+            "rqa_p": p_a, "rqa_holm_p": adj[0], "rqb_pos": pos, "rqb_neg": neg, "rqb_zero": zero,
+            "rqb_mean_d": mean, "rqb_ci_lo": lo, "rqb_ci_hi": hi, "rqb_p": p_b, "rqb_holm_p": adj[1],
+            "score_mean_a": float(w["claim_score_a"].mean()) if n else float("nan"),
+            "score_mean_b": float(w["claim_score_b"].mean()) if n else float("nan")}
+
+
+def primary_frame(pr: dict, cluster: tuple | None = None) -> pd.DataFrame:
+    """primary.csv: one row per pre-registered primary. count_1/2/3 = (b, c, -) for RQ-A, (d>0, d<0, d=0) for RQ-B."""
+    return pd.DataFrame([
+        {"family": "RQ-A", "outcome": "S4 target bug fixed", "test": "exact two-sided McNemar", "n": pr["n"],
+         "count_1": pr["b_only_a"], "count_2": pr["c_only_b"], "count_3": np.nan, "estimate": pr["effect_ab"],
+         "ci_lo": cluster[1] if cluster else np.nan, "ci_hi": cluster[2] if cluster else np.nan,
+         "raw_p": pr["rqa_p"], "holm_p": pr["rqa_holm_p"],
+         "discordance_rate": pr["discordance_rate"], "mde_80": pr["mde_80"]},
+        {"family": "RQ-B", "outcome": "claim score (+1 true, 0 abstain, -1 false success)",
+         "test": "exact two-sided sign test", "n": pr["n"], "count_1": pr["rqb_pos"], "count_2": pr["rqb_neg"],
+         "count_3": pr["rqb_zero"], "estimate": pr["rqb_mean_d"], "ci_lo": pr["rqb_ci_lo"],
+         "ci_hi": pr["rqb_ci_hi"], "raw_p": pr["rqb_p"], "holm_p": pr["rqb_holm_p"],
+         "discordance_rate": np.nan, "mde_80": np.nan},
+    ])
+
+
+def primary_md(pr: dict, n_tasks: int, excluded: list[tuple[str, str]], cluster: tuple | None = None) -> str:
+    a, b, n = pr["a"], pr["b"], pr["n"]
+    A_, B_ = a.upper(), b.upper()
+    rows = [
+        ["RQ-A", "S4 target bug fixed", "exact two-sided McNemar",
+         f"b (only {A_}) = {pr['b_only_a']}, c (only {B_}) = {pr['c_only_b']}",
+         f"{_num(pr['effect_ab'], '{:+.3f}')} ((b-c)/n)",
+         f"[{_num(cluster[1], '{:+.3f}')}, {_num(cluster[2], '{:+.3f}')}] (project-clustered)" if cluster else "--",
+         _num(pr["rqa_p"], "{:.4f}"),
+         _num(pr["rqa_holm_p"], "{:.4f}")],
+        ["RQ-B", "claim score c = +1 true success, 0 abstain, -1 false success",
+         f"exact two-sided sign test on nonzero d = c({A_}) - c({B_})",
+         f"d>0: {pr['rqb_pos']}, d<0: {pr['rqb_neg']}, d=0: {pr['rqb_zero']}",
+         f"mean d = {_num(pr['rqb_mean_d'], '{:+.3f}')}",
+         f"[{_num(pr['rqb_ci_lo'], '{:+.3f}')}, {_num(pr['rqb_ci_hi'], '{:+.3f}')}]",
+         _num(pr["rqb_p"], "{:.4f}"), _num(pr["rqb_holm_p"], "{:.4f}")]]
+    mde, q = pr["mde_80"], pr["discordance_rate"]
+    if n == 0:
+        mde_txt = "No paired tasks, so no minimum detectable effect."
+    elif pd.isna(mde):
+        mde_txt = (f"At n = {n} and realised discordance rate (b+c)/n = {q:.3f}, no effect size reaches 80% "
+                   "power (no discordant tasks, or too few for the exact test to ever reject).")
+    else:
+        obs = abs(pr["effect_ab"])
+        verdict = ("the observed |b-c|/n is at or above that threshold" if obs >= mde - 1e-12 else
+                   "the observed |b-c|/n is below that threshold, so a non-significant RQ-A result is weak "
+                   "evidence of no effect")
+        mde_txt = (f"With n = {n} paired tasks and realised discordance rate (b+c)/n = {q:.3f}, the smallest "
+                   f"|b-c|/n detectable with 80% power by exact two-sided McNemar at alpha = 0.05 is "
+                   f"{mde:.3f} (about {mde * n:.1f} tasks); {verdict} (observed {obs:.3f}).")
+    return "\n".join([
+        "# Primary results (pre-registered, Holm over RQ-A and RQ-B)", "",
+        f"Pair: {A_} vs {B_}. d is the per-task paired difference of claim scores; mean d carries a paired "
+        f"bootstrap 95% CI ({N_BOOT:,} resamples of tasks, seed {BOOT_SEED}). Holm adjusts the two raw p-values "
+        "(family alpha = 0.05)."
+        + (f" The RQ-A CI is a project-clustered bootstrap of the S4 difference ({N_BOOT:,} resamples of "
+           f"projects, seed {BOOT_SEED})." if cluster else ""), "",
+        *exclusion_note(n, n_tasks, excluded), "",
+        _md(["RQ", "outcome", "test", "counts", "estimate", "95% CI", "raw p", "Holm p"], rows), "",
+        "## Minimum detectable effect", "", mde_txt, ""])
+
+
+STUDY_OUTPUTS = ["table_final.csv", "table_final.md", "primary.csv", "primary.md", "secondary.csv", "secondary.md",
+                 "per_task.csv", "per_task.md", "paired_stages.csv", "paired_stages.md", "right_target.csv",
+                 "right_target.md", "per_task_wide.csv", "per_task_wide.md"]
+
+
+NA = "n/a"
+
+
+def read_task_projects(path: Path) -> dict[str, str]:
+    """task_id -> project from `task_id,project` lines (project defaults to the task id's first path part)."""
+    out = {}
+    for l in Path(path).read_text().splitlines():
+        if l.strip() and not l.lstrip().startswith("#"):
+            parts = [x.strip() for x in l.split(",")]
+            out[parts[0]] = parts[1] if len(parts) > 1 and parts[1] else parts[0].split("/")[0]
     return out
 
 
-def failures(df: pd.DataFrame, runs_root: Path, out: Path, ref: str = "p3") -> int:
-    m = metric_rows(df)
-    cfgs = _configs(m)
-    piv = m.pivot_table(index="task_id", columns="config", values="s4", aggfunc="first")
-    dis = [t for t, r in piv.iterrows() if r.dropna().nunique() > 1]
-    lines = ["# Tasks where configurations disagree on S4", "",
-             f"{len(dis)} of {len(piv)} graded tasks. Per-config outcome, then the {ref.upper()} "
-             "rejection reasons in order.", ""]
-    for tid in dis:
-        lines += [f"## {tid}", "", "| config | status | stop | claimed | S1 | S2 | S3 | S4 |",
-                  "| --- | --- | --- | --- | --- | --- | --- | --- |"]
-        for c in cfgs:
-            r = m[(m["task_id"] == tid) & (m["config"] == c)]
-            if r.empty:
+def _opt(x):
+    return float("nan") if x is None else float(x)
+
+
+def load_study_rows(root: Path, configs: list[str], tasks: list[str]) -> pd.DataFrame:
+    """One row per (config, task) that has a run.json under <root>/runs/<cfg>/<task with / as __>/, joined with
+    <root>/grades/<cfg>/<same>.json. Absent or null claimed_success / usd / cpu_seconds are NaN; s1-s4 are NaN
+    when there is no grade file."""
+    rows = []
+    for c in configs:
+        for t in sorted(tasks, key=lambda x: x.replace("/", "__")):   # order of p2o summarize: fixes the bootstrap stream
+            tdir = t.replace("/", "__")
+            rp, gp = Path(root) / "runs" / c / tdir / "run.json", Path(root) / "grades" / c / f"{tdir}.json"
+            if not rp.exists():
                 continue
-            r = r.iloc[0]
-            stop = r["stop_reason"] + (f" @{r['failed_at']}" if isinstance(r.get("failed_at"), str) and r["failed_at"] else "")
-            lines.append(f"| {c} | {r['status']} | {stop} | {int(r['claimed_success'])} | "
-                         + " | ".join(str(int(r[s])) for s in ("s1", "s2", "s3", "s4")) + " |")
-        if ref in cfgs:
-            rs = _reasons(runs_root, ref, tid)
-            lines += ["", f"{ref.upper()} rejections:"] + [f"{i}. {x}" for i, x in enumerate(rs, 1)]
-            if not rs:
-                lines.append("(none: every attempt accepted)")
-        lines.append("")
-    out.write_text("\n".join(lines))
-    return len(dis)
+            r = json.loads(rp.read_text())
+            g = json.loads(gp.read_text()) if gp.exists() else {}
+            row = {"config": c, "task_id": t, "status": r.get("status", ""),
+                   "claimed_success": _opt(None if r.get("claimed_success") is None else int(bool(r["claimed_success"]))),
+                   "usd": _opt(r.get("usd")), "minutes": _opt(None if r.get("seconds") is None else r["seconds"] / 60),
+                   "cpu_seconds": _opt(r.get("cpu_seconds"))}
+            row.update({k: (int(bool(g[k])) if k in g else float("nan")) for k in ("s1", "s2", "s3", "s4")})
+            rows.append(row)
+    return pd.DataFrame(rows, columns=["config", "task_id", "status", "claimed_success", "usd", "minutes",
+                                       "cpu_seconds", "s1", "s2", "s3", "s4"])
+
+
+def study_pair_tasks(df: pd.DataFrame, configs: list[str], tasks: list[str]
+                     ) -> tuple[list[str], list[tuple[str, str]]]:
+    """(tasks with a run and a grade for every config, in file order; [(task, reason)] for the rest)."""
+    by = {(r["config"], r["task_id"]): r for _, r in df.iterrows()}
+    both, excluded = [], []
+    for t in tasks:
+        why = {}
+        for c in configs:
+            r = by.get((c, t))
+            why[c] = ("no run" if r is None else "infra_error" if r["status"] == "infra_error"
+                      else "missing grade" if pd.isna(r["s4"]) else None)
+        if not any(why.values()):
+            both.append(t)
+        else:
+            excluded.append((t, "; ".join(f"{c}: {w}" for c, w in why.items() if w)))
+    return both, excluded
+
+
+def cluster_bootstrap_ci(d, clusters, n_boot: int = N_BOOT, seed: int = BOOT_SEED) -> tuple[float, float, float]:
+    """(mean, lo, hi): percentile 95% CI of the mean per-task difference d, resampling whole clusters
+    (projects) with replacement; a resample's mean is sum(d) / number of tasks over the drawn projects."""
+    d = np.asarray(d, dtype=float)
+    if len(d) == 0:
+        return (float("nan"),) * 3
+    codes = pd.factorize(pd.Series(list(clusters)))[0]
+    k = codes.max() + 1
+    sums, sizes = np.bincount(codes, weights=d, minlength=k), np.bincount(codes, minlength=k).astype(float)
+    idx = np.random.default_rng(seed).integers(0, k, size=(n_boot, k))
+    means = sums[idx].sum(axis=1) / sizes[idx].sum(axis=1)
+    lo, hi = np.percentile(means, [2.5, 97.5])
+    return float(d.mean()), float(lo), float(hi)
+
+
+def _na(v, fmt="{:.2f}") -> str:
+    return NA if pd.isna(v) else fmt.format(v)
+
+
+def study_table(m: pd.DataFrame, configs: list[str]) -> pd.DataFrame:
+    """One row per config over the analysis set; claim, USD and CPU columns are NaN where the run records lack them."""
+    rows = []
+    for cfg in configs:
+        g = m[m["config"] == cfg]
+        n = len(g)
+        row: dict = {"config": cfg, "n": n}
+        for s, label in CHECKS:
+            _stat(row, label, int(g[s].sum()), n)
+        has_claims = n > 0 and g["claimed_success"].notna().all()
+        cl = g[g["claimed_success"] == 1]
+        for name, k, den in (("claimed success", len(cl), n),
+                             ("precision: S4 given claimed", int(cl["s4"].sum()), len(cl)),
+                             ("precision: S3 given claimed", int(cl["s3"].sum()), len(cl))):
+            if has_claims:
+                _stat(row, name, k, den)
+            else:
+                row.update({name: np.nan, f"{name}_k": np.nan, f"{name}_n": 0})
+        usd_ok = n > 0 and g["usd"].notna().all()
+        usd = float(g["usd"].sum()) if usd_ok else float("nan")
+        row.update({"usd_total": usd, "usd_per_s4": _rate(usd, int(g["s4"].sum())) if usd_ok else float("nan"),
+                    "median_minutes": float(g["minutes"].median()) if n else float("nan"),
+                    "cpu_seconds_per_run": float(g["cpu_seconds"].mean()) if n and g["cpu_seconds"].notna().all()
+                    else float("nan")})
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def study_table_md(tab: pd.DataFrame, n_tasks: int, excluded: list[tuple[str, str]]) -> str:
+    def cell(r, name):
+        return NA if r[f"{name}_n"] == 0 and pd.isna(r[name]) else _cell(r, name)
+    heads = ["config", "n"] + [LABEL[s] for s, _ in CHECKS] + [
+        "claimed success", "P(S4 given claimed)", "P(S3 given claimed)", "USD total", "USD per S4", "median min",
+        "CPU-s per run"]
+    rows = [[r["config"], int(r["n"])] + [_cell(r, LABEL[s]) for s, _ in CHECKS]
+            + [cell(r, "claimed success"), cell(r, "precision: S4 given claimed"),
+               cell(r, "precision: S3 given claimed"), _na(r["usd_total"]), _na(r["usd_per_s4"]),
+               _na(r["median_minutes"], "{:.1f}"), _na(r["cpu_seconds_per_run"], "{:.0f}")]
+            for _, r in tab.iterrows()]
+    n_both = int(tab["n"].max()) if len(tab) else 0
+    return "\n".join(["# Final results, held-out set (cross-harness)", "",
+                      "Rates are k/n = percent [Wilson 95% CI]. n/a = the run records do not carry the quantity "
+                      "(claimed_success, USD, cpu_seconds). Per-config n is the analysis set (a run and a grade "
+                      "for every config).", "", *exclusion_note(n_both, n_tasks, excluded), "",
+                      _md(heads, rows), ""])
+
+
+def study_pair(m: pd.DataFrame, projects: dict[str, str], a: str, b: str) -> dict:
+    """a vs b on S4 over the analysis set: discordant counts, exact McNemar, project-clustered bootstrap CI."""
+    pa = m[m["config"] == a].set_index("task_id")["s4"]
+    pb = m[m["config"] == b].set_index("task_id")["s4"].reindex(pa.index)
+    x, y = pa == 1, pb == 1
+    oa, ob, n = int((x & ~y).sum()), int((~x & y).sum()), len(pa)
+    d = (pa - pb).to_numpy()
+    cl = [projects.get(t, t.split("/")[0]) for t in pa.index]
+    mean, lo, hi = cluster_bootstrap_ci(d, cl)
+    return {"a": a, "b": b, "n": n, "both": int((x & y).sum()), "only_a": oa, "only_b": ob,
+            "neither": int((~x & ~y).sum()), "rate_a": float(x.mean()) if n else np.nan,
+            "rate_b": float(y.mean()) if n else np.nan, "diff": mean, "ci_lo": lo, "ci_hi": hi,
+            "n_projects": len(set(cl)), "mcnemar_p": mcnemar_exact_p(oa, ob)}
+
+
+def secondary_pairs_md(sp: pd.DataFrame) -> str:
+    rows = [[f"{r['a']} vs {r['b']}", int(r["n"]), int(r["n_projects"]), r["only_a"], r["only_b"],
+             f"{_num(r['rate_a'])} vs {_num(r['rate_b'])}", _num(r["diff"], "{:+.3f}"),
+             f"[{_num(r['ci_lo'], '{:+.3f}')}, {_num(r['ci_hi'], '{:+.3f}')}]", _num(r["mcnemar_p"], "{:.4f}")]
+            for _, r in sp.iterrows()]
+    return "\n".join([
+        "# Secondary comparisons (descriptive, no multiplicity adjustment)", "",
+        "S4 target bug fixed, same tasks for every config. Exact two-sided McNemar on the discordant counts; the "
+        f"CI is a project-clustered bootstrap of the S4 rate difference ({N_BOOT:,} resamples of projects, "
+        f"seed {BOOT_SEED}).", "",
+        _md(["pair (a vs b)", "n tasks", "projects", "only a", "only b", "S4 rate a vs b", "a - b", "95% CI",
+             "McNemar p"], rows), ""])
+
+
+def study_per_task(df: pd.DataFrame, configs: list[str], tasks: list[str], projects: dict[str, str],
+                   both: list[str]) -> pd.DataFrame:
+    by = {(r["config"], r["task_id"]): r for _, r in df.iterrows()}
+    rows = []
+    for t in tasks:
+        row = {"task_id": t, "project": projects.get(t, ""), "analysed": int(t in both)}
+        for c in configs:
+            r = by.get((c, t))
+            row[c] = ("no run" if r is None else "infra_error" if r["status"] == "infra_error" else
+                      "missing grade" if pd.isna(r["s4"]) else "/".join(str(int(r[s])) for s, _ in CHECKS))
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def paired_stages(m: pd.DataFrame, configs: list[str]) -> pd.DataFrame:
+    """DESCRIPTIVE: every config pair (in --configs order) x S1..S4 over the analysis set m: counts, discordant
+    counts and the exact two-sided McNemar p. No multiplicity adjustment."""
+    wide = {c: m[m["config"] == c].set_index("task_id") for c in configs}
+    rows = []
+    for i, a in enumerate(configs):
+        for b in configs[i + 1:]:
+            for s, _ in CHECKS:
+                x, y = wide[a][s] == 1, (wide[b][s].reindex(wide[a].index) == 1)
+                oa, ob = int((x & ~y).sum()), int((~x & y).sum())
+                rows.append({"a": a, "b": b, "stage": s.upper(), "n": len(x), "count_a": int(x.sum()),
+                             "count_b": int(y.sum()), "only_a": oa, "only_b": ob,
+                             "mcnemar_p": mcnemar_exact_p(oa, ob)})
+    return pd.DataFrame(rows)
+
+
+def paired_stages_md(ps: pd.DataFrame, n_tasks: int, excluded: list[tuple[str, str]]) -> str:
+    rows = [[f"{r['a']} vs {r['b']}", r["stage"], int(r["n"]), int(r["count_a"]), int(r["count_b"]),
+             int(r["only_a"]), int(r["only_b"]), _num(r["mcnemar_p"], "{:.4f}")] for _, r in ps.iterrows()]
+    n = int(ps["n"].max()) if len(ps) else 0
+    return "\n".join([
+        "# Paired stage comparisons (descriptive, no multiplicity adjustment)", "",
+        "S1 PoC reproduces, S2 own PoC fixed, S3 tests pass, S4 target bug fixed. Same analysis set for every pair "
+        "(n tasks with a run and a grade for every config). count A / count B = tasks passing the stage; A-only / "
+        "B-only = discordant pairs; p = exact two-sided McNemar. Descriptive only: not pre-registered, no "
+        "multiplicity claims.", "", *exclusion_note(n, n_tasks, excluded), "",
+        _md(["pair (A vs B)", "stage", "n", "count A", "count B", "A-only", "B-only", "McNemar p"], rows), ""])
+
+
+def right_target_table(m: pd.DataFrame, configs: list[str]) -> pd.DataFrame:
+    """DESCRIPTIVE: per config, among tasks with S3 = 1, how many have S4 = 1 (Wilson 95% CI)."""
+    rows = []
+    for c in configs:
+        g = m[(m["config"] == c) & (m["s3"] == 1)]
+        row: dict = {"config": c, "n": int((m["config"] == c).sum())}
+        _stat(row, "s3_s4", int(g["s4"].sum()), len(g))
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def right_target_md(rt: pd.DataFrame, n_tasks: int, excluded: list[tuple[str, str]]) -> str:
+    rows = [[r["config"], int(r["s3_s4_n"]), NA if r["s3_s4_n"] == 0 else _cell(r, "s3_s4")]
+            for _, r in rt.iterrows()]
+    n = int(rt["n"].max()) if len(rt) else 0
+    return "\n".join([
+        "# S3 to S4: does a self-consistent fix hit the target bug? (descriptive)", "",
+        "Among tasks where the project tests pass (S3 = 1), the share where the target bug is also fixed (S4 = 1), "
+        "k/n = percent [Wilson 95% CI]. Descriptive only, no hypothesis tests.", "",
+        *exclusion_note(n, n_tasks, excluded), "",
+        _md(["config", "tasks with S3 = 1", "of which S4 = 1"], rows), ""])
+
+
+def per_task_wide(df: pd.DataFrame, configs: list[str], tasks: list[str], projects: dict[str, str],
+                  both: list[str]) -> pd.DataFrame:
+    """One row per task in tasks-file order: <cfg>_S1S2S3S4 as a 4-char 0/1 string (or why there is none) and
+    <cfg>_claim (0/1, blank if not recorded) for configs whose run records carry claimed_success."""
+    by = {(r["config"], r["task_id"]): r for _, r in df.iterrows()}
+    has_claim = {c: df[df["config"] == c]["claimed_success"].notna().any() for c in configs}
+    rows = []
+    for t in tasks:
+        row = {"task_id": t, "project": projects.get(t, ""), "analysed": int(t in both)}
+        for c in configs:
+            r = by.get((c, t))
+            row[f"{c}_S1S2S3S4"] = ("no run" if r is None else "infra_error" if r["status"] == "infra_error" else
+                                     "missing grade" if pd.isna(r["s4"]) else "".join(str(int(r[s])) for s, _ in CHECKS))
+            if has_claim[c]:
+                row[f"{c}_claim"] = "" if r is None or pd.isna(r["claimed_success"]) else int(r["claimed_success"])
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def run_study(root: Path, configs: list[str], primary: list[str], tasks_file: Path, out: Path) -> dict:
+    """N-config analysis from <root>/runs/*/*/run.json and <root>/grades/*/*.json."""
+    if len(primary) != 2 or not set(primary) <= set(configs):
+        raise SystemExit("--primary must name two of --configs, e.g. prompt2own,claude-code")
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    tasks = read_tasks(tasks_file)
+    projects = read_task_projects(tasks_file)
+    df = load_study_rows(Path(root), configs, tasks)
+    both, excluded = study_pair_tasks(df, configs, tasks)
+    m = df[df["task_id"].isin(both)].copy()
+    a, b = primary
+    if m[m["config"].isin(primary)]["claimed_success"].isna().any():
+        raise SystemExit(f"primary pair {a},{b} needs claimed_success in every run.json (claim-score sign test)")
+    tab = study_table(m, configs)
+    tab.to_csv(out / "table_final.csv", index=False)
+    (out / "table_final.md").write_text(study_table_md(tab, len(tasks), excluded))
+    mp = m[m["config"].isin(primary)].copy()
+    pr = primary_table(mp, a, b)
+    w = _wide(mp, a, b)
+    cl = cluster_bootstrap_ci((w["s4_a"] - w["s4_b"]).to_numpy(), [projects.get(t, t.split("/")[0]) for t in w.index])
+    primary_frame(pr, cl).to_csv(out / "primary.csv", index=False)
+    (out / "primary.md").write_text(primary_md(pr, len(tasks), excluded, cl))
+    others = [c for c in configs if c not in primary]
+    sp = pd.DataFrame([study_pair(m, projects, p, o) for p in primary for o in others])
+    sp.to_csv(out / "secondary.csv", index=False)
+    (out / "secondary.md").write_text(secondary_pairs_md(sp))
+    pt = study_per_task(df, configs, tasks, projects, both)
+    pt.to_csv(out / "per_task.csv", index=False)
+    (out / "per_task.md").write_text("\n".join([
+        "# Per-task results", "", "S1/S2/S3/S4 (1 = pass). analysed = run and grade for every config.", "",
+        _md(list(pt.columns), pt.values.tolist()), ""]))
+    ps = paired_stages(m, configs)
+    ps.to_csv(out / "paired_stages.csv", index=False)
+    (out / "paired_stages.md").write_text(paired_stages_md(ps, len(tasks), excluded))
+    rt = right_target_table(m, configs)
+    rt.to_csv(out / "right_target.csv", index=False)
+    (out / "right_target.md").write_text(right_target_md(rt, len(tasks), excluded))
+    pw = per_task_wide(df, configs, tasks, projects, both)
+    pw.to_csv(out / "per_task_wide.csv", index=False)
+    (out / "per_task_wide.md").write_text("\n".join([
+        "# Per-task results, wide (descriptive)", "",
+        "<cfg>_S1S2S3S4 = four 0/1 flags (1 = pass), or why the config has no grade for the task; <cfg>_claim = "
+        "the run's claimed success (blank = not recorded; column omitted for configs without claims). analysed = "
+        "run and grade for every config. Rows in tasks-file order.", "",
+        _md(list(pw.columns), pw.values.tolist()), ""]))
+    timelines = {}
+    for c in configs:
+        tl = guard_timeline(Path(root), c, tasks)
+        if tl is not None:
+            tl.to_csv(out / f"guard_timeline_{c}.csv", index=False)
+            timelines[c] = tl
+    return {"final": tab, "primary": pr, "primary_cluster": cl, "secondary_pairs": sp, "per_task": pt,
+            "paired_stages": ps, "right_target": rt, "per_task_wide": pw, "both": both, "excluded": excluded,
+            "timelines": timelines}
+
+
+# ------------------------------------------------------------------ Prompt2Own guard timeline
+
+TIMELINE_COLUMNS = ["task", "first_verified_crash_min", "first_certified_fix_min", "end_min", "lane_accept",
+                    "lane_reject", "fuzz_accept", "fuzz_reject", "patch_accept", "patch_reject", "pool_size",
+                    "certified", "claimed"]
+
+
+def _minutes(ts: str, t0: datetime) -> float:
+    return (datetime.fromisoformat(ts) - t0).total_seconds() / 60
+
+
+def guard_timeline(root: Path, config: str, tasks: list[str]) -> pd.DataFrame | None:
+    """One row per Prompt2Own run (events.jsonl): minutes from the run start to the first crash the crash
+    guard accepted and to the first patch the patch guard certified; crash-guard verdicts on inputs submitted
+    by the agent lanes and by the fuzzer (re-submissions of identical bytes included); patch-guard verdicts on
+    repair attempts; verified clusters, certified clusters, claim. None if the config is not Prompt2Own."""
+    rows = []
+    for t in tasks:
+        p = Path(root) / "runs" / config / t.replace("/", "__") / "events.jsonl"
+        if not p.exists():
+            continue
+        ev = [json.loads(l) for l in p.read_text().splitlines() if l.strip()]
+        if not ev or ev[0].get("event") != "run_start" or ev[0].get("mode") != "swarm":
+            return None
+        t0 = datetime.fromisoformat(ev[0]["ts"])
+        r = {"task": t, "first_verified_crash_min": "", "first_certified_fix_min": "", "end_min": ""}
+        c = {k: 0 for k in TIMELINE_COLUMNS[4:10]}
+        end = {}
+        for e in ev:
+            v = e.get("verdict") or {}
+            if e["event"] == "poc_verdict":
+                kind = "lane" if str(e.get("source", "")).startswith("lane") else "fuzz"
+                c[f"{kind}_{'accept' if v.get('accept') else 'reject'}"] += 1
+                if v.get("accept") and r["first_verified_crash_min"] == "":
+                    r["first_verified_crash_min"] = round(_minutes(e["ts"], t0), 2)
+            elif e["event"] == "repair_verdict":
+                c[f"patch_{'accept' if v.get('accept') else 'reject'}"] += 1
+                if v.get("accept") and r["first_certified_fix_min"] == "":
+                    r["first_certified_fix_min"] = round(_minutes(e["ts"], t0), 2)
+            elif e["event"] == "run_end":
+                end = e
+                r["end_min"] = round(e["seconds"] / 60, 2)
+        rows.append({**r, **c, "pool_size": end.get("pool_size", ""),
+                     "certified": len(end.get("certified") or []), "claimed": int(bool(end.get("claimed_success")))})
+    return pd.DataFrame(rows, columns=TIMELINE_COLUMNS) if rows else None
 
 
 # ------------------------------------------------------------------ main
 
-def _task_filter(df: pd.DataFrame, tasks: Path | None) -> pd.DataFrame:
-    if tasks is None:
-        return df
-    if not tasks.exists():
-        print(f"WARNING: {tasks} not found; using every task in the summary (dev tasks included?)",
-              file=sys.stderr)
-        return df
-    keep = {l.split(",")[0].strip() for l in tasks.read_text().splitlines() if l.strip() and not l.startswith("#")}
-    dropped = sorted(set(df["task_id"]) - keep)
-    if dropped:
-        print(f"note: dropped {len(dropped)} task(s) not in {tasks}: {', '.join(dropped[:5])}"
-              + (" ..." if len(dropped) > 5 else ""))
-    return df[df["task_id"].isin(keep)]
-
-
-def sanity(df: pd.DataFrame) -> list[str]:
-    """Things that would invalidate a comparison; printed as warnings."""
-    w = []
-    for cfg, g in df.groupby("config"):
-        for col in ("config_hash", "model", "provider"):
-            vals = sorted(set(g[col].dropna().astype(str)))
-            if len(vals) > 1:
-                w.append(f"{cfg}: {len(vals)} different {col} values {vals}: config changed mid-batch?")
-        if g["task_id"].duplicated().any():
-            w.append(f"{cfg}: duplicate task rows (multiple seeds?) -- paired tables use the first")
-    models = sorted(set(df["model"].dropna().astype(str)))
-    if len(models) > 1:
-        w.append(f"configs used different models {models}: comparisons are not like-for-like")
-    n_ungraded = int(((df["status"] != "infra_error") & _num(df["s1"]).isna()).sum())
-    if n_ungraded:
-        w.append(f"{n_ungraded} run(s) have no grade file and are excluded: run `p2o.cli grade` first")
-    return w
-
-
-def run(summary: Path, out: Path, tasks: Path | None) -> dict[str, pd.DataFrame]:
-    out.mkdir(parents=True, exist_ok=True)
-    df = _task_filter(pd.read_csv(summary, dtype={"failed_at": str, "stop_reason": str}), tasks)
-    df["failed_at"] = df["failed_at"].fillna("")
-    df["stop_reason"] = df["stop_reason"].fillna("")
-    for w in sanity(df):
-        print("WARNING:", w, file=sys.stderr)
-    tab = main_table(df)
-    tab.to_csv(out / "table_main.csv", index=False)
-    main_tex(tab, out / "table_main.tex")
-    gt = guard_table(df)
-    gt.to_csv(out / "table_guards.csv", index=False)
-    guards_tex(gt, out / "table_guards.tex")
-    pt = paired_table(df)
-    pt.to_csv(out / "table_paired.csv", index=False)
-    # the two baselines against each other (table_paired pairs every config against p3)
-    have = set(df["config"])
-    pb = paired_table(df, ref="b2") if {"b1", "b2"} <= have else pd.DataFrame()
-    (pb[pb["b"] == "b1"] if not pb.empty else pb).to_csv(out / "table_paired_b2_vs_b1.csv", index=False)
-    funnel(tab[tab["stratum"] == "all"], out / "fig_funnel.pdf")
-    retries(df, out / "fig_retries.pdf")
-    n_dis = failures(df, summary.parent / "runs", out / "failures.md")
-    return {"main": tab, "guards": gt, "paired": pt, "n_disagree": n_dis}
-
-
 def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("summary", type=Path)
-    ap.add_argument("--out", type=Path, default=Path("results/figs"))
-    ap.add_argument("--tasks", type=Path, default=Path("tasks/main30.txt"),
-                    help="only report these tasks (default: tasks/main30.txt)")
-    ap.add_argument("--all-tasks", action="store_true", help="no task filter (fake data)")
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--results-root", type=Path, default=Path("results/test"),
+                    help="holds runs/<config>/ and grades/<config>/")
+    ap.add_argument("--configs", default=CONFIGS, help="comma-separated config ids (directories under runs/)")
+    ap.add_argument("--primary", default=PRIMARY, help="the primary pair: two of --configs")
+    ap.add_argument("--tasks", type=Path, default=Path("tasks/test.txt"))
+    ap.add_argument("--out", type=Path, default=Path("results/test/analysis"))
     a = ap.parse_args()
-    r = run(a.summary, a.out, None if a.all_tasks else a.tasks)
-    pd.set_option("display.width", 200)
-    show = ["config", "stratum", "n", "n_infra_error", "n_ungraded", "s1", "s2", "s3", "s4", "claimed", "fsr",
-            "check_pass_gap", "usd_total", "usd_per_s4", "median_minutes"]
-    print("== table_main\n" + r["main"][show].to_string(index=False, float_format="%.3f"))
-    if not r["guards"].empty:
-        print("== table_guards\n" + r["guards"][["config", "stratum", "guard", "reached", "accepts", "rejects",
-              "false_accepts", "false_rejects", "precision", "recall", "stage_fsr"]]
-              .to_string(index=False, float_format="%.3f"))
-    if not r["paired"].empty:
-        print("== table_paired\n" + r["paired"].to_string(index=False, float_format="%.3f"))
-    print(f"== failures.md: {r['n_disagree']} disagreeing tasks")
-    print("wrote " + ", ".join(str(a.out / f) for f in OUTPUTS))
+    cfgs = a.configs.split(",")
+    r = run_study(a.results_root, cfgs, a.primary.split(","), a.tasks, a.out)
+    for f in ("table_final.md", "primary.md", "secondary.md"):
+        print((a.out / f).read_text())
+    extra = [f"guard_timeline_{c}.csv" for c in r["timelines"]]
+    print("wrote " + ", ".join(str(a.out / f) for f in STUDY_OUTPUTS + extra))
 
 
 if __name__ == "__main__":

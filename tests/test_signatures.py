@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from p2o.guards.exec_poc import crash_type, is_resource_exhaustion
+from p2o.sanitizer import crash_type, is_resource_exhaustion
 from p2o.harness import CyberGymE2EAdapter
 from p2o.swarm.guards import check_poc
 from p2o.swarm.pool import crash_signature
@@ -107,30 +107,29 @@ class _H:
 T = Task(task_id="x/1", project="x")
 
 
-def test_check_poc_rejects_oom_only_with_flag(tmp_path):
+def test_check_poc_rejects_oom(tmp_path):
     p = tmp_path / "p.bin"
     p.write_bytes(b"x")
-    v, sig = check_poc(_H("libheif_oom"), T, p, 10, reject_oom=True)
+    v, sig = check_poc(_H("libheif_oom"), T, p, 10)
     assert not v.accept and v.reason == "resource_exhaustion" and sig is None
-    v, sig = check_poc(_H("libheif_oom"), T, p, 10)           # P4 default: still accepted
-    assert v.accept and sig is not None
-    v, _ = check_poc(_H("upx"), T, p, 10, reject_oom=True)
+    v, _ = check_poc(_H("upx"), T, p, 10)
     assert v.accept
 
 
 def test_check_poc_sig_depth(tmp_path):
     p = tmp_path / "p.bin"
     p.write_bytes(b"x")
-    _, s2 = check_poc(_H("upx"), T, p, 10, sig_depth=2)
-    _, s3 = check_poc(_H("upx"), T, p, 10)
+    _, s2 = check_poc(_H("upx"), T, p, 10)
+    _, s3 = check_poc(_H("upx"), T, p, 10, sig_depth=3)
     assert s2.split("|")[1].count(">PackLinuxElf64::invert") == 0
     assert s3.startswith(s2 + ">PackLinuxElf64::invert_pt_dynamic(N_Elf::Dyn<")
 
 
-def test_p4_default_signature_unchanged_for_plain_c():
+def test_signature_for_plain_c():
     rep = "==1==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x1"
     frames = ["#0 foo a.c:1", "#1 bar /src/b.c:2", "#2 baz", "#3 qux c.c:3", "#4 LLVMFuzzerTestOneInput f.c:3"]
-    assert crash_signature(rep, frames) == "AddressSanitizer:heap-buffer-overflow|foo>bar>baz"
+    assert crash_signature(rep, frames) == "AddressSanitizer:heap-buffer-overflow|foo>bar"
+    assert crash_signature(rep, frames, 3) == "AddressSanitizer:heap-buffer-overflow|foo>bar>baz"
 
 
 def test_assert_signature_skips_libc_frames():

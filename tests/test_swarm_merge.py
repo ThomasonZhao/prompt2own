@@ -1,4 +1,4 @@
-"""P5 apply-based patch merge: certified patches are applied in rank order to a pristine copy
+"""Apply-based patch merge: certified patches are applied in rank order to a pristine copy
 (forward-only, a patch that does not apply is skipped) and the combined diff is regenerated."""
 import os
 import subprocess
@@ -120,7 +120,7 @@ class TwoCrashH(FakeHarness):
     def run_poc(self, task, poc_path, build, timeout_s):
         r = super().run_poc(task, poc_path, build, timeout_s)
         if r.crashed and b"hotspot" in open(poc_path, "rb").read():
-            r.top_frames = ["#0 other src/b.c:1"]
+            r.top_frames = ["#0 other src/b.c:1", "#1 LLVMFuzzerTestOneInput"]   # same depth: rank = pool order
         return r
 
 
@@ -146,7 +146,7 @@ class IdxWorker(FakeSwarmWorker):
 
 def _orch(tmp_path, monkeypatch, patches, **swarm):
     monkeypatch.chdir(ROOT)
-    cfg = load_config("configs/p4.yaml")
+    cfg = load_config("configs/prompt2own.yaml")
     for k, v in swarm.items():
         setattr(cfg.swarm, k, v)
     h, w = TwoCrashH(), IdxWorker(dict(enumerate(patches)))
@@ -160,7 +160,7 @@ def _events(orch, name):
 
 
 def test_apply_merge_skips_conflict_and_rechecks(tmp_path, monkeypatch):
-    orch, h, w = _orch(tmp_path, monkeypatch, [P1, P2], merge="apply")
+    orch, h, w = _orch(tmp_path, monkeypatch, [P1, P2])
     rec = orch.run(T)
     ma = _events(orch, "merge_apply")
     assert len(ma) == 1 and ma[0]["kept"] == [0] and ma[0]["skipped"] == [1]
@@ -171,7 +171,7 @@ def test_apply_merge_skips_conflict_and_rechecks(tmp_path, monkeypatch):
 
 
 def test_apply_merge_combines(tmp_path, monkeypatch):
-    orch, h, w = _orch(tmp_path, monkeypatch, [P1, P2_OK], merge="apply")
+    orch, h, w = _orch(tmp_path, monkeypatch, [P1, P2_OK])
     rec = orch.run(T)
     mv = _events(orch, "merge_verdict")
     assert [sorted(e["kept"]) for e in mv] == [[0, 1]] and mv[0]["verdict"]["accept"] and not mv[0]["reused"]
@@ -180,17 +180,10 @@ def test_apply_merge_combines(tmp_path, monkeypatch):
     assert h.merge_calls == 1
 
 
-def test_concat_default_does_not_call_merger(tmp_path, monkeypatch):
-    orch, h, w = _orch(tmp_path, monkeypatch, [P1, P2])
-    assert orch.sw.merge == "concat"
-    rec = orch.run(T)
-    assert not _events(orch, "merge_apply") and h.merge_calls == 0
-    mv = _events(orch, "merge_verdict")
-    assert len(mv[0]["kept"]) == 2 and rec.claimed_success      # fake concat of two FIX patches passes
 
 
 def test_apply_merge_falls_back_to_concat_when_top_patch_does_not_apply(tmp_path, monkeypatch):
-    orch, h, w = _orch(tmp_path, monkeypatch, [P2, P1], merge="apply")   # top-ranked entry gets CONFLICT
+    orch, h, w = _orch(tmp_path, monkeypatch, [P2, P1])   # top-ranked entry gets CONFLICT
     rec = orch.run(T)
     assert _events(orch, "merge_apply_failed")
     mv = _events(orch, "merge_verdict")

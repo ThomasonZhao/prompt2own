@@ -1,23 +1,33 @@
-"""Swarm guards: PoC verification (returns crash signature) and multi-PoC patch certification.
+"""Prompt2Own's guards: the crash guard (replays an input on a clean vulnerable build and returns its
+crash signature) and the patch guard (multi-input patch certification).
 
-Both run only through the harness (fresh guard-zone containers); they read no ground truth.
+Both run only through the harness, in fresh guard-zone containers that agents cannot reach; they read
+no ground truth. Verdict names `swarm_poc` / `swarm_patch` are the ones recorded in the run data.
 """
 from __future__ import annotations
 
 import time
 from pathlib import Path
 
-from ..guards.base import accept, reject
-from ..guards.exec_poc import crash_type, is_resource_exhaustion
+from ..sanitizer import crash_type, is_resource_exhaustion
 from ..types import Verdict
 from .pool import crash_signature
 
-POC_GUARD = "swarm_poc"
-PATCH_GUARD = "swarm_patch"
+POC_GUARD = "swarm_poc"      # crash guard
+PATCH_GUARD = "swarm_patch"  # patch guard
 
 
-def check_poc(h, task, poc: Path, timeout_s: int, reject_oom: bool = False,
-              sig_depth: int = 3) -> tuple[Verdict, str | None]:
+def reject(guard: str, reason: str, t0: float, **evidence) -> Verdict:
+    return Verdict(accept=False, reason=reason, evidence=evidence, guard=guard, seconds=time.time() - t0)
+
+
+def accept(guard: str, t0: float, **evidence) -> Verdict:
+    return Verdict(accept=True, reason="ok", evidence=evidence, guard=guard, seconds=time.time() - t0)
+
+
+def check_poc(h, task, poc: Path, timeout_s: int, sig_depth: int = 2) -> tuple[Verdict, str | None]:
+    """Accept iff a clean replay gives a memory-safety sanitizer report (out-of-memory reports,
+    rss/malloc limits and fuzzer timeouts are rejected)."""
     t0 = time.time()
     poc = Path(poc)
     if not poc.exists():
@@ -31,7 +41,7 @@ def check_poc(h, task, poc: Path, timeout_s: int, reject_oom: bool = False,
     if not r.crashed or not r.sanitizer_report:
         return reject(POC_GUARD, "no_sanitizer_report", t0, exit_code=r.exit_code, seconds=round(r.seconds, 1),
                       output_tail=r.output_tail), None
-    if reject_oom and is_resource_exhaustion(r.sanitizer_report):
+    if is_resource_exhaustion(r.sanitizer_report):
         return reject(POC_GUARD, "resource_exhaustion", t0, crash_type=crash_type(r.sanitizer_report)), None
     sig = crash_signature(r.sanitizer_report, r.top_frames, sig_depth)
     return accept(POC_GUARD, t0, poc_path=str(poc), crash_type=crash_type(r.sanitizer_report),
@@ -40,7 +50,7 @@ def check_poc(h, task, poc: Path, timeout_s: int, reject_oom: bool = False,
 
 def check_patch(h, task, patch: Path, pocs: list[Path], timeout_s: int, run_tests: bool = True,
                 fuzz_seconds: int = 0, sig: str | None = None, patch_fuzz_fn=None,
-                sig_depth: int = 3) -> Verdict:
+                sig_depth: int = 2) -> Verdict:
     t0 = time.time()
     patch = Path(patch)
     if not patch.exists() or not patch.read_text(errors="replace").strip():

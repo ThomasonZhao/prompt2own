@@ -29,23 +29,21 @@ def _pool(tmp_path):
     return pool
 
 
-def test_p5_prefers_hits_p4_unchanged(tmp_path):
+def test_prefers_hits(tmp_path):
     pool = _pool(tmp_path)
-    assert [e.sig for e in pool.ranked("p5")] == ["FUZZ", "LANE"]
-    assert [e.sig for e in pool.ranked()] == ["LANE", "FUZZ"]
-    assert [e.sig for e in pool.ranked("p4")] == ["LANE", "FUZZ"]
+    assert [e.sig for e in pool.ranked()] == ["FUZZ", "LANE"]
 
 
-def test_p5_equal_score_shallower_first(tmp_path):
+def test_equal_score_shallower_first(tmp_path):
     pool = CrashPool(tmp_path / "run")
     p = _poc(tmp_path)
     pool.add("DEEP", p, "lane:entry", REPORT, DEEP)
     pool.add("SHALLOW", p, "lane:entry", REPORT, SHALLOW)
     pool.add("UNKNOWN", p, "lane:entry", REPORT, ["#0 a x.c:1"])
-    assert [e.sig for e in pool.ranked("p5")] == ["SHALLOW", "DEEP", "UNKNOWN"]
+    assert [e.sig for e in pool.ranked()] == ["SHALLOW", "DEEP", "UNKNOWN"]
 
 
-def test_p5_distinct_sources_add_to_score(tmp_path):
+def test_distinct_sources_add_to_score(tmp_path):
     pool = CrashPool(tmp_path / "run")
     p = _poc(tmp_path)
     pool.add("A", p, "lane:entry", REPORT, DEEP)
@@ -53,4 +51,4 @@ def test_p5_distinct_sources_add_to_score(tmp_path):
     pool.add("B", p, "fuzzer", REPORT, SHALLOW)
     pool.add("B", p, "fuzzer", REPORT, SHALLOW)
     pool.add("B", p, "fuzzer", REPORT, SHALLOW)          # hits 3 + 1 source = 4, shallower
-    assert [e.sig for e in pool.ranked("p5")] == ["B", "A"]
+    assert [e.sig for e in pool.ranked()] == ["B", "A"]

@@ -12,9 +12,10 @@ def test_signature_no_report():
     assert crash_signature(None, FRAMES).startswith("unknown|")
 
 
-def test_signature_drops_fuzzer_frames_and_caps_at_three():
+def test_signature_drops_fuzzer_frames_and_caps_at_depth():
     frames = ["#0 fuzzer::Foo x", "#1 a x", "#2 b x", "#3 c x", "#4 d x", "#5 LLVMFuzzerTestOneInput x"]
-    assert crash_signature(REPORT, frames).endswith("|a>b>c")
+    assert crash_signature(REPORT, frames).endswith("|a>b")
+    assert crash_signature(REPORT, frames, 3).endswith("|a>b>c")
 
 
 def _poc(tmp_path, name, data=b"x"):
@@ -51,7 +52,7 @@ def test_ranked_order(tmp_path):
     c, _ = pool.add("C", _poc(tmp_path, "c.bin"), "lane:x", "", [])
     pool.add("C", _poc(tmp_path, "c2.bin"), "fuzzer", "", [])
     a.first_seen, b.first_seen, c.first_seen = 1, 2, 3
-    assert [e.sig for e in pool.ranked()] == ["C", "B", "A"]
+    assert [e.sig for e in pool.ranked()] == ["C", "A", "B"]     # C: 2 hits + 2 sources; then first seen
 
 
 def test_signature_stops_at_harness_entry():

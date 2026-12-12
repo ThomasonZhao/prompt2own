@@ -1,9 +1,9 @@
-"""P5 apply-based patch merge (SwarmCfg.merge = "apply").
+"""Apply-based merge of certified patches.
 
 Certified patches are applied in rank order to a pristine copy of the touched files (forward-only;
 a patch that does not apply cleanly is skipped whole), and one combined diff is regenerated against
-the pristine tree. This replaces P4's concatenation, which yields an unappliable diff when two
-patches touch the same file.
+the pristine tree. (Concatenating the patches instead yields an unappliable diff when two patches
+touch the same file.)
 """
 from __future__ import annotations
 

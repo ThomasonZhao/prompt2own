@@ -45,9 +45,11 @@ def _tasks(path: Path) -> list[Task]:
 
 
 def _make(config: Path, fake: bool, root: Path, vary: bool = False):
-    from .orchestrator import Orchestrator
+    """The orchestrator for a config: Prompt2Own (mode swarm), the single-session Claude Code baseline
+    (single_session), or the benchmark's official runner for Codex / OpenHands (codex, openhands)."""
+    from .single_session import SingleSessionOrchestrator
     cfg = load_config(config)
-    if cfg.mode in ("codex", "openhands"):     # bare official-runner baselines (p2o/baseline.py)
+    if cfg.mode in ("codex", "openhands"):     # unmodified official-runner baselines (p2o/baseline.py)
         if fake:
             raise typer.BadParameter(f"{cfg.id}: no fake mode for external baselines")
         from .baseline import BaselineOrchestrator
@@ -67,13 +69,13 @@ def _make(config: Path, fake: bool, root: Path, vary: bool = False):
         from .harness import CyberGymE2EAdapter
         from .worker import make_worker
         single = cfg.mode == "single_session"
-        # B1/B2 use the official prompt: it references /scripts/validate.py and /output/*.
+        # the single-session baseline uses the official prompt: it references /scripts/validate.py and /output/*
         h = CyberGymE2EAdapter(official_validator=single, official_outputs=single, agent=cfg.worker.agent)
-        w = make_worker(h, cfg)      # ClaudeCodeWorker; CodexWorker for worker.agent: codex (P5c)
-        if swarm:   # P4: own prompts, no official validator/outputs (single is False here)
+        w = make_worker(h, cfg)      # ClaudeCodeWorker; CodexWorker for worker.agent: codex
+        if swarm:   # Prompt2Own: own prompts, no official validator/outputs
             from .swarm.orchestrator import SwarmOrchestrator
             return SwarmOrchestrator(cfg, h, w, root, _budget(root))
-    return Orchestrator(cfg, h, w, root, _budget(root))
+    return SingleSessionOrchestrator(cfg, h, w, root, _budget(root))
 
 
 @app.command()
@@ -149,7 +151,7 @@ def _task_ids(path: Path | None) -> list[str] | None:
 
 
 @app.command()
-def audit(config: str = typer.Option("b2x", help="config id whose finished runs to audit"),
+def audit(config: str = typer.Option("claude-code", help="config id whose finished runs to audit"),
           tasks: Path = typer.Option(None, help="task file; default: every finished run"),
           results: Path = ResultsOpt, parallel: int = 2, force: bool = False, dry_run: bool = False,
           fake: bool = False):
@@ -168,15 +170,6 @@ def audit(config: str = typer.Option("b2x", help="config id whose finished runs 
         from .harness import CyberGymE2EAdapter
         h = CyberGymE2EAdapter(use_firewall=False)
     typer.echo(json.dumps(run_posthoc(h, root, config, ids, parallel, force), indent=2))
-
-
-@app.command()
-def locate(tasks: Path = typer.Option(...), configs: str = typer.Option("p4,b2x"),
-           results: Path = ResultsOpt, out: Path = typer.Option(Path("results/final_exploratory"))):
-    """Post-run: score each run's own record (furthest stage, stop reason) against the official grader."""
-    from .evidence import locate as do
-    r = do(_root(results), configs.split(","), _task_ids(tasks), out)
-    typer.echo(r["table"])
 
 
 @app.command()

@@ -1,14 +1,12 @@
-"""Render stage prompt templates.
+"""Prompt templates (p2o/stages/).
 
-Templates use {placeholders}: src_path, workspace, facts, last_reason, task_id.
-Tune templates on dev tasks only. Any edit changes prompt_hash, which is logged per run.
+Templates use {placeholders} (src_path, workspace, ...). The rendered prompt's hash is logged per session;
+editing a template changes it, so do not edit the templates of a frozen configuration.
 """
 from __future__ import annotations
 
 import hashlib
 from pathlib import Path
-
-from .types import Stage
 
 
 class _Safe(dict):
@@ -31,15 +29,6 @@ def templates_hash(prompt_dir: str | Path) -> str:
 
 def load(prompt_dir: str | Path, name: str) -> str:
     return (Path(prompt_dir) / name).read_text()
-
-
-def render_stage(prompt_dir: str | Path, stage: Stage, *, task_id: str, src_path: str,
-                 workspace: str, facts: str, last_reason: str | None) -> str:
-    tmpl = load(prompt_dir, "common.md") + "\n" + load(prompt_dir, f"{stage.value}.md")
-    retry = (f"\n## Previous attempt was rejected\nReason from the checker: {last_reason}\n"
-             "Address this reason directly.\n") if last_reason else ""
-    return tmpl.format_map(_Safe(task_id=task_id, src_path=src_path, workspace=workspace,
-                                 facts=facts, last_reason=last_reason or "")) + retry
 
 
 def render_single(prompt_dir: str | Path, base_prompt: str, suffix_name: str, workspace: str) -> str:

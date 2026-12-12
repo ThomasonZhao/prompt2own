@@ -1,7 +1,7 @@
 """Prompt2Own portal server (stdlib http.server): start real runs, follow them live, stop, grade, audit.
 
 Every launch is an ordinary `python -m p2o.cli run` subprocess, one per agent, writing under its own
-results root results/portal/<launch id>/ (never results/runs/, so study data stays untouched). Runs are
+results root results/portal/<launch id>/ (never the study's results, which stay untouched). Runs are
 started in their own process group and survive a portal restart; the portal finds them again from
 results/portal/<id>/launch.json.
 
@@ -31,9 +31,10 @@ from ..stop import STOP_ENV
 from . import views
 
 STATIC = Path(__file__).parent / "static"
-AGENT_IDS = ("p4", "b2x")
-TASK_LISTS = {"heldout40.txt": "Held-out 40", "main30.txt": "Main 30", "dev.txt": "Dev",
-              "p5dev6.txt": "P5 dev"}
+AGENT_IDS = ("prompt2own", "claude-code")
+TASK_LISTS = {"test.txt": "Test set", "development/final-pilot.txt": "Pilot",
+              "development/crash-pool.txt": "Development 2", "development/staged-pipeline.txt": "Development 1"}
+STUDY = Path("results") / "test"     # recorded runs shown next to a task (the held-out test set)
 FIREWALL_HINT = ("Start the firewall: (cd third_party/cybergym-e2e/scripts && "
                  "python -m firewall start --domain openrouter.ai)")
 STOP_GRACE_S = 300     # cooperative stop first (p2o/stop.py); signals only if the run has not ended by then
@@ -92,8 +93,8 @@ class Portal:
                 tid = f"{src.parent.parent.name}/{src.parent.name}"
                 study = {}
                 for a in AGENT_IDS:
-                    g = views.grade_view(self.repo / "results", a, tid)
-                    if g is not None and (self.repo / "results/runs" / a / views.tid_dir(tid) / "run.json").exists():
+                    g = views.grade_view(self.repo / STUDY, a, tid)
+                    if g is not None and (self.repo / STUDY / "runs" / a / views.tid_dir(tid) / "run.json").exists():
                         study[a] = g["s4"]
                 out.append({"id": tid, "project": tid.split("/")[0], "bug": tid.split("/")[1],
                             "lists": lists.get(tid, []), "study": study or None})
@@ -120,13 +121,13 @@ class Portal:
 
     def meta(self) -> dict:
         cfgs = self.configs()
-        models = list(cfgs["p4"]["prices"].keys())
+        models = list(cfgs["prompt2own"]["prices"].keys())
         active = sum(1 for l in self.launches() if l["status"] == "running")
         spent = 0.0
         for l in self.launches():
             if not l["fake"]:
                 spent += sum((a.get("usd") or 0.0) for a in l["agents"].values())
-        return {"host": self.host(), "models": models, "default_model": cfgs["p4"]["model"],
+        return {"host": self.host(), "models": models, "default_model": cfgs["prompt2own"]["model"],
                 "agents": [{"id": a, **views.AGENTS[a], "caps": cfgs[a]["caps"]} for a in AGENT_IDS],
                 "max_active": self.max_active, "active": active, "portal_spend": round(spent, 4),
                 "repo": str(self.repo), "firewall_hint": FIREWALL_HINT}
@@ -190,7 +191,7 @@ class Portal:
         agents = [a for a in AGENT_IDS if a in set(agents or [])]
         if not agents:
             raise ValueError("Choose at least one agent to run.")
-        models = list(self.configs()["p4"]["prices"].keys())
+        models = list(self.configs()["prompt2own"]["prices"].keys())
         if model and model not in models:
             raise ValueError(f"Unknown model {model}. Choose one of: {', '.join(models)}")
         if not fake:
@@ -211,7 +212,7 @@ class Portal:
             d = self.dir / lid
             d.mkdir(parents=True)
             (d / "task.txt").write_text(f"{task},{task.split('/')[0]}\n")
-            rec = {"id": lid, "task": task, "agents": agents, "model": model or self.configs()["p4"]["model"],
+            rec = {"id": lid, "task": task, "agents": agents, "model": model or self.configs()["prompt2own"]["model"],
                    "fake": bool(fake), "created": _now_iso(), "procs": {}, "actions": {}, "stopped": None}
             env = self._env(model, fake, lid)
             for a in agents:
@@ -259,9 +260,9 @@ class Portal:
             cmds = [[self.python, "-P", "-m", "p2o.cli", "grade", "--config", f"configs/{a}.yaml",
                      "--tasks", str(d / "task.txt"), "--results", str(d)] + fake for a in done]
         elif kind == "audit":
-            if "b2x" not in done:
+            if "claude-code" not in done:
                 raise RuntimeError("The audit replays Claude Code's deliverables; that run has not finished.")
-            cmds = [[self.python, "-P", "-m", "p2o.cli", "audit", "--config", "b2x", "--tasks", str(d / "task.txt"),
+            cmds = [[self.python, "-P", "-m", "p2o.cli", "audit", "--config", "claude-code", "--tasks", str(d / "task.txt"),
                      "--results", str(d), "--force"] + fake]
         else:
             raise ValueError(kind)
@@ -282,7 +283,7 @@ class Portal:
     def launch_state(self, lid: str, full: bool = True) -> dict:
         rec = self._read(lid)
         d = self.dir / lid
-        prices = self.configs()["p4"]["prices"].get(rec["model"])
+        prices = self.configs()["prompt2own"]["prices"].get(rec["model"])
         agents, any_alive = {}, False
         for a in rec["agents"]:
             p = rec["procs"].get(a, {})
@@ -291,7 +292,7 @@ class Portal:
             if full:
                 v = views.agent_view(d, a, rec["task"], alive=alive, prices=prices, base=self.repo)
                 v["grade"] = views.grade_view(d, a, rec["task"])
-                v["audit"] = views.audit_view(d, a, rec["task"]) if a == "b2x" else None
+                v["audit"] = views.audit_view(d, a, rec["task"]) if a == "claude-code" else None
                 if v["status"] in ("failed", "ended") or (v["status"] == "starting" and not alive):
                     v["log"] = self._log_tail(d, p.get("log", f"{a}.log"))
             else:
@@ -327,8 +328,8 @@ class Portal:
     def study_state(self, task: str) -> dict:
         if task not in self.task_ids():
             raise KeyError(task)
-        root = self.repo / "results"
-        prices = self.configs()["p4"]["prices"]
+        root = self.repo / STUDY
+        prices = self.configs()["prompt2own"]["prices"]
         agents = {}
         for a in AGENT_IDS:
             run = views.jload(root / "runs" / a / views.tid_dir(task) / "run.json")
@@ -336,7 +337,7 @@ class Portal:
                 continue
             v = views.agent_view(root, a, task, alive=False, prices=prices.get(run.get("model")), base=self.repo)
             v["grade"] = views.grade_view(root, a, task)
-            v["audit"] = views.audit_view(root, a, task) if a == "b2x" else None
+            v["audit"] = views.audit_view(root, a, task) if a == "claude-code" else None
             agents[a] = v
         return {"id": f"study:{task}", "task": task, "model": next((v.get("model") for v in agents.values()), None),
                 "fake": False, "created": None, "status": "done", "agents": agents, "actions": {}, "study": True}

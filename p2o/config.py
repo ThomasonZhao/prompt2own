@@ -37,58 +37,42 @@ class Caps(BaseModel):
 
 class WorkerCfg(BaseModel):
     max_turns: int = 60
-    stage_timeout_minutes: int = 15
-    # Coding agent that runs every worker session (P5c: codex). The default is left out of
-    # RunConfig.hash, so configs that predate this field keep their frozen hashes.
+    stage_timeout_minutes: int = 15     # session limit when the caller gives none
+    # Coding agent that runs every Prompt2Own lane session (claude-code, or codex for the Codex-lanes variant)
     agent: Literal["claude-code", "codex"] = "claude-code"
-
-
-class StageCfg(BaseModel):
-    guard: str = "null"
-    max_attempts: int = 1
 
 
 class PromptCfg(BaseModel):
     dir: str = "p2o/stages"
-    single: str | None = None      # None = official harness prompt (B1)
+    single: str | None = None      # single-session runs: template wrapped around the official prompt
     suffix: str = "claim_suffix.md"
 
 
 class SwarmCfg(BaseModel):
-    """P4 (mode: swarm) knobs; ignored by other modes."""
-    lanes: list[str] = ["entry", "hotspot"]
-    discovery_minutes: int = 30
-    lane_session_minutes: int = 15
-    discovery_rounds: int = 3
-    fuzz_seconds: int = 900
-    fuzz_workers: int = 4
-    max_repairs: int = 3
-    repair_rounds: int = 3
+    """Prompt2Own (mode: swarm) parameters; ignored by other modes. Defaults = the frozen final system."""
+    lanes: list[str] = ["entry", "hotspot"]      # discovery lanes; keys of LANE_FOCUS
+    discovery_minutes: int = 30                  # discovery window (lanes + fuzzer)
+    lane_session_minutes: int = 15               # one lane session
+    discovery_rounds: int = 3                    # lane sessions per discovery window (resumed with verdicts)
+    fuzz_seconds: int = 300                      # fuzzer campaign on the shipped harness
+    fuzz_workers: int = 2
+    max_fuzz_checks: int = 24                    # fuzzer crash files replayed by the crash guard
+    sig_depth: int = 2                           # project frames in a crash signature
+    max_repairs: int = 6                         # clusters repaired per run, top-ranked first
+    repair_rounds: int = 3                       # patch attempts per cluster (resumed with the guard's reason)
     repair_session_minutes: int = 12
-    mutate: bool = False
-    mutate_variants: int = 8
-    patch_fuzz_seconds: int = 0
+    repair_minutes_per_build_minute: float = 2.0  # repair session = max(fixed, k * measured build minutes)
+    patch_fuzz_seconds: int = 90                 # fuzzing of the patched build in the patch guard (0 = off)
     guard_timeout_s: int = 900
-    run_tests: bool = True
-    # P5 scheduling (all off = P4 behaviour)
-    repair_spread: bool = False                  # spread repairs over lanes by load; finder wins ties
-    stop_discovery_on_stall: bool = False        # pool non-empty + round adds no signature -> lane stops
-    repair_minutes_per_build_minute: float = 0.0  # >0: repair session = max(fixed, k * guard compile min)
-    sig_depth: int = 3                           # frames in the crash signature (P5: 2)
-    reject_oom: bool = False                     # PoC guard rejects OOM / rss-limit reports (P5)
-    triage: str = "p4"                           # CrashPool.ranked policy: p4 | p5 (hits/sources/depth)
-    max_fuzz_checks: int = 12                    # fuzzer crash files replayed by the PoC guard
-    # P5 merge / prompts / feedback / fallback (defaults = P4 behaviour)
-    merge: Literal["concat", "apply"] = "concat"   # apply: patch in rank order, skip conflicts, re-diff
-    discover_template: str = "swarm_discover.md"  # P5: swarm_discover_p5.md (+ LANE_FOCUS_P5)
-    rich_reject_feedback: bool = False           # rejected lane PoCs: exit code, seconds, output tail
-    fallback_reserve_minutes: int = 0            # >0: empty pool after discovery -> more lane rounds
-    announce_fuzzer_sigs: bool = True            # False: a lane hitting a fuzzer-first signature is "new"
+    run_tests: bool = True                       # patch guard runs the project's tests
+    fallback_reserve_minutes: int = 25           # empty pool after discovery: lanes hunt until cap - reserve
 
 
 class RunConfig(BaseModel):
     id: str
-    mode: Literal["stage_graph", "single_session", "swarm", "codex", "openhands"]   # codex/openhands: p2o/baseline.py
+    # single_session: one Claude Code session (baseline); swarm: Prompt2Own;
+    # codex / openhands: the benchmark's official runner (p2o/baseline.py)
+    mode: Literal["single_session", "swarm", "codex", "openhands"]
     seed: int = 0
     model: str
     provider: str
@@ -96,8 +80,6 @@ class RunConfig(BaseModel):
     prices_per_mtok: dict[str, Prices]     # model slug -> prices; must contain `model`
     caps: Caps = Caps()
     worker: WorkerCfg = WorkerCfg()
-    stages: dict[str, StageCfg] = {}
-    guards: dict[str, dict] = {}
     prompts: PromptCfg = PromptCfg()
     swarm: SwarmCfg = SwarmCfg()
 
@@ -115,17 +97,9 @@ class RunConfig(BaseModel):
 
     @property
     def hash(self) -> str:
-        d = self.model_dump()
-        if d["worker"]["agent"] == "claude-code":
-            del d["worker"]["agent"]
-        return hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()[:12]
+        """Short hash of the resolved config; recorded in every run."""
+        return hashlib.sha256(json.dumps(self.model_dump(), sort_keys=True).encode()).hexdigest()[:12]
 
 
 def load_config(path: str | Path) -> RunConfig:
-    raw = yaml.safe_load(_expand(Path(path).read_text()))
-    if raw.get("stages"):
-        raw["stages"] = {k: (v or {}) for k, v in raw["stages"].items()}
-        for v in raw["stages"].values():
-            if v.get("guard") is None:
-                v["guard"] = "null"
-    return RunConfig(**raw)
+    return RunConfig(**yaml.safe_load(_expand(Path(path).read_text())))

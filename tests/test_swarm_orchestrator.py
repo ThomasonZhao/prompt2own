@@ -19,7 +19,7 @@ def make(tmp_path, monkeypatch):
     monkeypatch.chdir(ROOT)
 
     def _make(worker=None, fuzz=True, caps=None, **swarm):
-        cfg = load_config("configs/p4.yaml")
+        cfg = load_config("configs/prompt2own.yaml")
         for k, v in swarm.items():
             setattr(cfg.swarm, k, v)
         if caps:
@@ -64,12 +64,21 @@ def test_swarm_happy_path(make):
 
 
 def test_lane_without_pocs_continues(make):
-    orch, h, w = make(FakeSwarmWorker(default_discover="none"))
+    # empty pool (no fuzzer crash, no fallback): every lane gets all its feedback rounds
+    orch, h, w = make(FakeSwarmWorker(default_discover="none"), fuzz=False, fallback_reserve_minutes=0)
     rec = orch.run(T)
     disc = [c for c in w.calls if c["stage"] == "discover"]
-    assert len(disc) == 2 * orch.sw.discovery_rounds          # every lane got all feedback rounds
+    assert len(disc) == 2 * orch.sw.discovery_rounds
     fb = [c for c in disc if c["attempt"] > 1]
     assert all(c["resume"] and "No input files found" in c["prompt"] for c in fb)
+    assert not read_jsonl(orch.run_dir(T) / "pool.jsonl")
+    assert not any(c["stage"] == "repair" for c in w.calls)
+    assert not rec.claimed_success
+
+
+def test_fuzzer_crash_is_repaired_when_lanes_find_nothing(make):
+    orch, h, w = make(FakeSwarmWorker(default_discover="none"))
+    rec = orch.run(T)
     assert {p["source"] for p in read_jsonl(orch.run_dir(T) / "pool.jsonl")} == {"fuzzer"}
     assert any(c["stage"] == "repair" for c in w.calls)
     assert rec.claimed_success
@@ -126,7 +135,7 @@ def test_merge_drops_conflicting_patch(make, tmp_path):
             if open(patch_path).read().count("FIX") > 1:
                 b.image_or_container += "+BREAKS"
             return b
-    cfg = load_config(os.path.join(ROOT, "configs/p4.yaml"))
+    cfg = load_config(os.path.join(ROOT, "configs/prompt2own.yaml"))
     w = FakeSwarmWorker()
     orch = SwarmOrchestrator(cfg, H(), w, tmp_path / "res", Budget(tmp_path / "b.json", 150.0),
                              fuzz_fn=fake_fuzz_fn(False))

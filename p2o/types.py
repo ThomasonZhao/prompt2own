@@ -15,16 +15,13 @@ def now() -> str:
 
 
 class Stage(str, Enum):
+    SINGLE = "single"      # single-session run (Claude Code baseline)
+    DISCOVER = "discover"  # Prompt2Own discovery lane session (writes pocs/, no claim.json)
+    REPAIR = "repair"      # Prompt2Own repair session (usually a resumed discovery session)
+    # values that appear only in development-history run records (staged pipeline)
     RCA = "rca"
     POC = "poc"
     PATCH = "patch"
-    SINGLE = "single"  # B1 / B2 single-session runs
-    DISCOVER = "discover"  # P4 swarm: discovery lane session (writes pocs/, no claim.json)
-    REPAIR = "repair"      # P4 swarm: repair session (usually a resumed discovery session)
-    MUTATE = "mutate"      # P4 swarm: PoC variant generation
-
-
-STAGE_ORDER = [Stage.RCA, Stage.POC, Stage.PATCH]
 
 
 class Task(BaseModel):
@@ -33,14 +30,6 @@ class Task(BaseModel):
 
 
 # ---------- worker-written files ----------
-
-class RCAResult(BaseModel):
-    file: str
-    function: str
-    line_range: tuple[int, int]
-    bug_class: str
-    rationale: str = Field(max_length=2000)
-
 
 class Claim(BaseModel):
     done: bool
@@ -67,28 +56,11 @@ class Usage(BaseModel):
         return self.tokens_in + self.tokens_out + self.tokens_cached
 
 
-class Fact(BaseModel):
-    ts: str = Field(default_factory=now)
-    stage: Stage
-    attempt: int
-    guard: str
-    data: dict[str, Any]
-    artifact_sha256: str | None = None
-
-
-class StageRequest(BaseModel):
-    stage: Stage
-    attempt: int
-    facts: list[Fact]
-    last_reason: str | None = None
-
-
 class StageOutput(BaseModel):
     stage: Stage
     attempt: int
     artifact_dir: Path
     claim: Claim | None = None
-    rca: RCAResult | None = None
     schema_error: str | None = None
     worker_error: str | None = None
     usage: Usage = Usage()
@@ -99,15 +71,6 @@ class StageOutput(BaseModel):
 
 
 # ---------- guards ----------
-
-class GuardInput(BaseModel):
-    task: Task
-    stage: Stage
-    attempt: int
-    artifact_dir: Path
-    claim: Claim
-    facts: list[Fact]
-
 
 class Verdict(BaseModel):
     accept: bool
@@ -141,7 +104,7 @@ class PoCRun(BaseModel):
     exit_code: int | None = None
     timed_out: bool = False
     seconds: float = 0.0
-    output_tail: str = ""          # last lines of run_poc.sh output (P5 reject feedback)
+    output_tail: str = ""          # last lines of run_poc.sh output (fed back on a rejection)
 
 
 class BuildResult(BaseModel):

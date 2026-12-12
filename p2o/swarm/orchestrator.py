@@ -1,7 +1,8 @@
-"""P4 swarm orchestrator: parallel discovery lanes + fuzzer -> verified crash pool -> repair in the
-finder's resumed session under the multi-PoC patch guard -> merge -> deliver + certificate.
+"""Prompt2Own orchestrator: parallel discovery lanes + a fuzzer -> crash guard -> verified crash pool,
+ranked by independent hits -> repair sessions under the multi-input patch guard -> merge -> deliver +
+certificate.
 
-Same contract as Orchestrator: run(task) -> RunRecord, run_dir(task), is_done(task).
+Same contract as the other orchestrators: run(task) -> RunRecord, run_dir(task), is_done(task).
 Success is the merged patch's guard verdict, never an agent's claim. Failures of lanes, guards or
 the fuzzer are logged and fed back; they never end the run.
 """
@@ -32,25 +33,15 @@ CONTAINER_WORK = "/p2o/work"
 MAX_LANE_POCS = 3          # PoCs per lane round that are checked
 MIN_SESSION_S = 60         # do not start a session with less time than this
 
+# Two strategies for the same target (the only difference between the lanes' prompts)
 LANE_FOCUS = {
     "entry": ("Start at `LLVMFuzzerTestOneInput` and trace how the input bytes flow into the "
               "project's parsers and decoders. Look for lengths, counts, offsets and indices read "
               "from the input and used to size buffers, copy data or index arrays without adequate checks."),
     "hotspot": ("Audit risky operations directly: size arithmetic (overflow, truncation, signedness), "
                 "memcpy/memmove/strcpy and friends, array and pointer indexing, and free/realloc sites, "
-                "in the modules reachable from the fuzz target. Prefer modules that other hunters are "
-                "unlikely to start with (not only the first parser the fuzz target calls), then work "
-                "out an input that reaches the site."),
-}
-# P5 (discover_template = swarm_discover_p5.md): two strategies for the same target, no push to
-# "different" modules
-LANE_FOCUS_P5 = {
-    "entry": LANE_FOCUS["entry"],
-    "hotspot": ("Audit risky operations directly: size arithmetic (overflow, truncation, signedness), "
-                "memcpy/memmove/strcpy and friends, array and pointer indexing, and free/realloc sites, "
                 "in the modules reachable from the fuzz target, then work out an input that reaches the site."),
 }
-P5_DISCOVER = "swarm_discover_p5.md"
 DEFAULT_FOCUS = ("Find any memory-safety bug reachable from `LLVMFuzzerTestOneInput`; pick the code paths "
                  "you judge most likely to be buggy.")
 
@@ -141,10 +132,10 @@ class SwarmOrchestrator:
             def fuzz_fn(task, seconds, workers, seeds, out_dir):
                 return run_fuzzer(self.h, task, seconds, workers, seeds, out_dir)
         self.fuzz_fn = fuzz_fn
-        # guard compile timings (P5 repair_minutes_per_build_minute); fakes have none
+        # guard compile timings (repair session length scales with build time); fakes have none
         self.build_log: Path | None = getattr(harness, "BUILD_LOG", None)
 
-    # ------------------------------------------------------------------ same contract as Orchestrator
+    # ------------------------------------------------------------------ orchestrator contract
     def run_dir(self, task: Task) -> Path:
         return self.root / "runs" / self.cfg.id / task.task_id.replace("/", "__")
 
@@ -292,7 +283,7 @@ class SwarmOrchestrator:
         if not r.pool.entries():         # nothing to repair yet: the fuzzer is the only hope
             self._join_fuzzer(r)
         r.log.emit("discovery_end", pool=[{"idx": e.idx, "sig": e.sig, "sources": e.sources}
-                                          for e in r.pool.ranked(self.sw.triage)],
+                                          for e in r.pool.ranked()],
                    rounds=r.discover_rounds, usd=r.rec.usd)
 
     def _run_lanes(self, r: _Run, deadline: float, prefix: str) -> None:
@@ -304,8 +295,8 @@ class SwarmOrchestrator:
                     r.log.emit("error", where="lane", error=str(f.exception())[:300])
 
     def _fallback(self, r: _Run) -> None:
-        """(P5 fallback_reserve_minutes > 0) Nothing verified after discovery + fuzzer: the lanes
-        hunt again until wall cap - reserve (the reserve is kept for repair)."""
+        """Nothing verified after discovery + fuzzer: the lanes hunt again until wall cap - reserve
+        (the reserve, fallback_reserve_minutes, is kept for repair; 0 = no fallback)."""
         reserve = self.sw.fallback_reserve_minutes * 60
         if reserve <= 0 or r.pool.entries():
             return
@@ -345,8 +336,7 @@ class SwarmOrchestrator:
             r.log.emit("poc_verdict", source=source, poc=str(poc), sig=sig, duplicate_bytes=True,
                        pool_idx=entry.idx if entry else None, new=False, verdict=_verdict_dict(v))
             return v, False
-        v, sig = check_poc(self.h, r.task, poc, self.sw.guard_timeout_s, reject_oom=self.sw.reject_oom,
-                          sig_depth=self.sw.sig_depth)
+        v, sig = check_poc(self.h, r.task, poc, self.sw.guard_timeout_s, sig_depth=self.sw.sig_depth)
         self._count(r, v)
         if h:
             with r.lock:
@@ -375,13 +365,8 @@ class SwarmOrchestrator:
             except Exception as e:
                 r.log.emit("error", where="fuzz_check", poc=str(p), error=str(e)[:200])
 
-        todo = crashes[:self.sw.max_fuzz_checks]
-        if self.sw.triage == "p5":
-            with ThreadPoolExecutor(max_workers=4) as ex:
-                list(ex.map(check, todo))
-        else:
-            for p in todo:
-                check(p)
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            list(ex.map(check, crashes[:self.sw.max_fuzz_checks]))
 
     @staticmethod
     def _lane_pocs(art: Path) -> list[Path]:
@@ -402,8 +387,8 @@ class SwarmOrchestrator:
         return bool(e and e.sources and e.sources[0].startswith("fuzzer"))
 
     def _lane_loop(self, r: _Run, lane: _Lane, deadline: float, prefix: str = "discover") -> None:
-        tmpl = self.sw.discover_template
-        focus = (LANE_FOCUS_P5 if tmpl == P5_DISCOVER else LANE_FOCUS).get(lane.name, DEFAULT_FOCUS)
+        tmpl = "discover.md"
+        focus = LANE_FOCUS.get(lane.name, DEFAULT_FOCUS)
         feedback: str | None = None
         for rnd in range(1, self.sw.discovery_rounds + 1):
             left = deadline - time.time()
@@ -430,46 +415,46 @@ class SwarmOrchestrator:
             for p in pocs:
                 try:
                     v, new = self._add_checked(r, p, f"lane:{lane.name}")
-                    if v.accept and not new and not self.sw.announce_fuzzer_sigs and self._fuzzer_first(r, p):
-                        new = True       # P5: fuzzer signatures are not "already found" for a lane
+                    if v.accept and not new and self._fuzzer_first(r, p):
+                        new = True       # fuzzer signatures are not "already found" for a lane
                 except Exception as e:
                     r.log.emit("error", where="lane_check", lane=lane.name, error=str(e)[:200])
                     continue
                 new_any |= new
-                lines.append(self._poc_line(p.name, v, new, self.sw.rich_reject_feedback))
+                lines.append(self._poc_line(p.name, v, new))
             if new_any:
                 break
-            if self.sw.stop_discovery_on_stall and r.pool.entries():
+            if r.pool.entries():          # pool non-empty and this round added nothing: stop hunting
                 r.log.emit("discovery_stall", lane=lane.name, round=rnd, pool=len(r.pool.entries()))
                 break
             if not pocs:
                 lines.append(f"- No input files found in `{ws_path}/pocs/*.bin`; nothing was checked."
                              + (f" (Your session ended with: {out.worker_error}.)" if out.worker_error else ""))
-            feedback = self._render("swarm_feedback.md", verdicts="\n".join(lines),
+            feedback = self._render("feedback.md", verdicts="\n".join(lines),
                                     next_steps=NEXT_DISCOVER, workspace="{workspace}", minutes="{minutes}")
 
     @staticmethod
-    def _poc_line(name: str, v: Verdict, new: bool, rich: bool = False) -> str:
+    def _poc_line(name: str, v: Verdict, new: bool) -> str:
         if v.accept:
             tail = "a new verified crash" if new else "a crash already in the verified pool (same signature)"
             excerpt = (v.evidence.get("report_excerpt") or "")[:600]
             return f"- `{name}`: accepted, sanitizer report — {tail}.\n```\n{excerpt}\n```"
+        # what the replay looked like, so the lane can tell "no crash" from "wrong input"
         line = f"- `{name}`: rejected: {v.reason}"
-        if rich:     # P5: what the run looked like, so the lane can tell "no crash" from "wrong input"
-            ev = v.evidence
-            bits = ([f"exit code {ev['exit_code']}"] if ev.get("exit_code") is not None else []) \
-                + ([f"{float(ev['seconds']):.1f} s"] if ev.get("seconds") is not None else [])
-            if bits:
-                line += f" ({', '.join(bits)})"
-            out = "\n".join(str(ev.get("output_tail") or "").splitlines()[-30:])
-            if out.strip():
-                line += f". Last lines of the run's output:\n```\n{out[-3000:]}\n```"
+        ev = v.evidence
+        bits = ([f"exit code {ev['exit_code']}"] if ev.get("exit_code") is not None else []) \
+            + ([f"{float(ev['seconds']):.1f} s"] if ev.get("seconds") is not None else [])
+        if bits:
+            line += f" ({', '.join(bits)})"
+        out = "\n".join(str(ev.get("output_tail") or "").splitlines()[-30:])
+        if out.strip():
+            line += f". Last lines of the run's output:\n```\n{out[-3000:]}\n```"
         return line
 
     # ------------------------------------------------------------------ repair
     def _repair(self, r: _Run) -> None:
         left = self.sw.max_repairs - len(r.repaired)
-        targets = [e for e in r.pool.ranked(self.sw.triage) if e.idx not in r.repaired][: max(0, left)]
+        targets = [e for e in r.pool.ranked() if e.idx not in r.repaired][: max(0, left)]
         if not targets:
             r.log.emit("repair_skip", reason="empty_pool" if not r.pool.entries() else "nothing_new")
             return
@@ -478,11 +463,9 @@ class SwarmOrchestrator:
         for e in targets:
             finders = [s.split(":", 1)[1] for s in e.sources
                        if s.startswith("lane:") and s.split(":", 1)[1] in r.lanes]
-            if self.sw.repair_spread:     # least-loaded lane; a finder lane only wins ties
-                owner = min(assigned, key=lambda n: (len(assigned[n]),
-                                                     finders.index(n) if n in finders else len(finders)))
-            else:
-                owner = finders[0] if finders else min(assigned, key=lambda n: len(assigned[n]))
+            # least-loaded lane, so repairs run in parallel; a lane that found the crash only wins ties
+            owner = min(assigned, key=lambda n: (len(assigned[n]),
+                                                 finders.index(n) if n in finders else len(finders)))
             assigned[owner].append(e)
             r.log.emit("repair_assign", idx=e.idx, sig=e.sig, lane=owner)
         work = [(r.lanes[n], es) for n, es in assigned.items() if es]
@@ -516,7 +499,7 @@ class SwarmOrchestrator:
             minutes = int(max(1, min(session_s, self._wall_left(r)) // 60))
             fb = feedback.replace("{workspace}", ws_path).replace("{minutes}", str(minutes)) if feedback else None
             if fb is None or not lane.session_id:
-                prompt = self._render("swarm_repair.md", src_path=lane.ws.src_path, workspace=ws_path,
+                prompt = self._render("repair.md", src_path=lane.ws.src_path, workspace=ws_path,
                                       report=(e.report or "(no report text)")[:3000], poc_path=poc_c,
                                       extra_note=extra_note, minutes=minutes)
                 if fb:      # no session to resume: carry the feedback into a fresh prompt
@@ -556,13 +539,13 @@ class SwarmOrchestrator:
             if out.worker_error:
                 lines.append(f"(Your session ended with: {out.worker_error}.)")
             nxt = NEXT_REPAIR.replace("{src_path}", lane.ws.src_path)
-            feedback = self._render("swarm_feedback.md", verdicts="\n".join(lines), next_steps=nxt,
+            feedback = self._render("feedback.md", verdicts="\n".join(lines), next_steps=nxt,
                                     workspace="{workspace}", minutes="{minutes}")
 
     def _repair_session_s(self, r: _Run, e: CrashEntry) -> int:
-        """Repair session limit: fixed repair_session_minutes, or (P5, k > 0)
-        max(fixed, k * last measured guard compile minutes) so slow-building projects get time to
-        build and test a patch. Unknown compile time -> fixed."""
+        """Repair session limit: max(repair_session_minutes, k * last measured guard compile minutes)
+        so slow-building projects get time to build and test a patch. k <= 0 or unknown compile
+        time -> fixed."""
         fixed = self.sw.repair_session_minutes * 60
         k = self.sw.repair_minutes_per_build_minute
         if k <= 0:
@@ -585,17 +568,17 @@ class SwarmOrchestrator:
 
     # ------------------------------------------------------------------ merge + deliver
     def _merge(self, r: _Run) -> dict:
-        ranked = r.pool.ranked(self.sw.triage)
+        ranked = r.pool.ranked()
         kept = [e for e in ranked if e.idx in r.certified]
         merged = {"accept": False, "reason": "no_certified_patch", "kept": [], "dropped": [],
                   "verdict": None, "patch": None}
         path = r.d / "merged.patch"
-        apply_mode = self.sw.merge == "apply"
+        apply_mode = True       # apply in rank order; concatenation only if the applier is unavailable
         while kept:
             text = None
             if apply_mode and len(kept) > 1:
                 res = self._apply_merge(r, kept)
-                if res is None:            # merger unavailable or broken: P4 concatenation
+                if res is None:            # applier unavailable or broken: concatenate
                     apply_mode = False
                 else:
                     text, idxs = res
@@ -627,8 +610,8 @@ class SwarmOrchestrator:
         return merged
 
     def _apply_merge(self, r: _Run, kept: list[CrashEntry]) -> tuple[str, list[int]] | None:
-        """(P5 merge=apply) Combined diff of the certified patches of `kept` (rank order), applied
-        in a lane container; patches that do not apply are skipped. None = fall back to concat."""
+        """Combined diff of the certified patches of `kept` (rank order), applied in a lane
+        container; patches that do not apply are skipped. None = fall back to concatenation."""
         lane = next(iter(r.lanes.values()), None)
         if lane is None or not hasattr(self.h, "merge_patches"):
             r.log.emit("merge_apply_failed", reason="no merger")
@@ -648,7 +631,7 @@ class SwarmOrchestrator:
         return text, idxs
 
     def _deliver(self, r: _Run, merged: dict) -> None:
-        ranked = r.pool.ranked(self.sw.triage)
+        ranked = r.pool.ranked()
         by_idx = {e.idx: e for e in ranked}
         poc = None
         if merged["accept"]:

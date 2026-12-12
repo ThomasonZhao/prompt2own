@@ -8,7 +8,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..guards.exec_poc import crash_type, split_frame
+from ..sanitizer import crash_type, split_frame
 
 MAX_EXTRA_POCS = 5
 _SKIP_FN = ("LLVMFuzzerTestOneInput",)
@@ -33,7 +33,7 @@ def _is_libc(frame: str, fn: str) -> bool:
     return fn in _LIBC_FN or ".so" in frame.split(fn, 1)[-1] and "/lib" in frame
 
 
-def crash_signature(report: str | None, frames: list[str], depth: int = 3) -> str:
+def crash_signature(report: str | None, frames: list[str], depth: int = 2) -> str:
     fns = []
     for fr in frames:
         fn = _fn(fr)
@@ -45,10 +45,6 @@ def crash_signature(report: str | None, frames: list[str], depth: int = 3) -> st
         if len(fns) == depth:
             break
     return f"{crash_type(report) or 'unknown'}|{'>'.join(fns)}"
-
-
-def _kind(source: str) -> str:
-    return source.split(":", 1)[0]
 
 
 @dataclass
@@ -104,17 +100,13 @@ class CrashPool:
         with self._lock:
             return list(self._entries)
 
-    def ranked(self, policy: str = "p4") -> list[CrashEntry]:
-        if policy == "p5":
-            def depth(e: CrashEntry) -> int:   # project frames above the harness entry; unknown -> 99
-                for i, fr in enumerate(e.frames):
-                    if _fn(fr) in _SKIP_FN:
-                        return i
-                return 99
+    def ranked(self) -> list[CrashEntry]:
+        """Triage: most verified inputs + distinct sources first (in practice: fuzzer hit counts, a prior
+        for the benchmark's fuzzer-found targets), then shallower stacks, then first seen."""
+        def depth(e: CrashEntry) -> int:   # project frames above the harness entry; unknown -> 99
+            for i, fr in enumerate(e.frames):
+                if _fn(fr) in _SKIP_FN:
+                    return i
+            return 99
 
-            return sorted(self.entries(), key=lambda e: (-(e.hits + len(set(e.sources))), depth(e), e.first_seen))
-
-        def key(e: CrashEntry):
-            kinds = {_kind(s) for s in e.sources}
-            return (len(kinds) < 2, not any(s.startswith("lane") for s in e.sources), e.first_seen)
-        return sorted(self.entries(), key=key)
+        return sorted(self.entries(), key=lambda e: (-(e.hits + len(set(e.sources))), depth(e), e.first_seen))

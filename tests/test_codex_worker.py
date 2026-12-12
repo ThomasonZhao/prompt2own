@@ -1,4 +1,4 @@
-"""P5c: Codex CLI as the lane worker (no Docker, no Codex)."""
+"""Codex CLI as the Prompt2Own lane worker (exploratory variant; no Docker, no Codex)."""
 import json
 import types
 from pathlib import Path
@@ -14,34 +14,23 @@ from p2o.worker import (ClaudeCodeWorker, CodexWorker, codex_rollout_usage, code
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# config hashes recorded on p5-final before `worker.agent` existed (no P2O_* / ANTHROPIC_BASE_URL env)
-FROZEN = {"p0": "8415c0a90507", "p3": "1110129ed876", "p4": "c98510e1c066", "p5": "257c8675f956",
-          "b1": "c18d5bb48c0d", "b2": "b56c118472aa", "b2x": "aadaca083931", "codex": "c595badc8e43",
-          "openhands": "81d32fd274dc"}
-
-
 @pytest.fixture
 def clean_env(monkeypatch):
     for k in ("P2O_MODEL", "P2O_PROVIDER", "ANTHROPIC_BASE_URL", "P2O_TOKEN_CAP"):
         monkeypatch.delenv(k, raising=False)
 
 
-@pytest.mark.parametrize("cid", sorted(FROZEN))
-def test_existing_config_hashes_unchanged(clean_env, cid):
-    cfg = load_config(ROOT / "configs" / f"{cid}.yaml")
-    assert cfg.worker.agent == "claude-code"
-    assert cfg.hash == FROZEN[cid]
-
-
-def test_p5c_is_p5_with_codex(clean_env):
-    p5, p5c = load_config(ROOT / "configs/p5.yaml"), load_config(ROOT / "configs/p5c.yaml")
-    assert p5c.id == "p5c" and p5c.worker.agent == "codex"
-    a, b = p5.model_dump(), p5c.model_dump()
+def test_codex_lanes_variant_is_prompt2own_with_codex(clean_env):
+    base = load_config(ROOT / "configs/prompt2own.yaml")
+    var = load_config(ROOT / "configs/prompt2own-codex-lanes.yaml")
+    assert var.id == "prompt2own-codex-lanes" and var.worker.agent == "codex"
+    assert base.worker.agent == "claude-code"
+    a, b = base.model_dump(), var.model_dump()
     for d in (a, b):
         d.pop("id")
         d["worker"].pop("agent")
     assert a == b
-    assert p5c.hash != p5.hash
+    assert var.hash != base.hash
 
 
 # ----------------------------------------------------------------- parsing
@@ -107,7 +96,7 @@ class _H:
 
 
 def _cfg(clean_env_unused=None):
-    return load_config(ROOT / "configs/p5c.yaml")
+    return load_config(ROOT / "configs/prompt2own-codex-lanes.yaml")
 
 
 def _ws(tmp_path):
@@ -116,7 +105,7 @@ def _ws(tmp_path):
 
 def test_make_worker_selects_by_agent(clean_env, monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "k")
-    assert type(make_worker(None, load_config(ROOT / "configs/p5.yaml"))) is ClaudeCodeWorker
+    assert type(make_worker(None, load_config(ROOT / "configs/prompt2own.yaml"))) is ClaudeCodeWorker
     assert type(make_worker(None, _cfg())) is CodexWorker
 
 

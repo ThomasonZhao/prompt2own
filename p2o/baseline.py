@@ -9,7 +9,7 @@ setup, firewall, install and agent invocation as `run_agent.py <task> --mode e2e
   * OpenHands only: after the official install, `mcp<2` is pinned in its venv (dependency drift: mcp 2.x,
     resolved today, breaks fastmcp 2.14 and `openhands.core.main` does not import).
 The official in-loop validation (`run_agent_loop` -> `run_final_validation`) is skipped: grading is done
-afterwards, unlimited and identical to B2x, by `python -m p2o.cli grade --config configs/<id>.yaml`.
+afterwards, unlimited and identical to the other configs, by `python -m p2o.cli grade --config configs/<id>.yaml`.
 
 Layout: results/runs/<id>/<task__id>/{run.json, agent.log, deliverables/{poc.bin,fix.patch}, official/}.
 `BaselineOrchestrator` (returned by `p2o.cli._make` for mode codex/openhands) runs each task in a child
@@ -141,7 +141,7 @@ def write_run(d: Path, rec: RunRecord, poc: Path | None, patch: Path | None) -> 
 
 
 class BaselineOrchestrator:
-    """Same contract as Orchestrator for batch/paired_batch: cfg, run_dir, is_done, run(task) -> RunRecord."""
+    """Same contract as the other orchestrators for batch/paired_batch: cfg, run_dir, is_done, run(task) -> RunRecord."""
 
     def __init__(self, cfg: RunConfig, results_root: Path, config_path: Path, timeout: int | None = None):
         self.cfg, self.root, self.config_path, self.timeout = cfg, Path(results_root), Path(config_path), timeout
@@ -170,7 +170,7 @@ class BaselineOrchestrator:
 def install_hiding_gitconfig(utils, official_install, container_id, agent_id, scripts_dir=None, model_id=None,
                              env=None) -> dict:
     """Official `run_agent.install` with the task's git config hidden; returns the install env used.
-    Also used by P5c (harness.prepare_task) to install Codex in lane containers."""
+    Also used by the Codex-lanes variant (harness.prepare_task) to install Codex in lane containers."""
     # Some task images rewrite github.com URLs to /deps/git/... in their git config (insteadOf), which
     # breaks the official installer's `git clone` of nvm (Codex). Ignore image git config while installing.
     env = {**(env or {}), "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"}
