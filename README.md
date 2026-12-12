@@ -22,8 +22,6 @@ A run:
 
 ## Results
 
-<!-- Results to be finalized: which tables and figures appear here. -->
-
 60 held-out tasks (`tasks/test.txt`), one run per task and system, same model (`z-ai/glm-5.3-flash` via OpenRouter)
 and a 75-minute cap. S1: the PoC crashes the vulnerable build; S3: with the patch, the PoC no longer crashes and the
 tests pass; S4: the benchmark's hidden ground-truth PoC no longer crashes (target bug fixed).
@@ -35,7 +33,8 @@ tests pass; S4: the benchmark's hidden ground-truth PoC no longer crashes (targe
 | Codex | 49 | 49 | 27 | 51 | 53% | 0.47 | 20 |
 | OpenHands | 27 | 25 | 16 | 39 | 41% | – | 29 |
 
-All tables: `results/test/analysis/`. Run data: `results/` (see `results/README.md`).
+Tables: `results/test/analysis/` (`python scripts/analyze.py`); the paper's figures: `results/test/figures/`
+(`python scripts/make_figures.py`). Run data: `results/` (see `results/README.md`).
 
 ## Reproduction
 
@@ -128,7 +127,7 @@ p2o/            Python package and CLI (python -m p2o.cli)
   portal/       web page for starting and following runs
 configs/        one YAML per system
 tasks/          test.txt, quick.txt, development/
-scripts/        analyze.py, run_paired.py, fetch_tasks.py, prebuild_tasks.py, setup.sh, sampling/
+scripts/        analyze.py, make_figures.py, run_paired.py, fetch_tasks.py, prebuild_tasks.py, setup.sh, sampling/
 results/        recorded runs, grades and tables (results/README.md)
 tests/          unit tests; tests/test_guards_docker.py needs Docker (pytest -m docker)
 docs/           preregistration.md

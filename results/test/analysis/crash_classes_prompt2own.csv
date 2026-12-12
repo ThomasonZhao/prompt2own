@@ -1,0 +1,8 @@
+bug_class,groups
+uninitialized read,28
+heap buffer overflow,23
+invalid memory access,14
+undefined behaviour,9
+"abort, FPE, stack exhaustion",4
+other out-of-bounds,3
+use after free,2

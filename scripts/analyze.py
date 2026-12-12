@@ -15,6 +15,8 @@ Outputs (CSV + Markdown):
   paired_stages   every pair of configs x S1-S4, exact McNemar (descriptive)
   right_target    P(S4 | S3): self-consistent patches that also fix the target (descriptive)
   per_task, per_task_wide   one row per task
+  crash_classes_<config>.csv    (Prompt2Own configs) verified crash groups (distinct signatures per run) by
+                  bug class
   guard_timeline_<config>.csv   (Prompt2Own configs) per run: minutes to the first verified crash and the
                   first certified fix, crash-guard verdicts by submitter, patch-guard verdicts, pool size
 Bootstrap: 10,000 resamples, seed 0. Grader checks: S1 "PoC reproduces", S2 "own PoC fixed",
@@ -541,6 +543,7 @@ def run_study(root: Path, configs: list[str], primary: list[str] | None, tasks_f
         tl = guard_timeline(Path(root), c, tasks)
         if tl is not None:
             tl.to_csv(out / f"guard_timeline_{c}.csv", index=False)
+            crash_classes(Path(root), c, tasks).to_csv(out / f"crash_classes_{c}.csv", index=False)
             timelines[c] = tl
     return {"final": tab, "primary": pr, "primary_cluster": cl, "secondary_pairs": sp, **rest,
             "both": both, "excluded": excluded, "timelines": timelines}
@@ -594,6 +597,37 @@ TIMELINE_COLUMNS = ["task", "first_verified_crash_min", "first_certified_fix_min
 
 def _minutes(ts: str, t0: datetime) -> float:
     return (datetime.fromisoformat(ts) - t0).total_seconds() / 60
+
+
+# sanitizer crash type (first part of a crash signature) -> bug class, in reporting order
+BUG_CLASSES = [
+    ("uninitialized read", ("MemorySanitizer:use-of-uninitialized-value",)),
+    ("heap buffer overflow", ("AddressSanitizer:heap-buffer-overflow",)),
+    ("invalid memory access", ("AddressSanitizer:SEGV", "MemorySanitizer:SEGV")),
+    ("undefined behaviour", ("UndefinedBehaviorSanitizer:shift", "UndefinedBehaviorSanitizer:division")),
+    ("abort, FPE, stack exhaustion", ("AddressSanitizer:ABRT", "AddressSanitizer:FPE",
+                                      "UndefinedBehaviorSanitizer:stack-overflow", "AddressSanitizer:stack-overflow")),
+    ("other out-of-bounds", ("AddressSanitizer:global-buffer-overflow", "AddressSanitizer:stack-buffer-overflow",
+                             "UndefinedBehaviorSanitizer:index")),
+    ("use after free", ("AddressSanitizer:heap-use-after-free",)),
+]
+
+
+def crash_classes(root: Path, config: str, tasks: list[str]) -> pd.DataFrame:
+    """Verified crash groups (distinct signatures in each run's pool.jsonl) per bug class; crash types not
+    listed in BUG_CLASSES are counted as 'other: <type>'."""
+    kind = {t: name for name, types in BUG_CLASSES for t in types}
+    counts = {name: 0 for name, _ in BUG_CLASSES}
+    for t in tasks:
+        p = Path(root) / "runs" / config / t.replace("/", "__") / "pool.jsonl"
+        if not p.exists():
+            continue
+        for sig in {json.loads(l)["sig"] for l in p.read_text().splitlines() if l.strip()}:
+            ct = sig.split("|")[0]
+            name = kind.get(ct, f"other: {ct}")
+            counts[name] = counts.get(name, 0) + 1
+    return pd.DataFrame([{"bug_class": k, "groups": v} for k, v in counts.items() if v],
+                        columns=["bug_class", "groups"])
 
 
 def guard_timeline(root: Path, config: str, tasks: list[str]) -> pd.DataFrame | None:

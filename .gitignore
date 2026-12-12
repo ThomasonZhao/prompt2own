@@ -28,6 +28,7 @@ results/**
 !results/**/runs/**/deliverables/*
 !results/**/grades/**/*.json
 !results/test/analysis/**
+!results/test/figures/**
 !results/test/excluded-runs/**
 !results/test/logs/**
 !results/development/*/analysis/**

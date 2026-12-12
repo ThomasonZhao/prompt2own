@@ -11,6 +11,7 @@ test/                         held-out test set, 60 tasks (tasks/test.txt): the 
                               prompt2own-codex-lanes (exploratory variant, 25 tasks)
   analysis/                   tables from `python scripts/analyze.py` (main comparison)
   analysis/codex-lanes/       the same tables for the exploratory variant on its 25 tasks
+  figures/                    the paper's figures (`python scripts/make_figures.py`)
   excluded-runs/              runs that failed for infrastructure reasons and were rerun from scratch
   logs/                       batch and grading logs of the test-set runs
 development/                  reported only as development data (none of these tasks is in the test set)
