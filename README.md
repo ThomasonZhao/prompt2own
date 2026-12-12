@@ -85,7 +85,8 @@ the grade to `results/mine/grades/`. `python -m p2o.cli portal` opens a web page
 
 ### A small experiment
 
-Prompt2Own and Claude Code on 5 test-set tasks (`tasks/quick.txt`; recorded: 4–11 minutes and $0.02–0.11 per run):
+Prompt2Own and Claude Code on 5 test-set tasks (`tasks/quick.txt`); about an hour and under $1 in total on one 19-vCPU host.
+Agents are not deterministic, so individual tasks can come out differently from the recorded runs.
 
 ```bash
 python scripts/fetch_tasks.py tasks/quick.txt
