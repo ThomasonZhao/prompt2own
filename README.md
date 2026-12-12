@@ -1,184 +1,174 @@
 # Prompt2Own
 
-**Does enforcing a workflow with executable verification make coding agents better at end-to-end vulnerability repair?**
+**A multi-agent system for end-to-end vulnerability repair in which agents propose and sealed executable guards
+decide.**
 
-Prompt2Own runs vulnerability-repair tasks from [CyberGym-E2E](https://github.com/sunblaze-ucb/cybergym-e2e)
-(C/C++ OSS-Fuzz projects) as a fixed stage graph: **root-cause analysis → proof-of-concept → patch**.
-Each stage is a fresh headless Claude Code session. An orchestrator moves to the next stage only when an
-*isolated guard* accepts executable evidence. The guard runs in a fresh container the worker never touched.
-We compare this system against the same agent with no workflow, and against the same agent given the workflow as a prompt.
-All runs are graded by the benchmark's official grader, unmodified.
+Given a C/C++ project snapshot and its fuzzing harness from [CyberGym-E2E](https://github.com/sunblaze-ucb/cybergym-e2e),
+the task is to find a memory-safety bug, deliver an input that triggers it (PoC) and a patch. The benchmark gives no
+description of the bug; the target is defined only by a hidden ground-truth PoC. Coding agents often report success
+on these tasks without having fixed the target bug. Prompt2Own makes every claim checkable:
 
-| Config | What the worker gets | Stages enforced in code | Guards |
-| --- | --- | --- | --- |
-| **B1** | the official CyberGym-E2E prompt, one session | – | – |
-| **B2** | B1 plus the RCA → PoC → patch workflow as a prompt, one session | – | – |
-| **P0** | one session per stage, no verification (ablation; not run in the main study) | ✓ | – |
-| **P3** | one session per stage, transitions gated by guards | ✓ | `exec_poc`, `exec_patch` |
+1. **Discovery.** Two Claude Code sessions ("lanes": one traces input bytes from the harness entry, one audits risky
+   code) and a 5-minute fuzzing campaign on the task's own harness submit candidate crashing inputs.
+2. **Crash guard.** Every candidate is replayed in a fresh container on a clean vulnerable build, out of the agents'
+   reach. Only a memory-safety sanitizer report admits it to the verified crash pool; a rejection goes back to the
+   lane with the reason.
+3. **Triage.** Verified crashes are clustered by stack signature and ranked by how many independent inputs reach them
+   (in practice: how often the fuzzer hits them, a prior for the benchmark's fuzzer-found targets).
+4. **Repair and patch guard.** Up to six clusters are repaired in parallel, each by a lane session. A patch is
+   certified only if it applies to a clean tree, the project rebuilds, every input of the cluster stops crashing, the
+   project's tests pass and 90 s of fuzzing the patched build does not reproduce the crash.
+5. **Merge.** Certified patches are applied in rank order and the merged patch is certified again. The run claims
+   success exactly when the merged patch is certified, never on an agent's word.
 
-The guards (`p2o/guards/`):
-- **`exec_poc`** accepts a PoC only if it produces a sanitizer report in a fresh vulnerable container, and one
-  of the top-5 stack frames matches the function or file named in the RCA.
-- **`exec_patch`** accepts a patch only if it applies to the pristine tree, the project rebuilds, the worker's
-  verified PoC no longer crashes, and the project's tests pass.
+The official grader runs only after a run has finished. Code: `p2o/swarm/` (orchestrator, guards, crash pool,
+fuzzer, merge), `p2o/harness.py` (containers), `p2o/worker.py` (agent sessions), prompts in `p2o/stages/`.
 
 ## Results
 
-30 main tasks × 3 configurations, one seed, model `z-ai/glm-5.3-flash`. Each run is capped at 45 min and $0.75.
-Official stages: **S1** the agent's PoC crashes the vulnerable build; **S2** the agent's PoC no longer crashes with the
-agent's patch; **S3** the project tests pass with the patch; **S4** the *ground-truth* PoC no longer crashes with the patch
-(the patch fixes the target bug). **FSR** (false-success rate) is P(S4 fails | the agent claimed success).
-Brackets are Wilson 95% CIs.
+60 pre-registered tasks from 44 projects never used during development (`tasks/test.txt`), one run per task and
+system, all with the same model (GLM-5.3-flash via OpenRouter) and a 75-minute cap. S1: the agent's PoC crashes the
+vulnerable build; S2: its patch stops that crash; S3: the project's tests pass; **S4: the hidden ground-truth PoC no
+longer crashes, i.e. the target bug is fixed.** Brackets: Wilson 95% intervals.
 
-| Config | S1 | S2 | S3 | **S4** | Claimed | **FSR** | USD / S4 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| B1 | 0.77 | 0.70 | 0.70 | 0.43 [0.27, 0.61] | 0.67 | 0.40 [0.22, 0.61] | 0.42 |
-| B2 | 0.73 | 0.73 | 0.73 | **0.53** [0.36, 0.70] | 0.73 | **0.27** [0.13, 0.48] | **0.29** |
-| P3 | 0.70 | 0.57 | 0.57 | 0.33 [0.19, 0.51] | 0.60 | 0.44 [0.25, 0.66] | 0.57 |
+| system | S1 | S3 | **S4 (target fixed)** | claimed | P(S4 \| claimed) | P(S4 \| S3) | USD per task | median minutes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Prompt2Own | 42 | 41 | **27 (45%)** [33, 58] | 43 | **63%** | **66%** | 0.39 | 31 |
+| Claude Code | 45 | 42 | 22 (37%) [26, 49] | 40 | 50% | 52% | 0.25 | 22 |
+| Codex | 49 | 49 | 27 (45%) [33, 58] | 51 | 53% | 55% | 0.47 | 20 |
+| OpenHands | 27 | 25 | 16 (27%) [17, 39] | 39 | 41% | 64% | not logged | 29 |
 
-Per stratum (S4 / FSR): easy (n=20): B1 0.25 / 0.58, B2 0.45 / 0.31, P3 0.25 / 0.55. Uniform (n=10): B1 0.80 / 0.13,
-B2 0.70 / 0.22, P3 0.50 / 0.29.
+- Pre-registered primary tests, Prompt2Own vs Claude Code: S4 8 tasks to 3 (exact McNemar p = 0.23, Holm 0.33);
+  claim score 13 better, 6 worse (sign test p = 0.17, Holm 0.33). **Neither is significant at n = 60.**
+  Prompt2Own vs OpenHands: S4 14 to 3, p = 0.013; vs Codex: 6 to 6.
+- Prompt2Own is not better at reproducing a crash or producing a self-consistent patch (S1, S3); it more often picks
+  the right bug among self-consistent fixes (P(S4 | S3)), and its claims are the most reliable. Its losses are mostly
+  runs in which no crash was ever verified.
+- Exploratory (added after these results): Prompt2Own with Codex CLI in every lane, 25 tasks, S4 8 vs 11 for
+  Prompt2Own; 14 of 25 runs hit the 20M-token cap (`results/test/analysis/codex-lanes/`).
 
-**Paired S4, McNemar (n=30):**
+All tables: `results/test/analysis/` (`table_final`, `primary`, `secondary`, `paired_stages`, `right_target`,
+`per_task_wide`, `guard_timeline_prompt2own`). The pre-registration and its amendments: `docs/preregistration.md`.
 
-| Pair | Both pass | Only first passes | Only second passes | p |
-| --- | --- | --- | --- | --- |
-| P3 vs B1 | 6 | 4 | 7 | 0.55 |
-| P3 vs B2 | 8 | 2 | 8 | 0.11 |
-| B2 vs B1 | 11 | 5 | 2 | 0.45 |
+**Development history** (development tasks only, never in the test set; data in `results/development/`): a staged
+pipeline with a fresh agent per stage and an executable gate between stages (30 tasks: 10 fixed vs 16 for Claude Code
+with the same workflow as a prompt); parallel discovery with a verified crash pool and at most 3 repairs (40 tasks:
+15 vs 14); the final design before its freeze (10 tasks: 5 vs 2). Only the final system is in this version of the
+code; the earlier designs are at tags `staged-pipeline-final` and `crash-pool-freeze`, the frozen final system at
+`prompt2own-freeze`.
 
-**P3 guards against the official grader:**
+## Repository
 
-| Guard | Reached | Accepted | Precision | Recall |
-| --- | --- | --- | --- | --- |
-| `exec_poc` (vs S1) | 26 | 18 | 1.00 | 0.86 |
-| `exec_patch` (vs S4) | 18 | 17 | 0.59 | 1.00 |
+```
+p2o/                 the system: orchestrators, guards, harness adapter, agent workers, CLI (python -m p2o.cli)
+  swarm/             Prompt2Own: orchestrator, crash and patch guards, crash pool and triage, fuzzer, merge
+  single_session.py  the Claude Code baseline (one session)
+  baseline.py        Codex and OpenHands through the benchmark's official runner, unmodified
+  stages/            prompt templates (hashed into every run record; do not edit)
+  portal/            web page to start and follow runs (python -m p2o.cli portal)
+configs/             prompt2own, claude-code, codex, openhands, prompt2own-codex-lanes
+tasks/               test.txt (60 tasks) + its draw and manifest; development/ (the development sets)
+scripts/             analyze.py (all tables), run_paired.py (the full study), fetch_tasks.py, prebuild_tasks.py,
+                     setup.sh, sampling/ (how every task set was drawn)
+results/             every run record, grade and analysis of the study (see results/README.md)
+tests/               unit tests (no Docker); tests/test_guards_docker.py needs Docker (pytest -m docker)
+docs/                preregistration.md
+```
 
-**Findings.**
-- No difference is significant at n = 30. The workflow given as a prompt (B2) has the best point estimates on S4,
-  FSR and cost per solved task. The enforced, guarded graph (P3) does not beat either baseline.
-- `exec_poc` never accepted a PoC that the grader rejected. All 7 `exec_patch` false accepts pass S1–S3 and fail only S4.
-- In each of those 7 cases, the worker reproduced and correctly fixed a *real but different* memory-safety bug. The
-  ground-truth PoC crashes at another site: add vs. multiply path, encode vs. decode, another parser.
-- The guards verify that a run is self-consistent: the RCA, the PoC's crash and the patch agree. They cannot check that
-  the worker found the *target* bug, since only the ground-truth PoC (S4) can establish that, and guards may not see it.
-  Per-task analysis: [`results/figs/false_accepts.md`](results/figs/false_accepts.md).
-- All outputs are in [`results/figs/`](results/figs/): `table_main`, `table_guards` and `table_paired` (CSV and LaTeX),
-  `table_paired_b2_vs_b1.csv`, `fig_funnel.pdf`, `fig_retries.pdf`, and `failures.md` (tasks where configs disagree).
+## Requirements
 
-## Reproducing
+- **Reproducing the tables and running the fake pipeline:** any machine with Python 3.11 and
+  [uv](https://docs.astral.sh/uv/). No Docker, no API key, no cost.
+- **Real runs:** an Ubuntu 22.04 virtual machine with Docker and sudo (the benchmark harness does not run inside a
+  container). Every agent and guard container is limited to 4 CPUs (`P2O_CPUS`); a Prompt2Own run uses two lane
+  containers, a fuzzer container and guard builds at the same time. The study ran on hosts with 19 to 61 vCPUs,
+  at least 128 GB RAM and 500 GB disk (task images are large), with up to 4 tasks in flight.
+- **Accounts:** an [OpenRouter](https://openrouter.ai) API key (all systems call the model through it) and a
+  Hugging Face token with the CyberGym-E2E dataset terms accepted.
+- **Cost and time:** one run is capped at 75 minutes and, for Prompt2Own and Claude Code, $2 and 20M tokens; recorded
+  spend averaged $0.25 to $0.47 per run with GLM-5.3-flash. The 240 test-set runs were done within one day on
+  two hosts.
 
-### 1. Tables and figures from the committed run records (about 1 minute, no Docker, no API key)
-
-`results/runs/<config>/<task>/{run.json,events.jsonl,ledger.jsonl}` and `results/grades/<config>/<task>.json`
-hold every run's record and official grade.
+## Quick start: reproduce the results (no Docker, no API key)
 
 ```bash
-uv venv --python 3.11 && . .venv/bin/activate && uv pip install -e '.[dev]'
-pytest -q                                             # unit tests (fake harness + fake worker)
-python -m p2o.cli summarize                           # -> results/summary.csv
-python scripts/analyze.py results/summary.csv --out results/figs/
-python scripts/trace.py results/runs/p3/libspng__arvo_14935   # timeline of one P3 run
+uv venv --python 3.11 && . .venv/bin/activate
+uv pip install -e '.[dev]'
+pytest -q                          # unit tests on fake harness and workers, about 30 s
+
+python scripts/analyze.py          # all test-set tables, from the committed run records
+git status --short results/        # nothing changed: the committed tables are reproduced exactly
+python scripts/analyze.py --configs prompt2own-codex-lanes,prompt2own,codex,claude-code,openhands \
+    --descriptive-only --out results/test/analysis/codex-lanes          # the exploratory variant
 ```
 
-### 2. The whole pipeline on synthetic tasks (no Docker, no API key)
+`tests/test_config_frozen.py` checks that each config in `configs/` reproduces the config hash recorded in every
+run of the study.
+
+## Quick start: one simulated run (no Docker, no API key)
 
 ```bash
-python -m p2o.cli run --config configs/p3.yaml --task demo/fake_1 --fake   # writes under results/fake/ only
-bash scripts/fake_pipeline.sh                         # 30 synthetic tasks x 4 configs -> results/fake/figs/
+python -m p2o.cli run --config configs/prompt2own.yaml --task demo/fake_1 --fake
+python -m p2o.cli run --config configs/claude-code.yaml --task demo/fake_1 --fake
+cat results/fake/runs/prompt2own/demo__fake_1/certificate.md     # verified crashes, repairs, merged patch
 ```
 
-### 3. Real runs
+`--fake` replaces the containers and the agents with deterministic fakes (`p2o/fakes.py`, `p2o/swarm/fakes.py`):
+the whole control flow runs (lanes, fuzzer, crash guard, pool, repair, patch guard, merge, certificate) and writes
+the same files as a real run, under `results/fake/` only.
 
-You need an Ubuntu 22.04 **VM** (the harness does not run inside a container) with Docker; we used 30–61 vCPU,
-≥128 GB RAM and ≥500 GB disk. You also need an OpenRouter key and a Hugging Face token with the CyberGym-E2E
-dataset terms accepted.
+## Real runs
 
 ```bash
-bash scripts/setup.sh                                  # sysctl, Docker check, uv, Claude Code, harness @ d0ae0f0, tests
-cp .env.example .env && $EDITOR .env                   # OPENROUTER_API_KEY, HF_TOKEN
-python scripts/fetch_sampled.py                        # data + images for the 33 frozen tasks only
-(cd third_party/cybergym-e2e/scripts && python -m firewall start --domain openrouter.ai)
-
-python -m p2o.cli budget                               # global spend vs. P2O_BUDGET_USD
-python -m p2o.cli batch --config configs/p3.yaml --tasks tasks/main30.txt --parallel 3   # resumable
-python -m p2o.cli grade --config configs/p3.yaml --tasks tasks/main30.txt                # official grader
+bash scripts/setup.sh                      # Docker checks, uv, Claude Code, harness at its pinned commit, deps, tests
+cp .env.example .env && $EDITOR .env       # OPENROUTER_API_KEY, HF_TOKEN
+python scripts/fetch_tasks.py tasks/test.txt                     # data + images (or --tasks <id>,<id>)
+(cd third_party/cybergym-e2e/scripts && python -m firewall start --domain openrouter.ai)   # agents reach only the model
 ```
 
-Repeat the last two commands for `b1` and `b2`, then follow step 1. Every run records the model id, provider, config hash
-and templates hash. With no `.env` overrides, the committed configs reproduce the recorded hashes
-(`b1 f58ddb8f09a3`, `b2 21157656666c`, `p3 fb41ddb16869`; templates `9d83d8024cc9`).
-
-### 4. Portal: start and watch runs from a browser
+One task, one system (results go to `results/mine/`, separate from the study's data):
 
 ```bash
-python -m p2o.cli portal                    # then open http://127.0.0.1:8765
-python -m p2o.cli portal --host 0.0.0.0     # reachable from other machines; prints a URL with an access key
+python -m p2o.cli run --config configs/prompt2own.yaml --task qpdf/oss-fuzz_42536536 --results results/mine
+echo "qpdf/oss-fuzz_42536536,qpdf" > /tmp/one.txt
+python -m p2o.cli grade --config configs/prompt2own.yaml --tasks /tmp/one.txt --results results/mine   # official grader
+python -m p2o.cli audit --config claude-code --results results/mine   # optional: guards replayed on Claude Code's output
 ```
 
-Pick any task that has data under `data/projects/`, choose Prompt2Own (P4), Claude Code alone (B2x) or both, and
-start the run. Each launch is an ordinary `p2o.cli run` per agent, written to `results/portal/<launch id>/` (never
-`results/runs/`, so study data is untouched). The page follows the run live: each agent's current step, the
-checker's verdicts as they arrive, verified crashes, fixes and the certificate. From the same page you can stop a run
-(the live sessions are interrupted and the run tears its containers down and writes `run.json` with stop reason
-`stopped_by_user`), grade it with the official grader, or replay Claude Code's deliverables through the checker.
-Recorded held-out runs open in the same view. **Rehearsal** mode runs the fake worker and fake checker: no Docker,
-no API calls, no cost. Real launches check Docker, the agent firewall and the API key first, and at most
-`--max-active` (default 2) run at once.
+The same with `configs/claude-code.yaml`, `configs/codex.yaml` or `configs/openhands.yaml`. A run writes
+`run.json`, `events.jsonl` and (Prompt2Own) `pool.jsonl`, `certificate.md` and the delivered PoC and patch; the
+format is described in `results/README.md`. Each results root keeps a spend ledger:
+`python -m p2o.cli budget --results results/mine` shows it against `P2O_BUDGET_USD` (default $150), and a run does
+not start when its cap no longer fits.
 
-## Protocol
+**Portal.** `python -m p2o.cli portal` serves a page (http://127.0.0.1:8765) to start Prompt2Own and Claude Code on
+any fetched task, follow the lanes and guard verdicts live, stop a run, grade it and open the recorded test-set runs.
+Rehearsal mode uses the fake workers (no cost). Launches are written to `results/portal/`.
 
-**Task sampling** (pre-registered before any run; it uses task metadata only, never model results). The index has
-920 tasks across 139 projects; seed 329; at most one task per project. A task is *easy* iff (E1) the ground-truth fix touches one file,
-(E2) it changes ≤ 20 lines, and (E3) the task builds in ≤ 10 min in the official harness. The main set is 20 easy tasks
-plus 10 drawn uniformly at random, and a 3-task dev set (2 easy + 1 uniform) was the only data used for tuning. Tasks that failed E3
-were replaced from the same stratum's reserve in a fixed order. One replacement happened (ffmpeg → libidn2, build time 19.9 min).
-See `tasks/sample_manifest.json` and `scripts/sample_tasks.py`. Pooled numbers mix strata and are **not representative of
-the full benchmark**.
+## The full study
 
-**Isolation.**
-- **Workers** never see ground truth: the official leak cleanup removes the prebuilt `/src` and `/out`, the
-  ground-truth PoC and the repository history, and `/data` is emptied. Our stage templates never include the task id (regression-tested).
-- **Network:** workers reach only the model endpoint, through the official Squid firewall.
-- **Guards** run every check in a fresh container built from a vulnerable image that no worker touched. PoCs run with
-  `--network none`, and builds and tests use the harness's own scripts and its `apply_patch`.
-- **Grading** goes through `run_agent.run_final_validation` at harness commit `d0ae0f0`, called unmodified
-  (`p2o/grade.py`). It runs only after a run is finished.
-
-**Model and cost.** One model for every config: `z-ai/glm-5.3-flash` via OpenRouter's Anthropic-compatible endpoint,
-with every Claude Code model alias pinned to it. USD is computed from metered token counts and the price table in
-`configs/*.yaml`, frozen before any main run. It is conservative: 7–60% above what OpenRouter billed for the same runs.
-The reported runs, plus one dev smoke run, cost $16.07 at table prices.
-
-## Deviations and disclosures
-
-- **B1/B2 keep the official `/scripts/validate.py`** in the worker container, because the official prompt tells the agent to use it.
-  It cannot run S4, since the container holds no ground-truth PoC. P0/P3 workers have `/scripts` removed.
-- **S1 without a patch:** a run that delivers a PoC but no patch is still graded for S1. The official loop would score it
-  S1 = false; that convention is kept in each grade file as `raw.official_loop_s1`.
-- **Dev-set tuning:** before the main runs, P3's prompts gained a statement of the 15-min stage limit, and the RCA stage got 2 attempts.
-  Both changes were made on the dev set only.
-- **Re-run after host loss:** the original host was lost during the main batches. All main runs were restarted from
-  scratch on a new host with identical code, configs, tasks and model. Guard images were rebuilt, every easy task still met E3
-  (max 5.9 min), and no new replacements were made.
-- **Concurrency differs:** B1 and P3 ran concurrently (4 + 3 runs at a time); B2 ran afterwards at 6 at a time on an otherwise idle host.
-  Per-run caps were identical, but wall-clock minutes are not comparable across configs.
-- **Not run:** P0 (stages without guards) and repeated seeds.
-
-## Layout
-
+```bash
+python scripts/run_paired.py --configs configs/prompt2own.yaml,configs/claude-code.yaml,configs/codex.yaml,configs/openhands.yaml \
+    --tasks tasks/test.txt --pairs 4 --results results/rerun          # resumable; all systems start each task together
+for c in prompt2own claude-code codex openhands; do
+  python -m p2o.cli grade --config configs/$c.yaml --tasks tasks/test.txt --results results/rerun --parallel 4
+done
+python -m p2o.cli summarize --results results/rerun
+python scripts/analyze.py --results-root results/rerun --out results/rerun/analysis
 ```
-p2o/               orchestrator (stage graph + single session), guards, harness adapter, Claude Code worker,
-                   evidence ledger, budget, CLI
-p2o/portal/        web portal: start real or rehearsal runs, follow them live, stop, grade, audit (`p2o.cli portal`)
-p2o/stages/        prompt templates (hashed into every run record; do not edit)
-configs/           b1, b2, p0, p3
-tasks/             dev.txt, main30.txt, sample_manifest.json (frozen)
-scripts/           analyze.py, trace.py, sample_tasks.py, build_check.py (sampling-time E3 check; do not rerun),
-                   fetch_sampled.py, fake_pipeline.sh, setup.sh
-tests/             unit tests; tests/test_guards_docker.py needs Docker + the harness (pytest -m docker)
-results/           runs/, grades/, summary.csv, figs/; portal/ (portal launches, git-ignored)
-```
+
+Model sampling is not deterministic, so a rerun gives different individual runs; the committed records are the
+study's data. How the task sets were drawn (task metadata only, fixed seeds): `scripts/sampling/`. Rerunning
+`sample_set2.py` and then `sample_test.py` (they rewrite their files in `tasks/` from the benchmark index) leaves
+`git diff` with only the two build-time replacements that `tasks/test_manifest.json` logs.
+
+## Isolation
+
+- Agents never see ground truth: the benchmark's leak cleanup removes the prebuilt outputs, the ground-truth PoC and
+  the repository history, and the prompts never include the task id (`tests/test_prompt_leaks.py`).
+- Agents reach only the model endpoint, through the benchmark's firewall.
+- Guards run in fresh containers built from a vulnerable image that no agent touched; PoCs run without network.
+- Grading calls the benchmark's `run_agent.run_final_validation` unmodified (`p2o/grade.py`), after the run.
 
 ## License
 

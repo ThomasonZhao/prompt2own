@@ -33,7 +33,7 @@ def write_certificate(run_dir: Path, pool, repairs: list[dict], merged: dict) ->
             "deliverables": _deliverables(run_dir)}
     (run_dir / "certificate.json").write_text(json.dumps(cert, indent=2, default=str))
 
-    md = ["# Swarm run certificate", "", STATEMENT, "",
+    md = ["# Prompt2Own run certificate", "", STATEMENT, "",
           f"Claimed success: **{cert['claimed_success']}**", "", "## Verified crashes (guard swarm_poc)", ""]
     if not crashes:
         md.append("(none)")
