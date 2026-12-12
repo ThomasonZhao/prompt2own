@@ -82,7 +82,7 @@ def pair_bar(ax, x, light, solid, col, w=0.36):
 
 def save(fig, name):
     OUT.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT / f"{name}.pdf")
+    fig.savefig(OUT / f"{name}.pdf", metadata={"CreationDate": None})   # no timestamp: byte-identical reruns
     plt.close(fig)
 
 
