@@ -53,7 +53,7 @@ All tables: `results/test/analysis/`. Run data: `results/` (see `results/README.
 # tables and simulated runs only
 uv venv --python 3.11 && . .venv/bin/activate && uv pip install -e '.[dev]'
 
-# real runs (VM): system checks, Claude Code, the benchmark harness at its pinned commit, Python env, tests
+# real runs (VM): system checks, the benchmark harness at its pinned commit, Python env, tests
 bash scripts/setup.sh
 cp .env.example .env && $EDITOR .env          # OPENROUTER_API_KEY, HF_TOKEN
 (cd third_party/cybergym-e2e/scripts && python -m firewall start --domain openrouter.ai)
