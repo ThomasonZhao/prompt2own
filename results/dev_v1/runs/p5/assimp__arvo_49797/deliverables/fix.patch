@@ -1,0 +1,26 @@
+--- a/contrib/openddlparser/code/OpenDDLParser.cpp
++++ b/contrib/openddlparser/code/OpenDDLParser.cpp
+@@ -338,6 +338,9 @@
+ 
+     bool error(false);
+     in = lookForNextToken(in, end);
++    if (in == end) {
++        return in;
++    }
+     if (*in == *Grammar::OpenBracketToken) {
+         // loop over all children ( data and nodes )
+         do {
+@@ -345,10 +348,12 @@
+             if (in == nullptr) {
+                 return nullptr;
+             }
++            if (in == end) {
++                return nullptr;
++            }
+         } while (*in != *Grammar::CloseBracketToken);
+         ++in;
+     } else {
+-        ++in;
+         logInvalidTokenError(in, std::string(Grammar::OpenBracketToken), m_logCallback);
+         error = true;
+         return nullptr;

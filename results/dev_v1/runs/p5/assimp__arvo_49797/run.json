@@ -1,0 +1,44 @@
+{
+  "run_id": "de0809093a",
+  "config": "p5",
+  "task": {
+    "task_id": "assimp/arvo_49797",
+    "project": "assimp"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 4,
+    "repair": 2
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 4,
+      "reject": 1
+    },
+    "swarm_patch": {
+      "accept": 2,
+      "reject": 1
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 154185,
+    "tokens_out": 19014,
+    "tokens_cached": 3016592
+  },
+  "usd": 0.12313251,
+  "seconds": 2724.6610095500946,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "d3b3e79501e1",
+  "config_hash": "36e963ca9b85",
+  "started": "2026-12-09T20:02:15.616659+00:00",
+  "ended": "2026-12-09T20:47:40.301699+00:00"
+}

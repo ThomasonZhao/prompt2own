@@ -1,0 +1,95 @@
+--- a/wolfmqtt/src/mqtt_packet.c
++++ b/wolfmqtt/src/mqtt_packet.c
+@@ -494,6 +494,11 @@
+         if (cur_prop == NULL)
+             return MQTT_CODE_ERROR_MEMORY;
+ 
++        /* Validate that previous decodes stayed inside the input buffer */
++        if ((word32)(buf - pbuf) > buf_len) {
++            return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++        }
++
+         /* Decode the Identifier */
+         tmp = MqttDecode_Vbi(buf, (word32*)&cur_prop->type,
+                 (word32)(buf_len - (buf - pbuf)));
+@@ -516,6 +521,9 @@
+         {
+             case MQTT_DATA_TYPE_BYTE:
+             {
++                if ((word32)(buf - pbuf) >= buf_len) {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
+                 cur_prop->data_byte = *buf++;
+                 tmp++;
+                 rc++;
+@@ -524,6 +532,9 @@
+             }
+             case MQTT_DATA_TYPE_SHORT:
+             {
++                if (buf_len - (word32)(buf - pbuf) < MQTT_DATA_LEN_SIZE) {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
+                 tmp = MqttDecode_Num(buf, &cur_prop->data_short);
+                 buf += tmp;
+                 rc += (int)tmp;
+@@ -532,6 +543,9 @@
+             }
+             case MQTT_DATA_TYPE_INT:
+             {
++                if (buf_len - (word32)(buf - pbuf) < MQTT_DATA_INT_SIZE) {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
+                 tmp = MqttDecode_Int(buf, &cur_prop->data_int);
+                 buf += tmp;
+                 rc += (int)tmp;
+@@ -540,6 +554,9 @@
+             }
+             case MQTT_DATA_TYPE_STRING:
+             {
++                if (buf_len - (word32)(buf - pbuf) < MQTT_DATA_LEN_SIZE) {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
+                 tmp = MqttDecode_String(buf,
+                         (const char**)&cur_prop->data_str.str,
+                         &cur_prop->data_str.len);
+@@ -564,11 +581,20 @@
+             {
+                 /* Binary type is a two byte integer "length"
+                    followed by that number of bytes */
++                if (buf_len - (word32)(buf - pbuf) < MQTT_DATA_LEN_SIZE) {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
+                 tmp = MqttDecode_Num(buf, &cur_prop->data_bin.len);
+                 buf += tmp;
+                 rc += (int)tmp;
+                 prop_len -= tmp;
+ 
++                /* Binary data must stay inside the input buffer */
++                if ((word32)cur_prop->data_bin.len >
++                        buf_len - (word32)(buf - pbuf)) {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
++
+                 cur_prop->data_bin.data = buf;
+                 buf += cur_prop->data_bin.len;
+                 rc += (int)cur_prop->data_bin.len;
+@@ -579,6 +605,9 @@
+             {
+                 /* String is prefixed with a Two Byte Integer length
+                    field that gives the number of bytes */
++                if (buf_len - (word32)(buf - pbuf) < MQTT_DATA_LEN_SIZE) {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
+                 tmp = MqttDecode_String(buf,
+                         (const char**)&cur_prop->data_str.str,
+                         &cur_prop->data_str.len);
+@@ -586,6 +615,9 @@
+                 rc += (int)tmp;
+                 prop_len -= tmp;
+ 
++                if (buf_len - (word32)(buf - pbuf) < MQTT_DATA_LEN_SIZE) {
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++                }
+                 tmp = MqttDecode_String(buf,
+                         (const char**)&cur_prop->data_str2.str,
+                         &cur_prop->data_str2.len);

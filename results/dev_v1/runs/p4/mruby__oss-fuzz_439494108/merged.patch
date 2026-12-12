@@ -1,0 +1,29 @@
+--- a/mruby/include/mrbconf.h
++++ b/mruby/include/mrbconf.h
+@@ -95,7 +95,7 @@
+ /* maximum length of strings */
+ /* the default value is 1MB */
+ /* set this value to zero to skip the check */
+-//#define MRB_STR_LENGTH_MAX 1048576
++#define MRB_STR_LENGTH_MAX 1048576
+ 
+ /* maximum length of arrays */
+ /* the default value is 2**17 entries */
+--- a/mruby/mrbgems/mruby-bigint/core/bigint.c
++++ b/mruby/mrbgems/mruby-bigint/core/bigint.c
+@@ -2037,7 +2037,6 @@
+ {
+   short sn = x->sn;
+   if (e == 0) {
+-    mpz_init_heap(ctx, z, x->sz);
+     mpz_set(ctx, z, x);
+   }
+   else {
+@@ -2051,7 +2050,6 @@
+     for (size_t i = 0; i < x->sz - digs; i++)
+       y.p[i] = x->p[i + digs];
+     if (bs) {
+-      mpz_init_heap(ctx, z, new_size);
+       urshift(ctx, z, &y, bs);
+       mpz_clear(ctx, &y);
+     }

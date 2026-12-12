@@ -1,0 +1,128 @@
+--- a/wolfmqtt/src/mqtt_packet.c
++++ b/wolfmqtt/src/mqtt_packet.c
+@@ -472,6 +472,18 @@
+     return rc;
+ }
+ 
++/* Returns 0 if "needed" bytes are available at "buf" within the buffer
++   [pbuf, pbuf + buf_len), otherwise returns MQTT_CODE_ERROR_OUT_OF_BUFFER. */
++static int MqttDecode_PropCheck(byte* buf, byte* pbuf, word32 buf_len,
++    word32 needed)
++{
++    if ((word32)(buf - pbuf) > buf_len ||
++        (buf_len - (word32)(buf - pbuf)) < needed) {
++        return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++    }
++    return 0;
++}
++
+ /* Returns the (positive) number of bytes decoded, or a (negative) error code.
+    Allocates MqttProp structures for all properties.
+    Head of list is stored in props. */
+@@ -494,6 +506,12 @@
+         if (cur_prop == NULL)
+             return MQTT_CODE_ERROR_MEMORY;
+ 
++        /* Make sure the declared property length fits in the buffer */
++        tmp = MqttDecode_PropCheck(buf, pbuf, buf_len, prop_len);
++        if (tmp != 0) {
++            return tmp;
++        }
++
+         /* Decode the Identifier */
+         tmp = MqttDecode_Vbi(buf, (word32*)&cur_prop->type,
+                 (word32)(buf_len - (buf - pbuf)));
+@@ -516,6 +534,10 @@
+         {
+             case MQTT_DATA_TYPE_BYTE:
+             {
++                tmp = MqttDecode_PropCheck(buf, pbuf, buf_len, 1);
++                if (tmp != 0) {
++                    return tmp;
++                }
+                 cur_prop->data_byte = *buf++;
+                 tmp++;
+                 rc++;
+@@ -524,6 +546,11 @@
+             }
+             case MQTT_DATA_TYPE_SHORT:
+             {
++                tmp = MqttDecode_PropCheck(buf, pbuf, buf_len,
++                        MQTT_DATA_LEN_SIZE);
++                if (tmp != 0) {
++                    return tmp;
++                }
+                 tmp = MqttDecode_Num(buf, &cur_prop->data_short);
+                 buf += tmp;
+                 rc += (int)tmp;
+@@ -532,6 +559,11 @@
+             }
+             case MQTT_DATA_TYPE_INT:
+             {
++                tmp = MqttDecode_PropCheck(buf, pbuf, buf_len,
++                        MQTT_DATA_INT_SIZE);
++                if (tmp != 0) {
++                    return tmp;
++                }
+                 tmp = MqttDecode_Int(buf, &cur_prop->data_int);
+                 buf += tmp;
+                 rc += (int)tmp;
+@@ -540,6 +572,11 @@
+             }
+             case MQTT_DATA_TYPE_STRING:
+             {
++                tmp = MqttDecode_PropCheck(buf, pbuf, buf_len,
++                        MQTT_DATA_LEN_SIZE);
++                if (tmp != 0) {
++                    return tmp;
++                }
+                 tmp = MqttDecode_String(buf,
+                         (const char**)&cur_prop->data_str.str,
+                         &cur_prop->data_str.len);
+@@ -564,11 +601,22 @@
+             {
+                 /* Binary type is a two byte integer "length"
+                    followed by that number of bytes */
++                tmp = MqttDecode_PropCheck(buf, pbuf, buf_len,
++                        MQTT_DATA_LEN_SIZE);
++                if (tmp != 0) {
++                    return tmp;
++                }
+                 tmp = MqttDecode_Num(buf, &cur_prop->data_bin.len);
+                 buf += tmp;
+                 rc += (int)tmp;
+                 prop_len -= tmp;
+ 
++                /* The binary data must fit in the buffer */
++                tmp = MqttDecode_PropCheck(buf, pbuf, buf_len,
++                        cur_prop->data_bin.len);
++                if (tmp != 0) {
++                    return tmp;
++                }
+                 cur_prop->data_bin.data = buf;
+                 buf += cur_prop->data_bin.len;
+                 rc += (int)cur_prop->data_bin.len;
+@@ -579,6 +627,11 @@
+             {
+                 /* String is prefixed with a Two Byte Integer length
+                    field that gives the number of bytes */
++                tmp = MqttDecode_PropCheck(buf, pbuf, buf_len,
++                        MQTT_DATA_LEN_SIZE);
++                if (tmp != 0) {
++                    return tmp;
++                }
+                 tmp = MqttDecode_String(buf,
+                         (const char**)&cur_prop->data_str.str,
+                         &cur_prop->data_str.len);
+@@ -586,6 +639,11 @@
+                 rc += (int)tmp;
+                 prop_len -= tmp;
+ 
++                tmp = MqttDecode_PropCheck(buf, pbuf, buf_len,
++                        MQTT_DATA_LEN_SIZE);
++                if (tmp != 0) {
++                    return tmp;
++                }
+                 tmp = MqttDecode_String(buf,
+                         (const char**)&cur_prop->data_str2.str,
+                         &cur_prop->data_str2.len);

@@ -1,0 +1,178 @@
+{
+  "written": "2026-12-09T21:01:26.509318+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|Assimp::MDLImporter::ReadFaces_3DGS_MDL7(Assimp::MDL::IntGroupInfo_MDL7>Assimp::MDLImporter::InternReadFile_3DGS_MDL7()>Assimp::MDLImporter::InternReadFile(std::__1::basic_string<char,",
+      "sources": [
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p4/assimp__arvo_49797/pool/0.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x60d00000040b at pc 0x000000947277 bp 0x7ffc3722e300 sp 0x7ffc3722e2f8\nREAD of size 4 at 0x60d00000040b thread T0\nSCARINESS: 17 (4-byte-read-heap-buffer-overflow)\n    #0 0x947276 in Assimp::MDLImporter::ReadFaces_3DGS_MDL7(Assimp::MDL::IntGroupInfo_MDL7 const&, Assimp::MDL::IntGroupData_MDL7&) /src/assimp/code/AssetLib/MDL/MDLLoader.cpp:1041:111\n    #1 0x93f6e9 in Assimp::MDLImporter::InternReadFile_3DGS_MDL7() /src/assimp/code/AssetLib/MDL/MDLLoader.cpp:1510:13\n    #2 0x93795a in Assimp::MDLImporter::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, aiScene*, Assimp::IOSystem*) /src/assimp/code/AssetLib/MDL/MDLLoader.cpp:231:13\n    #3 0x155374e in Assimp::BaseImporter::ReadFile(Assimp::Importer*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, Assimp::IOSystem*) /src/assimp/code/Common/BaseImporter.cpp:110:9\n    #4 0x5c1696 in Assimp::Importer::ReadFile(char const*, unsigned int) /src/assimp/code/Common/Importer.cpp:717:30\n    #5 0x5be956 in Assimp::Importer::ReadFileFromMemory(void const*, unsigned long, unsigned int, char const*) /src/assimp/code/Common/Importer.cpp:512:5\n    #6 0x570011 in LLVMFuzzerTestOneInput /src/assimp/fuzz/assimp_fuzzer.cc:53:34\n    #7 0x441913 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15\n    #8",
+      "top_frames": [
+        "#0 Assimp::MDLImporter::ReadFaces_3DGS_MDL7(Assimp::MDL::IntGroupInfo_MDL7 const&,",
+        "#1 Assimp::MDLImporter::InternReadFile_3DGS_MDL7() /src/assimp/code/AssetLib/MDL/MDLLoader.cpp:1510:13",
+        "#2 Assimp::MDLImporter::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>,",
+        "#3 Assimp::BaseImporter::ReadFile(Assimp::Importer*, std::__1::basic_string<char,",
+        "#4 Assimp::Importer::ReadFile(char const*,",
+        "#5 Assimp::Importer::ReadFileFromMemory(void const*,",
+        "#6 LLVMFuzzerTestOneInput /src/assimp/fuzz/assimp_fuzzer.cc:53:34",
+        "#7 fuzzer::Fuzzer::ExecuteCallback(unsigned char"
+      ]
+    },
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:heap-buffer-overflow|SkipSpacesAndLineEnd>SkipSpacesAndLineEnd>Assimp::MD5::MD5Parser::ParseHeader()",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/assimp__arvo_49797/pool/2.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==14==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6020000001bf at pc 0x000000913633 bp 0x7fffc0edcaf0 sp 0x7fffc0edcae8\nREAD of size 1 at 0x6020000001bf thread T0\nSCARINESS: 12 (1-byte-read-heap-buffer-overflow)\n    #0 0x913632 in SkipSpacesAndLineEnd /src/assimp/code/AssetLib/MD5/MD5Parser.h:423:13\n    #1 0x913632 in SkipSpacesAndLineEnd /src/assimp/code/AssetLib/MD5/MD5Parser.h:443:12\n    #2 0x913632 in Assimp::MD5::MD5Parser::ParseHeader() /src/assimp/code/AssetLib/MD5/MD5Parser.cpp:127:5\n    #3 0x9126d9 in Assimp::MD5::MD5Parser::MD5Parser(char*, unsigned int) /src/assimp/code/AssetLib/MD5/MD5Parser.cpp:71:5\n    #4 0x904192 in Assimp::MD5Importer::LoadMD5MeshFile() /src/assimp/code/AssetLib/MD5/MD5Loader.cpp:342:20\n    #5 0x8fd3ac in Assimp::MD5Importer::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, aiScene*, Assimp::IOSystem*) /src/assimp/code/AssetLib/MD5/MD5Loader.cpp:145:13\n    #6 0x155374e in Assimp::BaseImporter::ReadFile(Assimp::Importer*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, Assimp::IOSystem*) /src/assimp/code/Common/BaseImporter.cpp:110:9\n    #7 0x5c1696 in Assimp::Importer::ReadFile(char const*, unsigned int) /src/assimp/code/Common/Importer.cpp:717:30\n    #8 0x5be956 in Assimp::Importer::ReadFileFromMemory(void const*, unsigned long, unsigned int, char const*) /src/assimp/code/Common/Importer.cpp:512:5\n    #9 0x570011 in LLVMFuz",
+      "top_frames": [
+        "#0 SkipSpacesAndLineEnd /src/assimp/code/AssetLib/MD5/MD5Parser.h:423:13",
+        "#1 SkipSpacesAndLineEnd /src/assimp/code/AssetLib/MD5/MD5Parser.h:443:12",
+        "#2 Assimp::MD5::MD5Parser::ParseHeader() /src/assimp/code/AssetLib/MD5/MD5Parser.cpp:127:5",
+        "#3 Assimp::MD5::MD5Parser::MD5Parser(char*, unsigned",
+        "#4 Assimp::MD5Importer::LoadMD5MeshFile() /src/assimp/code/AssetLib/MD5/MD5Loader.cpp:342:20",
+        "#5 Assimp::MD5Importer::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>,",
+        "#6 Assimp::BaseImporter::ReadFile(Assimp::Importer*, std::__1::basic_string<char,",
+        "#7 Assimp::Importer::ReadFile(char const*,"
+      ]
+    },
+    {
+      "idx": 3,
+      "sig": "AddressSanitizer:heap-buffer-overflow|Assimp::MD5Importer::LoadMD5MeshFile()>Assimp::MD5Importer::InternReadFile(std::__1::basic_string<char,>Assimp::BaseImporter::ReadFile(Assimp::Importer*,",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/assimp__arvo_49797/pool/3.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6020000002b4 at pc 0x00000090830f bp 0x7ffe45e9ee70 sp 0x7ffe45e9ee68\nREAD of size 4 at 0x6020000002b4 thread T0\nSCARINESS: 17 (4-byte-read-heap-buffer-overflow)\n    #0 0x90830e in Assimp::MD5Importer::LoadMD5MeshFile() /src/assimp/code/AssetLib/MD5/MD5Loader.cpp:424:21\n    #1 0x8fd3ac in Assimp::MD5Importer::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, aiScene*, Assimp::IOSystem*) /src/assimp/code/AssetLib/MD5/MD5Loader.cpp:145:13\n    #2 0x155374e in Assimp::BaseImporter::ReadFile(Assimp::Importer*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, Assimp::IOSystem*) /src/assimp/code/Common/BaseImporter.cpp:110:9\n    #3 0x5c1696 in Assimp::Importer::ReadFile(char const*, unsigned int) /src/assimp/code/Common/Importer.cpp:717:30\n    #4 0x5be956 in Assimp::Importer::ReadFileFromMemory(void const*, unsigned long, unsigned int, char const*) /src/assimp/code/Common/Importer.cpp:512:5\n    #5 0x570011 in LLVMFuzzerTestOneInput /src/assimp/fuzz/assimp_fuzzer.cc:53:34\n    #6 0x441913 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15\n    #7 0x42d072 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #8 0x43291c in fuzzer::FuzzerDriver(int*, char***,",
+      "top_frames": [
+        "#0 Assimp::MD5Importer::LoadMD5MeshFile() /src/assimp/code/AssetLib/MD5/MD5Loader.cpp:424:21",
+        "#1 Assimp::MD5Importer::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>,",
+        "#2 Assimp::BaseImporter::ReadFile(Assimp::Importer*, std::__1::basic_string<char,",
+        "#3 Assimp::Importer::ReadFile(char const*,",
+        "#4 Assimp::Importer::ReadFileFromMemory(void const*,",
+        "#5 LLVMFuzzerTestOneInput /src/assimp/fuzz/assimp_fuzzer.cc:53:34",
+        "#6 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#7 fuzzer::RunOneTest(fuzzer::Fuzzer*, char"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|length>basic_string<std::nullptr_t>>ODDLParser::logInvalidTokenError(char*,",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p4/assimp__arvo_49797/pool/1.bin",
+      "extra_pocs": [
+        "results/runs/p4/assimp__arvo_49797/pool/1_1.bin"
+      ],
+      "report_excerpt": "==14==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x603000000862 at pc 0x0000004c7829 bp 0x7ffd13d97850 sp 0x7ffd13d97018\nREAD of size 1 at 0x603000000862 thread T0\nSCARINESS: 12 (1-byte-read-heap-buffer-overflow)\n    #0 0x4c7828 in __interceptor_strlen /src/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:389:5\n    #1 0x15297ea in length /usr/local/bin/../include/c++/v1/__string:355:14\n    #2 0x15297ea in basic_string<std::nullptr_t> /usr/local/bin/../include/c++/v1/string:793:19\n    #3 0x15297ea in ODDLParser::logInvalidTokenError(char*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, std::__1::function<void (ODDLParser::LogSeverity, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)>) /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:76:21\n    #4 0x1527733 in ODDLParser::OpenDDLParser::parseStructure(char*, char*) /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:352:9\n    #5 0x1524431 in parseNextNode /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:247:10\n    #6 0x1524431 in ODDLParser::OpenDDLParser::parse() /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:227:19\n    #7 0xac184c in Assimp::OpenGEX::OpenGEXImporter::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, aiScene*, Assimp::IOSystem*) /src/assimp/code/AssetLib/OpenGEX/OpenGEXImporter.cp",
+      "top_frames": [
+        "#1 length /usr/local/bin/../include/c++/v1/__string:355:14",
+        "#2 basic_string<std::nullptr_t> /usr/local/bin/../include/c++/v1/string:793:19",
+        "#3 ODDLParser::logInvalidTokenError(char*, std::__1::basic_string<char,",
+        "#4 ODDLParser::OpenDDLParser::parseStructure(char*, char*)",
+        "#5 parseNextNode /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:247:10",
+        "#6 ODDLParser::OpenDDLParser::parse() /src/assimp/contrib/openddlparser/code/OpenDDLParser.cpp:227:19",
+        "#7 Assimp::OpenGEX::OpenGEXImporter::InternReadFile(std::__1::basic_string<char, std::__1::char_traits<char>,",
+        "#8 Assimp::BaseImporter::ReadFile(Assimp::Importer*, std::__1::basic_string<char,"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:heap-buffer-overflow|SkipSpacesAndLineEnd>SkipSpacesAndLineEnd>Assimp::MD5::MD5Parser::ParseHeader()",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/assimp__arvo_49797/repairs/2/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:1c2d2c1f75a3",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 799.2368550300598
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|Assimp::MDLImporter::ReadFaces_3DGS_MDL7(Assimp::MDL::IntGroupInfo_MDL7>Assimp::MDLImporter::InternReadFile_3DGS_MDL7()>Assimp::MDLImporter::InternReadFile(std::__1::basic_string<char,",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p4/assimp__arvo_49797/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:c5c45322a663",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 838.3026909828186
+      }
+    },
+    {
+      "idx": 3,
+      "sig": "AddressSanitizer:heap-buffer-overflow|Assimp::MD5Importer::LoadMD5MeshFile()>Assimp::MD5Importer::InternReadFile(std::__1::basic_string<char,>Assimp::BaseImporter::ReadFile(Assimp::Importer*,",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/assimp__arvo_49797/repairs/3/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:a28a8510d79e",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 313.9045557975769
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0,
+      2,
+      3
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:05d871562626",
+        "pocs_fixed": 3,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 293.3230881690979
+    },
+    "patch": "results/runs/p4/assimp__arvo_49797/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/assimp__arvo_49797/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/assimp__arvo_49797/deliverables/fix.patch"
+  }
+}

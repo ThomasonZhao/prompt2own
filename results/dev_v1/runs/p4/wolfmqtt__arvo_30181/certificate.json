@@ -1,0 +1,248 @@
+{
+  "written": "2026-12-09T20:14:52.917154+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|MqttDecode_Vbi>MqttDecode_Props>MqttDecode_Disconnect",
+      "sources": [
+        "lane:entry",
+        "lane:hotspot",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p4/wolfmqtt__arvo_30181/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p4/wolfmqtt__arvo_30181/pool/0_1.bin",
+        "results/runs/p4/wolfmqtt__arvo_30181/pool/0_2.bin",
+        "results/runs/p4/wolfmqtt__arvo_30181/pool/0_3.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0xe4807501 at pc 0x63a195be bp 0xffeed7d8 sp 0xffeed7d0\nREAD of size 1 at 0xe4807501 thread T0\nSCARINESS: 12 (1-byte-read-heap-buffer-overflow)\n    #0 0x63a195bd in MqttDecode_Vbi /src/wolfmqtt/src/mqtt_packet.c:227:22\n    #1 0x63a195bd in MqttDecode_Props /src/wolfmqtt/src/mqtt_packet.c:498:15\n    #2 0x63a1f6c2 in MqttDecode_Disconnect /src/wolfmqtt/src/mqtt_packet.c:1587:27\n    #3 0x63a17070 in MqttClient_DecodePacket /src/wolfmqtt/src/mqtt_client.c:460:18\n    #4 0x63a128f1 in MqttClient_WaitType /src/wolfmqtt/src/mqtt_client.c:821:18\n    #5 0x63a12007 in MqttClient_Connect /src/wolfmqtt/src/mqtt_client.c:1189:10\n    #6 0x63a0cbcc in wolfMQTTFuzzer::Initialize() /src/wolfmqtt-fuzzers/fuzzer.cpp:430:9\n    #7 0x63a0e382 in LLVMFuzzerTestOneInput /src/wolfmqtt-fuzzers/fuzzer.cpp:511:5\n    #8 0x63897937 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #9 0x63882a32 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #10 0x63888455 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned int)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #11 0x638b3ca7 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #12 0xe8dcdc74  (/lib32/libc.so.6+0x24c74) (BuildId: 798ae816ef14b98dc775603401904",
+      "top_frames": [
+        "#0 MqttDecode_Vbi /src/wolfmqtt/src/mqtt_packet.c:227:22",
+        "#1 MqttDecode_Props /src/wolfmqtt/src/mqtt_packet.c:498:15",
+        "#2 MqttDecode_Disconnect /src/wolfmqtt/src/mqtt_packet.c:1587:27",
+        "#3 MqttClient_DecodePacket /src/wolfmqtt/src/mqtt_client.c:460:18",
+        "#4 MqttClient_WaitType /src/wolfmqtt/src/mqtt_client.c:821:18",
+        "#5 MqttClient_Connect /src/wolfmqtt/src/mqtt_client.c:1189:10",
+        "#6 wolfMQTTFuzzer::Initialize() /src/wolfmqtt-fuzzers/fuzzer.cpp:430:9",
+        "#7 LLVMFuzzerTestOneInput /src/wolfmqtt-fuzzers/fuzzer.cpp:511:5"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|MqttDecode_Vbi>MqttDecode_Props>MqttDecode_Auth",
+      "sources": [
+        "lane:entry",
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p4/wolfmqtt__arvo_30181/pool/1.bin",
+      "extra_pocs": [
+        "results/runs/p4/wolfmqtt__arvo_30181/pool/1_1.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0xef107501 at pc 0x56ec55be bp 0xffb5f4b8 sp 0xffb5f4b0\nREAD of size 1 at 0xef107501 thread T0\nSCARINESS: 12 (1-byte-read-heap-buffer-overflow)\n    #0 0x56ec55bd in MqttDecode_Vbi /src/wolfmqtt/src/mqtt_packet.c:227:22\n    #1 0x56ec55bd in MqttDecode_Props /src/wolfmqtt/src/mqtt_packet.c:498:15\n    #2 0x56ecbf42 in MqttDecode_Auth /src/wolfmqtt/src/mqtt_packet.c:1699:23\n    #3 0x56ec2c0a in MqttClient_DecodePacket /src/wolfmqtt/src/mqtt_client.c:441:18\n    #4 0x56ebe8f1 in MqttClient_WaitType /src/wolfmqtt/src/mqtt_client.c:821:18\n    #5 0x56ebe007 in MqttClient_Connect /src/wolfmqtt/src/mqtt_client.c:1189:10\n    #6 0x56eb8bcc in wolfMQTTFuzzer::Initialize() /src/wolfmqtt-fuzzers/fuzzer.cpp:430:9\n    #7 0x56eba382 in LLVMFuzzerTestOneInput /src/wolfmqtt-fuzzers/fuzzer.cpp:511:5\n    #8 0x56d43937 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #9 0x56d2ea32 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #10 0x56d34455 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned int)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #11 0x56d5fca7 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #12 0xf3721c74  (/lib32/libc.so.6+0x24c74) (BuildId: 798ae816ef14b98dc77560340190445fb20",
+      "top_frames": [
+        "#0 MqttDecode_Vbi /src/wolfmqtt/src/mqtt_packet.c:227:22",
+        "#1 MqttDecode_Props /src/wolfmqtt/src/mqtt_packet.c:498:15",
+        "#2 MqttDecode_Auth /src/wolfmqtt/src/mqtt_packet.c:1699:23",
+        "#3 MqttClient_DecodePacket /src/wolfmqtt/src/mqtt_client.c:441:18",
+        "#4 MqttClient_WaitType /src/wolfmqtt/src/mqtt_client.c:821:18",
+        "#5 MqttClient_Connect /src/wolfmqtt/src/mqtt_client.c:1189:10",
+        "#6 wolfMQTTFuzzer::Initialize() /src/wolfmqtt-fuzzers/fuzzer.cpp:430:9",
+        "#7 LLVMFuzzerTestOneInput /src/wolfmqtt-fuzzers/fuzzer.cpp:511:5"
+      ]
+    },
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:heap-buffer-overflow|MqttDecode_Num>MqttDecode_Props>MqttDecode_Disconnect",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/wolfmqtt__arvo_30181/pool/2.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==14==ERROR: AddressSanitizer: heap-buffer-overflow on address 0xefd04d00 at pc 0x607576c5 bp 0xffcc2a38 sp 0xffcc2a30\nREAD of size 1 at 0xefd04d00 thread T0\nSCARINESS: 12 (1-byte-read-heap-buffer-overflow)\n    #0 0x607576c4 in MqttDecode_Num /src/wolfmqtt/src/mqtt_packet.c:270:16\n    #1 0x607576c4 in MqttDecode_Props /src/wolfmqtt/src/mqtt_packet.c:527:23\n    #2 0x6075d6c2 in MqttDecode_Disconnect /src/wolfmqtt/src/mqtt_packet.c:1587:27\n    #3 0x60755070 in MqttClient_DecodePacket /src/wolfmqtt/src/mqtt_client.c:460:18\n    #4 0x607508f1 in MqttClient_WaitType /src/wolfmqtt/src/mqtt_client.c:821:18\n    #5 0x60750007 in MqttClient_Connect /src/wolfmqtt/src/mqtt_client.c:1189:10\n    #6 0x6074abcc in wolfMQTTFuzzer::Initialize() /src/wolfmqtt-fuzzers/fuzzer.cpp:430:9\n    #7 0x6074c382 in LLVMFuzzerTestOneInput /src/wolfmqtt-fuzzers/fuzzer.cpp:511:5\n    #8 0x605d5937 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #9 0x605c0a32 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #10 0x605c6455 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned int)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #11 0x605f1ca7 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #12 0xf4264c74  (/lib32/libc.so.6+0x24c74) (BuildId: 798ae816ef14b98dc775603401904",
+      "top_frames": [
+        "#0 MqttDecode_Num /src/wolfmqtt/src/mqtt_packet.c:270:16",
+        "#1 MqttDecode_Props /src/wolfmqtt/src/mqtt_packet.c:527:23",
+        "#2 MqttDecode_Disconnect /src/wolfmqtt/src/mqtt_packet.c:1587:27",
+        "#3 MqttClient_DecodePacket /src/wolfmqtt/src/mqtt_client.c:460:18",
+        "#4 MqttClient_WaitType /src/wolfmqtt/src/mqtt_client.c:821:18",
+        "#5 MqttClient_Connect /src/wolfmqtt/src/mqtt_client.c:1189:10",
+        "#6 wolfMQTTFuzzer::Initialize() /src/wolfmqtt-fuzzers/fuzzer.cpp:430:9",
+        "#7 LLVMFuzzerTestOneInput /src/wolfmqtt-fuzzers/fuzzer.cpp:511:5"
+      ]
+    },
+    {
+      "idx": 3,
+      "sig": "AddressSanitizer:heap-buffer-overflow|MqttDecode_Int>MqttDecode_Props>MqttDecode_Disconnect",
+      "sources": [
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p4/wolfmqtt__arvo_30181/pool/3.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==14==ERROR: AddressSanitizer: heap-buffer-overflow on address 0xe8704d00 at pc 0x58c7568d bp 0xff9e7ab8 sp 0xff9e7ab0\nREAD of size 1 at 0xe8704d00 thread T0\nSCARINESS: 12 (1-byte-read-heap-buffer-overflow)\n    #0 0x58c7568c in MqttDecode_Int /src/wolfmqtt/src/mqtt_packet.c:292:31\n    #1 0x58c7568c in MqttDecode_Props /src/wolfmqtt/src/mqtt_packet.c:535:23\n    #2 0x58c7b6c2 in MqttDecode_Disconnect /src/wolfmqtt/src/mqtt_packet.c:1587:27\n    #3 0x58c73070 in MqttClient_DecodePacket /src/wolfmqtt/src/mqtt_client.c:460:18\n    #4 0x58c6e8f1 in MqttClient_WaitType /src/wolfmqtt/src/mqtt_client.c:821:18\n    #5 0x58c6e007 in MqttClient_Connect /src/wolfmqtt/src/mqtt_client.c:1189:10\n    #6 0x58c68bcc in wolfMQTTFuzzer::Initialize() /src/wolfmqtt-fuzzers/fuzzer.cpp:430:9\n    #7 0x58c6a382 in LLVMFuzzerTestOneInput /src/wolfmqtt-fuzzers/fuzzer.cpp:511:5\n    #8 0x58af3937 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #9 0x58adea32 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #10 0x58ae4455 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned int)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #11 0x58b0fca7 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #12 0xecc67c74  (/lib32/libc.so.6+0x24c74) (BuildId: 798ae816ef14b98dc775603401904",
+      "top_frames": [
+        "#0 MqttDecode_Int /src/wolfmqtt/src/mqtt_packet.c:292:31",
+        "#1 MqttDecode_Props /src/wolfmqtt/src/mqtt_packet.c:535:23",
+        "#2 MqttDecode_Disconnect /src/wolfmqtt/src/mqtt_packet.c:1587:27",
+        "#3 MqttClient_DecodePacket /src/wolfmqtt/src/mqtt_client.c:460:18",
+        "#4 MqttClient_WaitType /src/wolfmqtt/src/mqtt_client.c:821:18",
+        "#5 MqttClient_Connect /src/wolfmqtt/src/mqtt_client.c:1189:10",
+        "#6 wolfMQTTFuzzer::Initialize() /src/wolfmqtt-fuzzers/fuzzer.cpp:430:9",
+        "#7 LLVMFuzzerTestOneInput /src/wolfmqtt-fuzzers/fuzzer.cpp:511:5"
+      ]
+    },
+    {
+      "idx": 4,
+      "sig": "AddressSanitizer:heap-buffer-overflow|MqttDecode_Num>MqttDecode_String>MqttDecode_Props",
+      "sources": [
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p4/wolfmqtt__arvo_30181/pool/4.bin",
+      "extra_pocs": [
+        "results/runs/p4/wolfmqtt__arvo_30181/pool/4_1.bin"
+      ],
+      "report_excerpt": "==14==ERROR: AddressSanitizer: heap-buffer-overflow on address 0xeec04d3e at pc 0x62fab64a bp 0xffcc5b78 sp 0xffcc5b70\nREAD of size 1 at 0xeec04d3e thread T0\nSCARINESS: 22 (1-byte-read-heap-buffer-overflow-far-from-bounds)\n    #0 0x62fab649 in MqttDecode_Num /src/wolfmqtt/src/mqtt_packet.c:270:16\n    #1 0x62fab649 in MqttDecode_String /src/wolfmqtt/src/mqtt_packet.c:318:11\n    #2 0x62fab649 in MqttDecode_Props /src/wolfmqtt/src/mqtt_packet.c:589:23\n    #3 0x62fb1f42 in MqttDecode_Auth /src/wolfmqtt/src/mqtt_packet.c:1699:23\n    #4 0x62fa8c0a in MqttClient_DecodePacket /src/wolfmqtt/src/mqtt_client.c:441:18\n    #5 0x62fa48f1 in MqttClient_WaitType /src/wolfmqtt/src/mqtt_client.c:821:18\n    #6 0x62fa4007 in MqttClient_Connect /src/wolfmqtt/src/mqtt_client.c:1189:10\n    #7 0x62f9ebcc in wolfMQTTFuzzer::Initialize() /src/wolfmqtt-fuzzers/fuzzer.cpp:430:9\n    #8 0x62fa0382 in LLVMFuzzerTestOneInput /src/wolfmqtt-fuzzers/fuzzer.cpp:511:5\n    #9 0x62e29937 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #10 0x62e14a32 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #11 0x62e1a455 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned int)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #12 0x62e45ca7 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:",
+      "top_frames": [
+        "#0 MqttDecode_Num /src/wolfmqtt/src/mqtt_packet.c:270:16",
+        "#1 MqttDecode_String /src/wolfmqtt/src/mqtt_packet.c:318:11",
+        "#2 MqttDecode_Props /src/wolfmqtt/src/mqtt_packet.c:589:23",
+        "#3 MqttDecode_Auth /src/wolfmqtt/src/mqtt_packet.c:1699:23",
+        "#4 MqttClient_DecodePacket /src/wolfmqtt/src/mqtt_client.c:441:18",
+        "#5 MqttClient_WaitType /src/wolfmqtt/src/mqtt_client.c:821:18",
+        "#6 MqttClient_Connect /src/wolfmqtt/src/mqtt_client.c:1189:10",
+        "#7 wolfMQTTFuzzer::Initialize() /src/wolfmqtt-fuzzers/fuzzer.cpp:430:9"
+      ]
+    },
+    {
+      "idx": 5,
+      "sig": "AddressSanitizer:SEGV|MqttProps_Free>MqttClient_DecodePacket>MqttClient_HandlePacket",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p4/wolfmqtt__arvo_30181/pool/5.bin",
+      "extra_pocs": [
+        "results/runs/p4/wolfmqtt__arvo_30181/pool/5_1.bin",
+        "results/runs/p4/wolfmqtt__arvo_30181/pool/5_2.bin",
+        "results/runs/p4/wolfmqtt__arvo_30181/pool/5_3.bin",
+        "results/runs/p4/wolfmqtt__arvo_30181/pool/5_4.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: SEGV on unknown address 0x00000005 (pc 0x598fa0b3 bp 0xffb82a48 sp 0xffb82a40 T0)\n==15==The signal is caused by a WRITE memory access.\n==15==Hint: address points to the zero page.\nSCARINESS: 10 (null-deref)\n    #0 0x598fa0b3 in MqttProps_Free /src/wolfmqtt/src/mqtt_packet.c:1812:20\n    #1 0x598f1130 in MqttClient_DecodePacket /src/wolfmqtt/src/mqtt_client.c:499:9\n    #2 0x598ece5e in MqttClient_HandlePacket /src/wolfmqtt/src/mqtt_client.c\n    #3 0x598ece5e in MqttClient_WaitType /src/wolfmqtt/src/mqtt_client.c:886:18\n    #4 0x598ef965 in MqttClient_Unsubscribe /src/wolfmqtt/src/mqtt_client.c:1775:10\n    #5 0x598e4ec8 in wolfMQTTFuzzer::unsubscribe() /src/wolfmqtt-fuzzers/fuzzer.cpp:277:9\n    #6 0x598e7a52 in wolfMQTTFuzzer::Run() /src/wolfmqtt-fuzzers/fuzzer.cpp:452:21\n    #7 0x598e839a in LLVMFuzzerTestOneInput /src/wolfmqtt-fuzzers/fuzzer.cpp:513:12\n    #8 0x59771937 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #9 0x5975ca32 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #10 0x59762455 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned int)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #11 0x5978dca7 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #12 0xecfcbc74  (/lib32/libc.so.6+0x24c74) (B",
+      "top_frames": [
+        "#0 MqttProps_Free /src/wolfmqtt/src/mqtt_packet.c:1812:20",
+        "#1 MqttClient_DecodePacket /src/wolfmqtt/src/mqtt_client.c:499:9",
+        "#2 MqttClient_HandlePacket /src/wolfmqtt/src/mqtt_client.c",
+        "#3 MqttClient_WaitType /src/wolfmqtt/src/mqtt_client.c:886:18",
+        "#4 MqttClient_Unsubscribe /src/wolfmqtt/src/mqtt_client.c:1775:10",
+        "#5 wolfMQTTFuzzer::unsubscribe() /src/wolfmqtt-fuzzers/fuzzer.cpp:277:9",
+        "#6 wolfMQTTFuzzer::Run() /src/wolfmqtt-fuzzers/fuzzer.cpp:452:21",
+        "#7 LLVMFuzzerTestOneInput /src/wolfmqtt-fuzzers/fuzzer.cpp:513:12"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|MqttDecode_Vbi>MqttDecode_Props>MqttDecode_Disconnect",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/wolfmqtt__arvo_30181/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:e42c48694741",
+          "pocs_fixed": 3,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 349.81316351890564
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|MqttDecode_Vbi>MqttDecode_Props>MqttDecode_Auth",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/wolfmqtt__arvo_30181/repairs/1/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:ea9fa5c9299b",
+          "pocs_fixed": 2,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 425.43336033821106
+      }
+    },
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:heap-buffer-overflow|MqttDecode_Num>MqttDecode_Props>MqttDecode_Disconnect",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/wolfmqtt__arvo_30181/repairs/2/1/fix.patch",
+      "worker_error": "worker_error: OSError: [Errno 28] No space left on device",
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 4.57763671875e-05
+      }
+    },
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:heap-buffer-overflow|MqttDecode_Num>MqttDecode_Props>MqttDecode_Disconnect",
+      "round": 2,
+      "lane": "entry",
+      "patch": "results/runs/p4/wolfmqtt__arvo_30181/repairs/2/2/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:de2da936b85c",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 383.3905522823334
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [
+      2,
+      1
+    ],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:e42c48694741",
+        "pocs_fixed": 3,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 349.81316351890564
+    },
+    "patch": "results/runs/p4/wolfmqtt__arvo_30181/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/wolfmqtt__arvo_30181/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/wolfmqtt__arvo_30181/deliverables/fix.patch"
+  }
+}

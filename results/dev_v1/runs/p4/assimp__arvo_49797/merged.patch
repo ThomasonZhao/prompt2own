@@ -1,0 +1,81 @@
+--- a/assimp/code/AssetLib/MDL/MDLLoader.cpp
++++ b/assimp/code/AssetLib/MDL/MDLLoader.cpp
+@@ -1028,7 +1028,7 @@
+ 
+             // validate the vertex index
+             unsigned int iIndex = pcGroupTris->v_index[c];
+-            if (iIndex > (unsigned int)groupInfo.pcGroup->numverts) {
++            if (iIndex >= (unsigned int)groupInfo.pcGroup->numverts) {
+                 // (we might need to read this section a second time - to process frame vertices correctly)
+                 pcGroupTris->v_index[c] = (uint16_t)(iIndex = groupInfo.pcGroup->numverts - 1);
+                 ASSIMP_LOG_WARN("Index overflow in MDL7 vertex list");
+@@ -1076,7 +1076,7 @@
+                     AI_SWAP2(pcGroupTris->skinsets[0].st_index[2]);
+ 
+                     iIndex = pcGroupTris->skinsets[0].st_index[c];
+-                    if (iIndex > (unsigned int)groupInfo.pcGroup->num_stpts) {
++                    if (iIndex >= (unsigned int)groupInfo.pcGroup->num_stpts) {
+                         iIndex = groupInfo.pcGroup->num_stpts - 1;
+                         ASSIMP_LOG_WARN("Index overflow in MDL7 UV coordinate list (#1)");
+                     }
+@@ -1103,7 +1103,7 @@
+                     AI_SWAP4(pcGroupTris->skinsets[1].material);
+ 
+                     iIndex = pcGroupTris->skinsets[1].st_index[c];
+-                    if (iIndex > (unsigned int)groupInfo.pcGroup->num_stpts) {
++                    if (iIndex >= (unsigned int)groupInfo.pcGroup->num_stpts) {
+                         iIndex = groupInfo.pcGroup->num_stpts - 1;
+                         ASSIMP_LOG_WARN("Index overflow in MDL7 UV coordinate list (#2)");
+                     }
+--- a/assimp/code/AssetLib/MD5/MD5Parser.h
++++ b/assimp/code/AssetLib/MD5/MD5Parser.h
+@@ -430,7 +430,7 @@
+         else if (*in == '\t' || *in == ' ')bHad = false;
+         else break;
+         ++in;
+-        if (in == bufferEnd) {
++        if (in >= bufferEnd) {
+             break;
+         }
+     }
+--- a/assimp/code/AssetLib/MD5/MD5Parser.cpp
++++ b/assimp/code/AssetLib/MD5/MD5Parser.cpp
+@@ -121,8 +121,8 @@
+     // print the command line options to the console
+     // FIX: can break the log length limit, so we need to be careful
+     char *sz = buffer;
+-    while (!IsLineEnd(*buffer++))
+-        ;
++    while (buffer < bufferEnd && !IsLineEnd(*buffer))
++        ++buffer;
+     ASSIMP_LOG_INFO(std::string(sz, std::min((uintptr_t)MAX_LOG_MESSAGE_LENGTH, (uintptr_t)(buffer - sz))));
+     SkipSpacesAndLineEnd();
+ }
+--- a/assimp/code/AssetLib/MD5/MD5Loader.cpp
++++ b/assimp/code/AssetLib/MD5/MD5Loader.cpp
+@@ -418,7 +418,15 @@
+ 
+         for (MD5::VertexList::const_iterator iter = meshSrc.mVertices.begin(); iter != meshSrc.mVertices.end(); ++iter, ++pv) {
+             for (unsigned int jub = (*iter).mFirstWeight, w = jub; w < jub + (*iter).mNumWeights; ++w) {
++                if (w >= meshSrc.mWeights.size()) {
++                    ASSIMP_LOG_ERROR("MD5MESH: weight index out of range");
++                    continue;
++                }
+                 MD5::WeightDesc &weightDesc = meshSrc.mWeights[w];
++                if (weightDesc.mBone >= meshParser.mJoints.size()) {
++                    ASSIMP_LOG_ERROR("MD5MESH: bone index out of range");
++                    continue;
++                }
+                 /* FIX for some invalid exporters */
+                 if (!(weightDesc.mWeight < AI_MD5_WEIGHT_EPSILON && weightDesc.mWeight >= -AI_MD5_WEIGHT_EPSILON)) {
+                     ++piCount[weightDesc.mBone];
+@@ -458,6 +466,9 @@
+                 // there are models which have weights which don't sum to 1 ...
+                 ai_real fSum = 0.0;
+                 for (unsigned int jub = (*iter).mFirstWeight, w = jub; w < jub + (*iter).mNumWeights; ++w) {
++                    if (w >= meshSrc.mWeights.size()) {
++                        continue;
++                    }
+                     fSum += meshSrc.mWeights[w].mWeight;
+                 }
+                 if (!fSum) {
