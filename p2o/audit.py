@@ -3,14 +3,14 @@
 Framework feature (CLI: `python -m p2o.cli audit`). Post-run only: never on the run path, so it cannot change how
 any configuration runs. Same guards Prompt2Own uses at runtime, applied after the fact to a baseline's outputs.
 
-For every run results/runs/<config>/<task>/ (default config claude-code) with deliverables/{poc.bin,fix.patch}:
+For every run <results root>/runs/<config>/<task>/ (default config claude-code) with deliverables/{poc.bin,fix.patch}:
   check_poc(poc)                    -> does the PoC crash the vulnerable build? (sanitizer report)
   check_patch(patch, pocs=[poc])    -> patch applies, builds, PoC no longer crashes, tests pass
 Counts how many of the baseline's self-claimed successes (run.json claimed_success) the guard would reject.
 Guard zone only: the official grader and ground truth are never touched; grade files, if present, are read
 afterwards only to cross-tabulate the guard verdict against the grader's S4.
 
-Writes results/posthoc/<config>/<task>.json and results/posthoc/<config>_summary.json.
+Writes <results root>/posthoc/<config>/<task>.json and <results root>/posthoc/<config>_summary.json.
 --dry-run lists what would be checked and does not start Docker (or import the harness).
 
 Usage: python -m p2o.cli audit [--config claude-code] [--tasks <task file>] [--dry-run] [--parallel 2]

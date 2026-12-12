@@ -32,8 +32,8 @@ from . import views
 
 STATIC = Path(__file__).parent / "static"
 AGENT_IDS = ("prompt2own", "claude-code")
-TASK_LISTS = {"test.txt": "Test set", "development/final-pilot.txt": "Pilot",
-              "development/crash-pool.txt": "Development 2", "development/staged-pipeline.txt": "Development 1"}
+TASK_LISTS = {"test.txt": "Test set", "development/pilot.txt": "Pilot",
+              "development/set2.txt": "Development 2", "development/set1.txt": "Development 1"}
 STUDY = Path("results") / "test"     # recorded runs shown next to a task (the held-out test set)
 FIREWALL_HINT = ("Start the firewall: (cd third_party/cybergym-e2e/scripts && "
                  "python -m firewall start --domain openrouter.ai)")

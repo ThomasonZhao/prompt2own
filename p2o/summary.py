@@ -1,4 +1,4 @@
-"""Build results/summary.csv from run.json + grade files."""
+"""Build <results root>/summary.csv from run.json + grade files (one row per run)."""
 from __future__ import annotations
 
 import csv
@@ -18,7 +18,7 @@ COLUMNS = ["config", "task_id", "project", "seed", "status", "stop_reason", "fai
 SWARM_COLUMNS = ["n_crashes", "crash_sources", "fixed_source", "n_certified", "discover_rounds",
                  "repair_sessions"]
 
-MANIFEST = Path("tasks/sample_manifest.json")
+MANIFEST = Path("tasks/development/set1_manifest.json")   # strata of set 1
 
 
 def load_strata(manifest: Path | None) -> dict[str, str]:

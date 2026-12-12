@@ -210,3 +210,10 @@ def test_per_task_wide(study):
     assert r.loc["E/x1", "codex_S1S2S3S4"] == "infra_error" and r.loc["E/x1", "analysed"] == "0"
     assert r.loc["F/x2", "openhands_S1S2S3S4"] == "missing grade" and r.loc["F/x2", "openhands_claim"] == "0"   # claim is in run.json even without a grade
     assert "| C/c1 | C | 1 | 1110 | 1 |" in (study["dir"] / "per_task_wide.md").read_text()
+
+
+def test_descriptive_only_writes_no_tests(study, tmp_path):
+    r = F.run_study(study["root"], CONFIGS, None, study["tasks"], tmp_path / "d")
+    assert r["primary"] is None and r["secondary_pairs"] is None
+    assert (tmp_path / "d" / "table_final.md").exists() and (tmp_path / "d" / "paired_stages.csv").exists()
+    assert not (tmp_path / "d" / "primary.md").exists() and not (tmp_path / "d" / "secondary.md").exists()

@@ -6,6 +6,8 @@ dependencies = ["pydantic>=2.6", "pyyaml>=6", "typer>=0.12", "python-dotenv>=1.0
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pandas>=2.2", "matplotlib>=3.8", "scipy>=1.12", "statsmodels>=0.14", "jinja2>=3.1"]
+# the benchmark harness's own dependencies (real runs, grading, fetching tasks)
+harness = ["tomli", "tomli_w", "anthropic", "openai", "boto3", "httpx", "huggingface_hub"]
 
 [tool.setuptools.packages.find]
 include = ["p2o*"]

@@ -1,3 +1,0 @@
-librawspeed/arvo_5296,librawspeed
-flatbuffers/arvo_46883,flatbuffers
-libbpf/arvo_40317,libbpf

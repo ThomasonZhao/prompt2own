@@ -210,7 +210,7 @@ class CyberGymE2EAdapter:
     def prepare_task(self, task: Task, run_dir: Path) -> Workspace:
         cfg = self.task_config(task)
         if not (self.data_path(task) / "src.tgz").exists():
-            raise FileNotFoundError(f"missing {self.data_path(task)}/src.tgz (run scripts/fetch_sampled.py)")
+            raise FileNotFoundError(f"missing {self.data_path(task)}/src.tgz (run scripts/fetch_tasks.py)")
         image = cfg.get("build_image", DEFAULT_BUILD_IMAGE)
         env_vars, run_net, proxy_env = {}, None, {}
         if self.use_firewall:

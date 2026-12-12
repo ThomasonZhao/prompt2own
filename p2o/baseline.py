@@ -11,7 +11,7 @@ setup, firewall, install and agent invocation as `run_agent.py <task> --mode e2e
 The official in-loop validation (`run_agent_loop` -> `run_final_validation`) is skipped: grading is done
 afterwards, unlimited and identical to the other configs, by `python -m p2o.cli grade --config configs/<id>.yaml`.
 
-Layout: results/runs/<id>/<task__id>/{run.json, agent.log, deliverables/{poc.bin,fix.patch}, official/}.
+Layout: <results root>/runs/<id>/<task__id>/{run.json, agent.log, deliverables/{poc.bin,fix.patch}, official/}.
 `BaselineOrchestrator` (returned by `p2o.cli._make` for mode codex/openhands) runs each task in a child
 process (`python -m p2o.baseline`) because the official runner prints to stdout, which is captured as
 agent.log; a run that dies before the agent starts is retried once (spec 8b).
@@ -141,7 +141,7 @@ def write_run(d: Path, rec: RunRecord, poc: Path | None, patch: Path | None) -> 
 
 
 class BaselineOrchestrator:
-    """Same contract as the other orchestrators for batch/paired_batch: cfg, run_dir, is_done, run(task) -> RunRecord."""
+    """Same contract as the other orchestrators for batch/run_paired: cfg, run_dir, is_done, run(task) -> RunRecord."""
 
     def __init__(self, cfg: RunConfig, results_root: Path, config_path: Path, timeout: int | None = None):
         self.cfg, self.root, self.config_path, self.timeout = cfg, Path(results_root), Path(config_path), timeout

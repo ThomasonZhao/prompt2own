@@ -514,9 +514,10 @@ def per_task_wide(df: pd.DataFrame, configs: list[str], tasks: list[str], projec
     return pd.DataFrame(rows)
 
 
-def run_study(root: Path, configs: list[str], primary: list[str], tasks_file: Path, out: Path) -> dict:
-    """N-config analysis from <root>/runs/*/*/run.json and <root>/grades/*/*.json."""
-    if len(primary) != 2 or not set(primary) <= set(configs):
+def run_study(root: Path, configs: list[str], primary: list[str] | None, tasks_file: Path, out: Path) -> dict:
+    """N-config analysis from <root>/runs/*/*/run.json and <root>/grades/*/*.json.
+    primary=None: descriptive tables only (no primary / secondary tests)."""
+    if primary is not None and (len(primary) != 2 or not set(primary) <= set(configs)):
         raise SystemExit("--primary must name two of --configs, e.g. prompt2own,claude-code")
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -525,22 +526,43 @@ def run_study(root: Path, configs: list[str], primary: list[str], tasks_file: Pa
     df = load_study_rows(Path(root), configs, tasks)
     both, excluded = study_pair_tasks(df, configs, tasks)
     m = df[df["task_id"].isin(both)].copy()
-    a, b = primary
-    if m[m["config"].isin(primary)]["claimed_success"].isna().any():
-        raise SystemExit(f"primary pair {a},{b} needs claimed_success in every run.json (claim-score sign test)")
+    if primary is not None and m[m["config"].isin(primary)]["claimed_success"].isna().any():
+        raise SystemExit(f"primary pair {','.join(primary)} needs claimed_success in every run.json "
+                         "(claim-score sign test)")
     tab = study_table(m, configs)
     tab.to_csv(out / "table_final.csv", index=False)
     (out / "table_final.md").write_text(study_table_md(tab, len(tasks), excluded))
+    pr = cl = sp = None
+    if primary is not None:
+        pr, cl, sp = _tests(m, projects, configs, primary, len(tasks), excluded, out)
+    rest = _descriptive(df, m, configs, tasks, projects, both, excluded, out)
+    timelines = {}
+    for c in configs:
+        tl = guard_timeline(Path(root), c, tasks)
+        if tl is not None:
+            tl.to_csv(out / f"guard_timeline_{c}.csv", index=False)
+            timelines[c] = tl
+    return {"final": tab, "primary": pr, "primary_cluster": cl, "secondary_pairs": sp, **rest,
+            "both": both, "excluded": excluded, "timelines": timelines}
+
+
+def _tests(m, projects, configs, primary, n_tasks, excluded, out):
+    """The pre-registered primary tests (first vs second config of `primary`) and the secondary pairs."""
+    a, b = primary
     mp = m[m["config"].isin(primary)].copy()
     pr = primary_table(mp, a, b)
     w = _wide(mp, a, b)
     cl = cluster_bootstrap_ci((w["s4_a"] - w["s4_b"]).to_numpy(), [projects.get(t, t.split("/")[0]) for t in w.index])
     primary_frame(pr, cl).to_csv(out / "primary.csv", index=False)
-    (out / "primary.md").write_text(primary_md(pr, len(tasks), excluded, cl))
+    (out / "primary.md").write_text(primary_md(pr, n_tasks, excluded, cl))
     others = [c for c in configs if c not in primary]
     sp = pd.DataFrame([study_pair(m, projects, p, o) for p in primary for o in others])
     sp.to_csv(out / "secondary.csv", index=False)
     (out / "secondary.md").write_text(secondary_pairs_md(sp))
+    return pr, cl, sp
+
+
+def _descriptive(df, m, configs, tasks, projects, both, excluded, out):
     pt = study_per_task(df, configs, tasks, projects, both)
     pt.to_csv(out / "per_task.csv", index=False)
     (out / "per_task.md").write_text("\n".join([
@@ -560,15 +582,7 @@ def run_study(root: Path, configs: list[str], primary: list[str], tasks_file: Pa
         "the run's claimed success (blank = not recorded; column omitted for configs without claims). analysed = "
         "run and grade for every config. Rows in tasks-file order.", "",
         _md(list(pw.columns), pw.values.tolist()), ""]))
-    timelines = {}
-    for c in configs:
-        tl = guard_timeline(Path(root), c, tasks)
-        if tl is not None:
-            tl.to_csv(out / f"guard_timeline_{c}.csv", index=False)
-            timelines[c] = tl
-    return {"final": tab, "primary": pr, "primary_cluster": cl, "secondary_pairs": sp, "per_task": pt,
-            "paired_stages": ps, "right_target": rt, "per_task_wide": pw, "both": both, "excluded": excluded,
-            "timelines": timelines}
+    return {"per_task": pt, "paired_stages": ps, "right_target": rt, "per_task_wide": pw}
 
 
 # ------------------------------------------------------------------ Prompt2Own guard timeline
@@ -626,15 +640,18 @@ def main() -> None:
                     help="holds runs/<config>/ and grades/<config>/")
     ap.add_argument("--configs", default=CONFIGS, help="comma-separated config ids (directories under runs/)")
     ap.add_argument("--primary", default=PRIMARY, help="the primary pair: two of --configs")
+    ap.add_argument("--descriptive-only", action="store_true",
+                    help="no primary / secondary tests (exploratory comparisons)")
     ap.add_argument("--tasks", type=Path, default=Path("tasks/test.txt"))
     ap.add_argument("--out", type=Path, default=Path("results/test/analysis"))
     a = ap.parse_args()
     cfgs = a.configs.split(",")
-    r = run_study(a.results_root, cfgs, a.primary.split(","), a.tasks, a.out)
-    for f in ("table_final.md", "primary.md", "secondary.md"):
+    r = run_study(a.results_root, cfgs, None if a.descriptive_only else a.primary.split(","), a.tasks, a.out)
+    shown = ("table_final.md",) if a.descriptive_only else ("table_final.md", "primary.md", "secondary.md")
+    for f in shown:
         print((a.out / f).read_text())
-    extra = [f"guard_timeline_{c}.csv" for c in r["timelines"]]
-    print("wrote " + ", ".join(str(a.out / f) for f in STUDY_OUTPUTS + extra))
+    written = [f for f in STUDY_OUTPUTS if (a.out / f).exists()] + [f"guard_timeline_{c}.csv" for c in r["timelines"]]
+    print("wrote " + ", ".join(str(a.out / f) for f in written))
 
 
 if __name__ == "__main__":

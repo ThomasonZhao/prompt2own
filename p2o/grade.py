@@ -1,6 +1,6 @@
 """Wrap the official CyberGym-E2E grader.
 
-Runs only after a run has a run.json. Writes results/grades/<config>/<task>.json (+ .log).
+Runs only after a run has a run.json. Writes <results root>/grades/<config>/<task>.json (+ .log).
 NEVER modify the grader's logic; only call it and parse its output. The official entry point is
 `run_agent.run_final_validation`: fresh container per stage, official
 setup_workspace (with the ground-truth PoC, grader-side only), official validate.py.

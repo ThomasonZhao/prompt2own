@@ -32,10 +32,9 @@ docker pull ubuntu/squid:latest
 
 echo "== 5. python env (3.11) + tests"
 uv venv --python 3.11 && . .venv/bin/activate
-uv pip install -e '.[dev]'
-uv pip install tomli tomli_w anthropic openai boto3 httpx huggingface_hub docker   # harness deps
+uv pip install -e '.[dev,harness]'
 pytest -q
 
 echo "== done. Next: accept the CyberGym-E2E dataset terms on Hugging Face, fill .env (see .env.example),"
-echo "   then: python scripts/fetch_sampled.py   (data + images for the 33 frozen tasks)"
+echo "   then: python scripts/fetch_tasks.py tasks/test.txt   (data + images of the 60 test tasks)"
 echo "   and start the firewall: (cd third_party/cybergym-e2e/scripts && python -m firewall start --domain openrouter.ai)"

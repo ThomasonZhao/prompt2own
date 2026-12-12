@@ -2,28 +2,22 @@
 .venv/
 .claude/
 __pycache__/
+.pytest_cache/
 *.egg-info/
 data/
 third_party/
 logs/
-# run outputs: only the per-run records, grade summaries, summary.csv and figures are tracked
+*.pdf
+
+# Run outputs. Tracked: per-run records and evidence, grades, summaries, analyses, logs (see results/README.md).
+# Not tracked: fuzzer corpora, agent transcripts, work directories, guard build cache, portal launches,
+# fake runs and the spend ledger.
 results/**
 !results/
-!results/summary.csv
-!results/figs/
-!results/figs/**
-!results/runs/
-!results/runs/**/
-!results/runs/**/run.json
-!results/runs/**/events.jsonl
-!results/runs/**/ledger.jsonl
-!results/grades/
-!results/grades/**/
-!results/grades/**/*.json
-
-# small, high-value per-run evidence (any results root: results/, results/dev_v2/, ...)
-!results/**/runs/
-!results/**/runs/**/
+!results/README.md
+!results/**/
+!results/**/summary.csv
+!results/**/README.md
 !results/**/runs/**/run.json
 !results/**/runs/**/events.jsonl
 !results/**/runs/**/ledger.jsonl
@@ -32,20 +26,12 @@ results/**
 !results/**/runs/**/certificate.md
 !results/**/runs/**/merged.patch
 !results/**/runs/**/deliverables/*
-!results/**/grades/
-!results/**/grades/**/
 !results/**/grades/**/*.json
-!results/*/
-!results/final/**
-!results/final_exploratory/**
-!results/final_v2/**
-!results/posthoc/**
-
-*.pdf
-!results/posthoc/
-!results/posthoc/**/
-!results/posthoc/**/*.json
-!results/posthoc/*.json
-!results/logs_big/
-!results/logs_big/*
-!results/aborted_big/**
+!results/test/analysis/**
+!results/test/excluded-runs/**
+!results/test/logs/**
+!results/development/*/analysis/**
+!results/development/*/audit/**
+results/portal/
+results/guard_cache/
+results/fake/

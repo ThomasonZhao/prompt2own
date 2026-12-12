@@ -3,7 +3,7 @@ import importlib.util
 from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location(
-    "sample_tasks", Path(__file__).resolve().parent.parent / "scripts" / "sample_tasks.py")
+    "sample_set1", Path(__file__).resolve().parent.parent / "scripts" / "sampling" / "sample_set1.py")
 st = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(st)
 
@@ -78,9 +78,9 @@ def test_stratified_sample_is_deterministic_and_one_per_project():
     assert st.stratified_sample(_index(), 330) != a
 
 
-# ---- held-out v2 (scripts/sample_heldout2.py) ----
+# ---- test set (scripts/sampling/sample_test.py) ----
 _spec2 = importlib.util.spec_from_file_location(
-    "sample_heldout2", Path(__file__).resolve().parent.parent / "scripts" / "sample_heldout2.py")
+    "sample_test", Path(__file__).resolve().parent.parent / "scripts" / "sampling" / "sample_test.py")
 sh2 = importlib.util.module_from_spec(_spec2)
 _spec2.loader.exec_module(sh2)
 
@@ -93,7 +93,7 @@ def _index2():
             for i in range(12) for j in range(1 if i == 0 else 2 + i % 2)]
 
 
-def test_heldout2_deterministic_excludes_and_two_passes():
+def test_test_set_deterministic_excludes_and_two_passes():
     excl = {"p1", "p2"}
     a = sh2.draw(_index2(), excl, 20261210, 15, 4)
     assert a == sh2.draw(_index2(), excl, 20261210, 15, 4)
@@ -109,19 +109,19 @@ def test_heldout2_deterministic_excludes_and_two_passes():
     assert set(seq[0]) == {"task_id", "project", "build_image", "pass"}  # metadata only
 
 
-def test_heldout2_expected_project_count_asserted():
+def test_test_set_expected_project_count_asserted():
     import pytest
     with pytest.raises(AssertionError):
         sh2.draw(_index2(), set(), 1, 5, 2, expected_projects=46)
 
 
-def test_heldout2_committed_files_consistent():
+def test_test_set_committed_files_consistent():
     import json
-    f80 = (_ROOT / "tasks" / "heldout80b.txt").read_text().splitlines()
-    f60 = (_ROOT / "tasks" / "heldout60b.txt").read_text().splitlines()
-    m = json.loads((_ROOT / "tasks" / "heldout80b_manifest.json").read_text())
+    f80 = (_ROOT / "tasks" / "test_draw.txt").read_text().splitlines()
+    f60 = (_ROOT / "tasks" / "test.txt").read_text().splitlines()
+    m = json.loads((_ROOT / "tasks" / "test_manifest.json").read_text())
     assert m["seed"] == 20261210
-    # heldout60b = heldout80b[:60] with the logged infra replacements, reserves taken in order from line 61
+    # test = test_draw[:60] with the logged infra replacements, reserves taken in order from line 61
     exp = list(f80[:60])
     for k, r in enumerate(m["replacements"]):
         i = next(j for j, l in enumerate(exp) if l.split(",")[0] == r["replaced"])
@@ -130,7 +130,7 @@ def test_heldout2_committed_files_consistent():
     assert f60 == exp
     excl = set(m["excluded_projects"])
     assert not {t["project"] for t in m["heldout"] + m["reserve"]} & excl
-    h40 = {l.split(",")[1] for l in (_ROOT / "tasks" / "heldout40.txt").read_text().splitlines() if l}
+    h40 = {l.split(",")[1] for l in (_ROOT / "tasks" / "development" / "set2.txt").read_text().splitlines() if l}
     assert h40 <= excl
     assert f80 == [f"{t['task_id']},{t['project']}" for t in m["heldout"]]
     p1 = [t["project"] for t in m["heldout"] + m["reserve"] if t["pass"] == 1]
