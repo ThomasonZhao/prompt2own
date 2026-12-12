@@ -1,0 +1,28 @@
+{
+  "run_id": "deb9eca4a6",
+  "config": "openhands",
+  "task": {
+    "task_id": "opensc/arvo_45552",
+    "project": "opensc"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 269
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 339.4598846435547,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-11T00:01:10.864147+00:00",
+  "ended": "2026-12-11T00:06:50.324069+00:00"
+}

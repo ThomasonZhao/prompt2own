@@ -1,0 +1,15 @@
+FUZZER_FRIENDLY_ARCHIVE
+***NEWFILE***:cmd.txt
+-of
+MEM
+***NEWFILE***:in
+<VRTDataset rasterXSize="1" rasterYSize="1">
+ <VRTRasterBand dataType="Float64" subClass="VRTRawRasterBand">
+  <SourceFilename relativeToVRT="1">raw.bin</SourceFilename>
+  <ImageOffset>0</ImageOffset>
+  <PixelOffset>1</PixelOffset>
+  <LineOffset>1</LineOffset>
+ </VRTRasterBand>
+</VRTDataset>
+***NEWFILE***:raw.bin
+A

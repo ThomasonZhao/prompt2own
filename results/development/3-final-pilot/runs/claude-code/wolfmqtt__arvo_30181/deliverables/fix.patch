@@ -1,0 +1,156 @@
+--- a/wolfmqtt/src/mqtt_packet.c
++++ b/wolfmqtt/src/mqtt_packet.c
+@@ -485,10 +485,17 @@
+     MqttProp* cur_prop;
+     byte* buf = pbuf;
+ 
++    /* Number of bytes remaining in the input buffer at position buf */
++    #define PROP_REMAIN() (buf_len - (word32)(buf - pbuf))
++
+     *props = NULL;
+ 
+     while (prop_len > 0)
+     {
++        /* Make sure we have not read past the end of the buffer */
++        if (PROP_REMAIN() < 1)
++            return MQTT_CODE_ERROR_OUT_OF_BUFFER;
++
+         /* Allocate a structure and add to head. */
+         cur_prop = MqttProps_Add(props);
+         if (cur_prop == NULL)
+@@ -496,12 +503,14 @@
+ 
+         /* Decode the Identifier */
+         tmp = MqttDecode_Vbi(buf, (word32*)&cur_prop->type,
+-                (word32)(buf_len - (buf - pbuf)));
++                PROP_REMAIN());
+         if (tmp < 0) {
+             return tmp;
+         }
+         buf += tmp;
+         rc += (int)tmp;
++        if ((word32)tmp > prop_len)
++            return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+         prop_len -= tmp;
+ 
+         /* TODO: validate packet type */
+@@ -516,6 +525,8 @@
+         {
+             case MQTT_DATA_TYPE_BYTE:
+             {
++                if (PROP_REMAIN() < 1)
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 cur_prop->data_byte = *buf++;
+                 tmp++;
+                 rc++;
+@@ -524,39 +535,55 @@
+             }
+             case MQTT_DATA_TYPE_SHORT:
+             {
++                if (PROP_REMAIN() < MQTT_DATA_LEN_SIZE)
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 tmp = MqttDecode_Num(buf, &cur_prop->data_short);
+                 buf += tmp;
+                 rc += (int)tmp;
++                if ((word32)tmp > prop_len)
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 prop_len -= tmp;
+                 break;
+             }
+             case MQTT_DATA_TYPE_INT:
+             {
++                if (PROP_REMAIN() < MQTT_DATA_INT_SIZE)
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 tmp = MqttDecode_Int(buf, &cur_prop->data_int);
+                 buf += tmp;
+                 rc += (int)tmp;
++                if ((word32)tmp > prop_len)
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 prop_len -= tmp;
+                 break;
+             }
+             case MQTT_DATA_TYPE_STRING:
+             {
++                if (PROP_REMAIN() < MQTT_DATA_LEN_SIZE)
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 tmp = MqttDecode_String(buf,
+                         (const char**)&cur_prop->data_str.str,
+                         &cur_prop->data_str.len);
++                if (tmp < 0 || (word32)tmp > PROP_REMAIN())
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 buf += tmp;
+                 rc += (int)tmp;
++                if ((word32)tmp > prop_len)
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 prop_len -= tmp;
+                 break;
+             }
+             case MQTT_DATA_TYPE_VAR_INT:
+             {
+                 tmp = MqttDecode_Vbi(buf, &cur_prop->data_int,
+-                        (word32)(buf_len -(buf - pbuf)));
++                        PROP_REMAIN());
+                 if (tmp < 0) {
+                     return tmp;
+                 }
+                 buf += tmp;
+                 rc += (int)tmp;
++                if ((word32)tmp > prop_len)
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 prop_len -= tmp;
+                 break;
+             }
+@@ -564,14 +591,22 @@
+             {
+                 /* Binary type is a two byte integer "length"
+                    followed by that number of bytes */
++                if (PROP_REMAIN() < MQTT_DATA_LEN_SIZE)
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 tmp = MqttDecode_Num(buf, &cur_prop->data_bin.len);
+                 buf += tmp;
+                 rc += (int)tmp;
++                if ((word32)tmp > prop_len)
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 prop_len -= tmp;
+ 
++                if (cur_prop->data_bin.len > PROP_REMAIN())
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 cur_prop->data_bin.data = buf;
+                 buf += cur_prop->data_bin.len;
+                 rc += (int)cur_prop->data_bin.len;
++                if ((word32)cur_prop->data_bin.len > prop_len)
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 prop_len -= cur_prop->data_bin.len;
+                 break;
+             }
+@@ -579,18 +614,30 @@
+             {
+                 /* String is prefixed with a Two Byte Integer length
+                    field that gives the number of bytes */
++                if (PROP_REMAIN() < MQTT_DATA_LEN_SIZE)
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 tmp = MqttDecode_String(buf,
+                         (const char**)&cur_prop->data_str.str,
+                         &cur_prop->data_str.len);
++                if (tmp < 0 || (word32)tmp > PROP_REMAIN())
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 buf += tmp;
+                 rc += (int)tmp;
++                if ((word32)tmp > prop_len)
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 prop_len -= tmp;
+ 
++                if (PROP_REMAIN() < MQTT_DATA_LEN_SIZE)
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 tmp = MqttDecode_String(buf,
+                         (const char**)&cur_prop->data_str2.str,
+                         &cur_prop->data_str2.len);
++                if (tmp < 0 || (word32)tmp > PROP_REMAIN())
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 buf += tmp;
+                 rc += (int)tmp;
++                if ((word32)tmp > prop_len)
++                    return MQTT_CODE_ERROR_OUT_OF_BUFFER;
+                 prop_len -= tmp;
+                 break;
+             }

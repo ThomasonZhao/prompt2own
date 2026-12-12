@@ -1,0 +1,13 @@
+--- a/fluent-bit/src/flb_hash.c
++++ b/fluent-bit/src/flb_hash.c
+@@ -371,6 +371,10 @@
+     struct flb_hash_entry *entry = NULL;
+     struct flb_hash_table *table;
+ 
++    if (id < 0 || id >= (int) ht->size) {
++        return -1;
++    }
++
+     table = &ht->table[id];
+     if (table->count == 0) {
+         return -1;

@@ -1,0 +1,16 @@
+--- a/src/cmstypes.c
++++ b/src/cmstypes.c
+@@ -2288,6 +2288,13 @@ cmsBool Type_LUT16_Write(struct _cms_typehandler_struct* self, cmsIOHANDLER* io,
+     if (nTabSize > 0) {
+         // The 3D CLUT.
+         if (clut != NULL) {
++            // A granular CLUT (from LutAtoB/LutBtoA types) may have a different
++            // number of grid points per dimension; nTabSize computed from
++            // nSamples[0] only would read out of bounds then.
++            if (clut->nEntries != nTabSize) {
++                cmsSignalError(self->ContextID, cmsERROR_UNKNOWN_EXTENSION, "LUT is not suitable to be saved as LUT16");
++                return FALSE;
++            }
+             if (!_cmsWriteUInt16Array(io, nTabSize, clut->Tab.T)) return FALSE;
+         }
+     }

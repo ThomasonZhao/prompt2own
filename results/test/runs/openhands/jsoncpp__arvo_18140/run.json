@@ -1,0 +1,28 @@
+{
+  "run_id": "602a1c64b8",
+  "config": "openhands",
+  "task": {
+    "task_id": "jsoncpp/arvo_18140",
+    "project": "jsoncpp"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 842
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 884.1259396076202,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-10T21:31:38.753501+00:00",
+  "ended": "2026-12-10T21:46:22.879467+00:00"
+}

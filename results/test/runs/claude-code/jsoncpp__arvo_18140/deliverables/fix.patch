@@ -1,0 +1,17 @@
+diff --git a/src/test_lib_json/fuzz.cpp b/src/test_lib_json/fuzz.cpp
+index f79f19f..52b5b78 100644
+--- a/src/test_lib_json/fuzz.cpp
++++ b/src/test_lib_json/fuzz.cpp
+@@ -41,7 +41,11 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
+   Json::Value root;
+   const char* data_str = reinterpret_cast<const char*>(data);
+   try {
+-    reader->parse(data_str, data_str + size, &root, nullptr);
++    // The first sizeof(uint32_t) bytes were consumed as hash_settings above,
++    // so they must not be parsed as JSON again: the end pointer is the end of
++    // the buffer minus the 4 already-consumed header bytes.
++    reader->parse(data_str, data_str + (size - sizeof(uint32_t)), &root,
++                  nullptr);
+   } catch (Json::Exception const&) {
+   }
+   // Whether it succeeded or not doesn't matter.

@@ -1,0 +1,15 @@
+diff --git a/src/pkcs15init/profile.c b/src/pkcs15init/profile.c
+index 9566c37..c12955b 100644
+--- a/src/pkcs15init/profile.c
++++ b/src/pkcs15init/profile.c
+@@ -978,6 +978,10 @@ do_key_value(struct state *cur, int argc, char **argv)
+ 	if (key[0] == '=') {
+ 		++key;
+ 		key_len = strlen(key);
++		if (key_len > sizeof(keybuf)) {
++			parse_error(cur, "Key too long\n");
++			return 1;
++		}
+ 		memcpy(keybuf, key, key_len);
+ 	} else {
+ 		key_len = sizeof(keybuf);

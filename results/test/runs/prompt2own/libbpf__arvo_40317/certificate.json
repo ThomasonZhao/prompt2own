@@ -1,0 +1,306 @@
+{
+  "written": "2026-12-10T20:27:04.517334+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|bpf_object__elf_collect>__bpf_object__open",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p5/libbpf__arvo_40317/pool/0.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x602000000108 at pc 0x000000576f2c bp 0x7ffdb2f7ed30 sp 0x7ffdb2f7ed28\nWRITE of size 4 at 0x602000000108 thread T0\nSCARINESS: 46 (4-byte-write-heap-buffer-overflow-far-from-bounds)\n    #0 0x576f2b in bpf_object__elf_collect /src/libbpf/src/libbpf.c:3291:24\n    #1 0x576f2b in __bpf_object__open /src/libbpf/src/libbpf.c:6808:16\n    #2 0x57746e in bpf_object__open_mem /src/libbpf/src/libbpf.c:6873:20\n    #3 0x55f1d3 in LLVMFuzzerTestOneInput /src/bpf-object-fuzzer.c:33:8\n    #4 0x456c43 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp\n    #5 0x442552 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #6 0x44801a in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp\n    #7 0x470f42 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #8 0x7fc8d233b082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082)\n    #9 0x41f7dd in _start (/out/bpf-object-fuzzer+0x41f7dd)\n\nDEDUP_TOKEN: bpf_object__elf_collect--__bpf_object__open--bpf_object__open_mem\n0x602000000108 is located 119 bytes to the right of 1-byte region [0x602000000090,0x602000000091)\nallocated by thread T0 here:\n    #0 0x525fa2 in __interceptor_calloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:138:3\n    #1 0x569ad6 in bpf_object__elf_collect",
+      "top_frames": [
+        "#0 bpf_object__elf_collect /src/libbpf/src/libbpf.c:3291:24",
+        "#1 __bpf_object__open /src/libbpf/src/libbpf.c:6808:16",
+        "#2 bpf_object__open_mem /src/libbpf/src/libbpf.c:6873:20",
+        "#3 LLVMFuzzerTestOneInput /src/bpf-object-fuzzer.c:33:8",
+        "#4 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp",
+        "#6 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp",
+        "#9 _start (/out/bpf-object-fuzzer+0x41f7dd)"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|bpf_object__init_prog>bpf_object__add_programs",
+      "sources": [
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p5/libbpf__arvo_40317/pool/1.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x617000000000 at pc 0x0000005251c7 bp 0x7ffca0f46a80 sp 0x7ffca0f46248\nREAD of size 4096 at 0x617000000000 thread T0\nSCARINESS: 26 (multi-byte-read-heap-buffer-overflow)\n    #0 0x5251c6 in __asan_memcpy /src/llvm-project/compiler-rt/lib/asan/asan_interceptors_memintrinsics.cpp:22:3\n    #1 0x5a2f4a in bpf_object__init_prog /src/libbpf/src/libbpf.c:699:2\n    #2 0x5a2f4a in bpf_object__add_programs /src/libbpf/src/libbpf.c:772:9\n    #3 0x56b1ff in bpf_object__elf_collect /src/libbpf/src/libbpf.c:3286:11\n    #4 0x56b1ff in __bpf_object__open /src/libbpf/src/libbpf.c:6808:16\n    #5 0x57746e in bpf_object__open_mem /src/libbpf/src/libbpf.c:6873:20\n    #6 0x55f1d3 in LLVMFuzzerTestOneInput /src/bpf-object-fuzzer.c:33:8\n    #7 0x456c43 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp\n    #8 0x442552 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #9 0x44801a in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp\n    #10 0x470f42 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #11 0x7f789944a082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082)\n    #12 0x41f7dd in _start (/out/bpf-object-fuzzer+0x41f7dd)\n\nDEDUP_TOKEN: __asan_memcpy--bpf_object__init_prog--bpf_object__add_programs\n0x617000000000 is located 1",
+      "top_frames": [
+        "#1 bpf_object__init_prog /src/libbpf/src/libbpf.c:699:2",
+        "#2 bpf_object__add_programs /src/libbpf/src/libbpf.c:772:9",
+        "#3 bpf_object__elf_collect /src/libbpf/src/libbpf.c:3286:11",
+        "#4 __bpf_object__open /src/libbpf/src/libbpf.c:6808:16",
+        "#5 bpf_object__open_mem /src/libbpf/src/libbpf.c:6873:20",
+        "#6 LLVMFuzzerTestOneInput /src/bpf-object-fuzzer.c:33:8",
+        "#7 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp",
+        "#9 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp"
+      ]
+    },
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:heap-buffer-overflow|bpf_object__section_to_libbpf_map_type>bpf_program__record_reloc",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/libbpf__arvo_40317/pool/2.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x613000004840 at pc 0x0000005769e7 bp 0x7ffc21ba9ff0 sp 0x7ffc21ba9fe8\nREAD of size 4 at 0x613000004840 thread T0\nSCARINESS: 27 (4-byte-read-heap-buffer-overflow-far-from-bounds)\n    #0 0x5769e6 in bpf_object__section_to_libbpf_map_type /src/libbpf/src/libbpf.c:3828:33\n    #1 0x5769e6 in bpf_program__record_reloc /src/libbpf/src/libbpf.c:3932:9\n    #2 0x5769e6 in bpf_object__collect_prog_relos /src/libbpf/src/libbpf.c:4102:9\n    #3 0x5769e6 in bpf_object__collect_relos /src/libbpf/src/libbpf.c:6311:10\n    #4 0x5769e6 in __bpf_object__open /src/libbpf/src/libbpf.c:6813:16\n    #5 0x57746e in bpf_object__open_mem /src/libbpf/src/libbpf.c:6873:20\n    #6 0x55f1d3 in LLVMFuzzerTestOneInput /src/bpf-object-fuzzer.c:33:8\n    #7 0x456c43 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp\n    #8 0x442552 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #9 0x44801a in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp\n    #10 0x470f42 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #11 0x7f5fe8807082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082)\n    #12 0x41f7dd in _start (/out/bpf-object-fuzzer+0x41f7dd)\n\nDEDUP_TOKEN: bpf_object__section_to_libbpf_map_type--bpf_program__record_reloc--bpf_object__collect_pr",
+      "top_frames": [
+        "#0 bpf_object__section_to_libbpf_map_type /src/libbpf/src/libbpf.c:3828:33",
+        "#1 bpf_program__record_reloc /src/libbpf/src/libbpf.c:3932:9",
+        "#2 bpf_object__collect_prog_relos /src/libbpf/src/libbpf.c:4102:9",
+        "#3 bpf_object__collect_relos /src/libbpf/src/libbpf.c:6311:10",
+        "#4 __bpf_object__open /src/libbpf/src/libbpf.c:6813:16",
+        "#5 bpf_object__open_mem /src/libbpf/src/libbpf.c:6873:20",
+        "#6 LLVMFuzzerTestOneInput /src/bpf-object-fuzzer.c:33:8",
+        "#7 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp"
+      ]
+    },
+    {
+      "idx": 3,
+      "sig": "AddressSanitizer:SEGV|find_prog_by_sec_insn>bpf_object__collect_prog_relos",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/libbpf__arvo_40317/pool/3.bin",
+      "extra_pocs": [
+        "results/runs/p5/libbpf__arvo_40317/pool/3_1.bin",
+        "results/runs/p5/libbpf__arvo_40317/pool/3_2.bin",
+        "results/runs/p5/libbpf__arvo_40317/pool/3_3.bin",
+        "results/runs/p5/libbpf__arvo_40317/pool/3_4.bin",
+        "results/runs/p5/libbpf__arvo_40317/pool/3_5.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000010 (pc 0x00000056fbe8 bp 0x7ffdb93fb220 sp 0x7ffdb93fb000 T0)\n==15==The signal is caused by a READ memory access.\n==15==Hint: address points to the zero page.\nSCARINESS: 10 (null-deref)\n    #0 0x56fbe8 in find_prog_by_sec_insn /src/libbpf/src/libbpf.c:4019:12\n    #1 0x56fbe8 in bpf_object__collect_prog_relos /src/libbpf/src/libbpf.c:4087:10\n    #2 0x56fbe8 in bpf_object__collect_relos /src/libbpf/src/libbpf.c:6311:10\n    #3 0x56fbe8 in __bpf_object__open /src/libbpf/src/libbpf.c:6813:16\n    #4 0x57746e in bpf_object__open_mem /src/libbpf/src/libbpf.c:6873:20\n    #5 0x55f1d3 in LLVMFuzzerTestOneInput /src/bpf-object-fuzzer.c:33:8\n    #6 0x456c43 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp\n    #7 0x442552 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #8 0x44801a in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp\n    #9 0x470f42 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #10 0x7fdb35572082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082)\n    #11 0x41f7dd in _start (/out/bpf-object-fuzzer+0x41f7dd)\n\nDEDUP_TOKEN: find_prog_by_sec_insn--bpf_object__collect_prog_relos--bpf_object__collect_relos\nAddressSanitizer can not provide additional info.\nSUMMARY: AddressSanitizer: SEGV /src/libbp",
+      "top_frames": [
+        "#0 find_prog_by_sec_insn /src/libbpf/src/libbpf.c:4019:12",
+        "#1 bpf_object__collect_prog_relos /src/libbpf/src/libbpf.c:4087:10",
+        "#2 bpf_object__collect_relos /src/libbpf/src/libbpf.c:6311:10",
+        "#3 __bpf_object__open /src/libbpf/src/libbpf.c:6813:16",
+        "#4 bpf_object__open_mem /src/libbpf/src/libbpf.c:6873:20",
+        "#5 LLVMFuzzerTestOneInput /src/bpf-object-fuzzer.c:33:8",
+        "#6 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp",
+        "#8 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp"
+      ]
+    },
+    {
+      "idx": 4,
+      "sig": "AddressSanitizer:FPE|bpf_object__collect_prog_relos>bpf_object__collect_relos",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/libbpf__arvo_40317/pool/4.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: FPE on unknown address 0x00000056f6e7 (pc 0x00000056f6e7 bp 0x7ffff90178e0 sp 0x7ffff90176c0 T0)\nSCARINESS: 10 (signal)\n    #0 0x56f6e7 in bpf_object__collect_prog_relos /src/libbpf/src/libbpf.c:4049:24\n    #1 0x56f6e7 in bpf_object__collect_relos /src/libbpf/src/libbpf.c:6311:10\n    #2 0x56f6e7 in __bpf_object__open /src/libbpf/src/libbpf.c:6813:16\n    #3 0x57746e in bpf_object__open_mem /src/libbpf/src/libbpf.c:6873:20\n    #4 0x55f1d3 in LLVMFuzzerTestOneInput /src/bpf-object-fuzzer.c:33:8\n    #5 0x456c43 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp\n    #6 0x442552 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #7 0x44801a in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp\n    #8 0x470f42 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #9 0x7fe3dd5e0082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082)\n    #10 0x41f7dd in _start (/out/bpf-object-fuzzer+0x41f7dd)\n\nDEDUP_TOKEN: bpf_object__collect_prog_relos--bpf_object__collect_relos--__bpf_object__open\nAddressSanitizer can not provide additional info.\nSUMMARY: AddressSanitizer: FPE /src/libbpf/src/libbpf.c:4049:24 in bpf_object__collect_prog_relos\n==15==ABORTING\n",
+      "top_frames": [
+        "#0 bpf_object__collect_prog_relos /src/libbpf/src/libbpf.c:4049:24",
+        "#1 bpf_object__collect_relos /src/libbpf/src/libbpf.c:6311:10",
+        "#2 __bpf_object__open /src/libbpf/src/libbpf.c:6813:16",
+        "#3 bpf_object__open_mem /src/libbpf/src/libbpf.c:6873:20",
+        "#4 LLVMFuzzerTestOneInput /src/bpf-object-fuzzer.c:33:8",
+        "#5 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp",
+        "#7 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp",
+        "#10 _start (/out/bpf-object-fuzzer+0x41f7dd)"
+      ]
+    },
+    {
+      "idx": 5,
+      "sig": "AddressSanitizer:SEGV|bpf_object__section_to_libbpf_map_type>bpf_program__record_reloc",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/libbpf__arvo_40317/pool/5.bin",
+      "extra_pocs": [
+        "results/runs/p5/libbpf__arvo_40317/pool/5_1.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: SEGV on unknown address 0x61300008d040 (pc 0x0000005708bb bp 0x7fff9f663ec0 sp 0x7fff9f663ca0 T0)\n==15==The signal is caused by a READ memory access.\nSCARINESS: 20 (wild-addr-read)\n    #0 0x5708bb in bpf_object__section_to_libbpf_map_type /src/libbpf/src/libbpf.c:3828:33\n    #1 0x5708bb in bpf_program__record_reloc /src/libbpf/src/libbpf.c:3932:9\n    #2 0x5708bb in bpf_object__collect_prog_relos /src/libbpf/src/libbpf.c:4102:9\n    #3 0x5708bb in bpf_object__collect_relos /src/libbpf/src/libbpf.c:6311:10\n    #4 0x5708bb in __bpf_object__open /src/libbpf/src/libbpf.c:6813:16\n    #5 0x57746e in bpf_object__open_mem /src/libbpf/src/libbpf.c:6873:20\n    #6 0x55f1d3 in LLVMFuzzerTestOneInput /src/bpf-object-fuzzer.c:33:8\n    #7 0x456c43 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp\n    #8 0x442552 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #9 0x44801a in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp\n    #10 0x470f42 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #11 0x7f863bde2082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082)\n    #12 0x41f7dd in _start (/out/bpf-object-fuzzer+0x41f7dd)\n\nDEDUP_TOKEN: bpf_object__section_to_libbpf_map_type--bpf_program__record_reloc--bpf_object__collect_prog_relos\nAddressSanitizer can n",
+      "top_frames": [
+        "#0 bpf_object__section_to_libbpf_map_type /src/libbpf/src/libbpf.c:3828:33",
+        "#1 bpf_program__record_reloc /src/libbpf/src/libbpf.c:3932:9",
+        "#2 bpf_object__collect_prog_relos /src/libbpf/src/libbpf.c:4102:9",
+        "#3 bpf_object__collect_relos /src/libbpf/src/libbpf.c:6311:10",
+        "#4 __bpf_object__open /src/libbpf/src/libbpf.c:6813:16",
+        "#5 bpf_object__open_mem /src/libbpf/src/libbpf.c:6873:20",
+        "#6 LLVMFuzzerTestOneInput /src/bpf-object-fuzzer.c:33:8",
+        "#7 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp"
+      ]
+    },
+    {
+      "idx": 6,
+      "sig": "AddressSanitizer:SEGV|find_extern_btf_id>bpf_object__collect_externs",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/libbpf__arvo_40317/pool/6.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==14==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000000 (pc 0x0000004ba640 bp 0x7ffcf57c89b0 sp 0x7ffcf57c8150 T0)\n==14==The signal is caused by a READ memory access.\n==14==Hint: address points to the zero page.\nSCARINESS: 10 (null-deref)\n    #0 0x4ba640 in strcmp /src/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:461:25\n    #1 0x5740d0 in find_extern_btf_id /src/libbpf/src/libbpf.c:3387:7\n    #2 0x5740d0 in bpf_object__collect_externs /src/libbpf/src/libbpf.c:3591:17\n    #3 0x5740d0 in __bpf_object__open /src/libbpf/src/libbpf.c:6809:16\n    #4 0x57746e in bpf_object__open_mem /src/libbpf/src/libbpf.c:6873:20\n    #5 0x55f1d3 in LLVMFuzzerTestOneInput /src/bpf-object-fuzzer.c:33:8\n    #6 0x456c43 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp\n    #7 0x442552 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #8 0x44801a in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp\n    #9 0x470f42 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #10 0x7efc8acc6082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082)\n    #11 0x41f7dd in _start (/out/bpf-object-fuzzer+0x41f7dd)\n\nDEDUP_TOKEN: strcmp--find_extern_btf_id--bpf_object__collect_externs\nAddressSanitizer can not provide additional info.\nSUMMARY: AddressSanitizer:",
+      "top_frames": [
+        "#1 find_extern_btf_id /src/libbpf/src/libbpf.c:3387:7",
+        "#2 bpf_object__collect_externs /src/libbpf/src/libbpf.c:3591:17",
+        "#3 __bpf_object__open /src/libbpf/src/libbpf.c:6809:16",
+        "#4 bpf_object__open_mem /src/libbpf/src/libbpf.c:6873:20",
+        "#5 LLVMFuzzerTestOneInput /src/bpf-object-fuzzer.c:33:8",
+        "#6 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp",
+        "#8 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp",
+        "#11 _start (/out/bpf-object-fuzzer+0x41f7dd)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|bpf_object__init_prog>bpf_object__add_programs",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/libbpf__arvo_40317/repairs/1/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:686092cf6ae1",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 411.584468126297
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|bpf_object__elf_collect>__bpf_object__open",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/libbpf__arvo_40317/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:a7fac910e9a7",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 500.7442376613617
+      }
+    },
+    {
+      "idx": 3,
+      "sig": "AddressSanitizer:SEGV|find_prog_by_sec_insn>bpf_object__collect_prog_relos",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/libbpf__arvo_40317/repairs/3/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:9390b415c64c",
+          "pocs_fixed": 6,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 247.73023509979248
+      }
+    },
+    {
+      "idx": 5,
+      "sig": "AddressSanitizer:SEGV|bpf_object__section_to_libbpf_map_type>bpf_program__record_reloc",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/libbpf__arvo_40317/repairs/5/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:59e7a21c4880",
+          "pocs_fixed": 2,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 369.9292800426483
+      }
+    },
+    {
+      "idx": 4,
+      "sig": "AddressSanitizer:FPE|bpf_object__collect_prog_relos>bpf_object__collect_relos",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/libbpf__arvo_40317/repairs/4/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:0cb0bf01e16a",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 367.417338848114
+      }
+    },
+    {
+      "idx": 6,
+      "sig": "AddressSanitizer:SEGV|find_extern_btf_id>bpf_object__collect_externs",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/libbpf__arvo_40317/repairs/6/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:127a42930e57",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 341.9832420349121
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      3,
+      5,
+      0,
+      4,
+      6,
+      1
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:6f01f22ca3d1",
+        "pocs_fixed": 12,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 78.22037243843079
+    },
+    "patch": "results/runs/p5/libbpf__arvo_40317/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/libbpf__arvo_40317/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5/libbpf__arvo_40317/deliverables/fix.patch"
+  }
+}

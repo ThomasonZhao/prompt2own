@@ -1,0 +1,26 @@
+diff --git a/tinygltf/tiny_gltf.h b/tinygltf/tiny_gltf.h
+index 174dbfc..5c0ee87 100644
+--- a/tinygltf/tiny_gltf.h
++++ b/tinygltf/tiny_gltf.h
+@@ -5980,6 +5980,21 @@ bool TinyGLTF::LoadFromString(Model *model, std::string *err, std::string *warn,
+         }
+         const Buffer &buffer = model->buffers[size_t(bufferView.buffer)];
+ 
++        if (bufferView.byteOffset >= buffer.data.size() ||
++            bufferView.byteLength >
++                buffer.data.size() - bufferView.byteOffset) {
++          if (err) {
++            std::stringstream ss;
++            ss << "image[" << idx << "] bufferView range ["
++               << bufferView.byteOffset << ", "
++               << bufferView.byteOffset + bufferView.byteLength
++               << ") is out of bounds for buffer " << bufferView.buffer
++               << "." << std::endl;
++            (*err) += ss.str();
++          }
++          return false;
++        }
++
+         if (*LoadImageData == nullptr) {
+           if (err) {
+             (*err) += "No LoadImageData callback specified.\n";

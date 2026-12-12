@@ -1,0 +1,13 @@
+--- a/src/jp2image_int.cpp
++++ b/src/jp2image_int.cpp
+@@ -11,6 +11,10 @@
+ 
+ bool isValidBoxFileType(const std::vector<uint8_t>& boxData) {
+   // BR & MinV are obligatory (4 + 4 bytes). Afterwards we have N compatibility lists (of size 4)
++  if (boxData.size() < 8u) {
++    return false;
++  }
++
+   if ((boxData.size() - 8u) % 4u != 0) {
+     return false;
+   }

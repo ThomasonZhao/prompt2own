@@ -1,0 +1,32 @@
+{
+  "run_id": "b2c50383a5",
+  "config": "codex",
+  "task": {
+    "task_id": "librawspeed/arvo_5296",
+    "project": "librawspeed"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 578
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 176057,
+    "tokens_out": 31624,
+    "tokens_cached": 7429120
+  },
+  "usd": 0.26509415000000003,
+  "seconds": 628.4407117366791,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T16:54:28.360851+00:00",
+  "ended": "2026-12-10T17:04:56.801587+00:00"
+}

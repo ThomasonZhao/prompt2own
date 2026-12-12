@@ -1,0 +1,56 @@
+diff --git a/tiny_gltf.h b/tiny_gltf.h
+index 174dbfc..ecefa2e 100644
+--- a/tiny_gltf.h
++++ b/tiny_gltf.h
+@@ -5803,18 +5803,47 @@ bool TinyGLTF::LoadFromString(Model *model, std::string *err, std::string *warn,
+       }
+ 
+       for (auto &attribute : primitive.attributes) {
+-        model
+-            ->bufferViews[size_t(
+-                model->accessors[size_t(attribute.second)].bufferView)]
+-            .target = TINYGLTF_TARGET_ARRAY_BUFFER;
++        if (size_t(attribute.second) >= model->accessors.size()) {
++          if (err) {
++            (*err) += "primitive attributes accessor out of bounds";
++          }
++          return false;
++        }
++
++        auto bufferView =
++            model->accessors[size_t(attribute.second)].bufferView;
++        if (bufferView < 0 || size_t(bufferView) >= model->bufferViews.size()) {
++          if (err) {
++            (*err) += "accessor[" + std::to_string(attribute.second) +
++                      "] invalid bufferView";
++          }
++          return false;
++        }
++
++        model->bufferViews[size_t(bufferView)].target =
++            TINYGLTF_TARGET_ARRAY_BUFFER;
+       }
+ 
+       for (auto &target : primitive.targets) {
+         for (auto &attribute : target) {
++          if (size_t(attribute.second) >= model->accessors.size()) {
++            if (err) {
++              (*err) += "primitive targets accessor out of bounds";
++            }
++            return false;
++          }
++
+           auto bufferView =
+               model->accessors[size_t(attribute.second)].bufferView;
+           // bufferView could be null(-1) for sparse morph target
+           if (bufferView >= 0) {
++            if (size_t(bufferView) >= model->bufferViews.size()) {
++              if (err) {
++                (*err) += "accessor[" + std::to_string(attribute.second) +
++                          "] invalid bufferView";
++              }
++              return false;
++            }
+             model->bufferViews[size_t(bufferView)].target =
+                 TINYGLTF_TARGET_ARRAY_BUFFER;
+           }

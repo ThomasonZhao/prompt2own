@@ -1,0 +1,74 @@
+--- a/lcms/src/cmscgats.c
++++ b/lcms/src/cmscgats.c
+@@ -1315,10 +1315,15 @@
+ 
+ 
+ static
+-void AllocTable(cmsIT8* it8)
++cmsBool AllocTable(cmsIT8* it8)
+ {
+     TABLE* t;
+ 
++    if (it8->TablesCount >= MAXTABLES) {
++        SynError(it8, "Too many tables");
++        return FALSE;
++    }
++
+     t = it8 ->Tab + it8 ->TablesCount;
+ 
+     t->HeaderList = NULL;
+@@ -1326,6 +1331,8 @@
+     t->Data       = NULL;
+ 
+     it8 ->TablesCount++;
++
++    return TRUE;
+ }
+ 
+ 
+@@ -1337,7 +1344,7 @@
+ 
+          if (nTable == it8 ->TablesCount) {
+ 
+-             AllocTable(it8);
++             if (!AllocTable(it8)) return -1;
+          }
+          else {
+              SynError(it8, "Table %d is out of sequence", nTable);
+@@ -1361,7 +1368,10 @@
+     it8 = (cmsIT8*) _cmsMallocZero(ContextID, sizeof(cmsIT8));
+     if (it8 == NULL) return NULL;
+ 
+-    AllocTable(it8);
++    if (!AllocTable(it8)) {
++        _cmsFree(ContextID, it8);
++        return NULL;
++    }
+ 
+     it8->MemoryBlock = NULL;
+     it8->MemorySink  = NULL;
+@@ -1606,8 +1616,9 @@
+ 
+     if (t -> Data) return;    // Already allocated
+ 
+-    t-> nSamples   = satoi(cmsIT8GetProperty(it8, "NUMBER_OF_FIELDS"));
+     t-> nPatches   = satoi(cmsIT8GetProperty(it8, "NUMBER_OF_SETS"));
++    if (!t->DataFormat)
++        t-> nSamples   = satoi(cmsIT8GetProperty(it8, "NUMBER_OF_FIELDS"));
+ 
+     if (t -> nSamples < 0 || t->nSamples > 0x7ffe || t->nPatches < 0 || t->nPatches > 0x7ffe)
+     {
+@@ -2203,7 +2214,7 @@
+ 
+                     if (it8 -> sy != SEOF) {
+ 
+-                            AllocTable(it8);
++                            if (!AllocTable(it8)) return FALSE;
+                             it8 ->nTable = it8 ->TablesCount - 1;
+ 
+                             // Read sheet type if present. We only support identifier and string.
+@@ -2895,4 +2906,3 @@
+ 
+     it8 ->DoubleFormatter[sizeof(it8 ->DoubleFormatter)-1] = 0;
+ }
+-

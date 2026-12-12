@@ -1,0 +1,22 @@
+--- a/fribidi/lib/fribidi-bidi.c
++++ b/fribidi/lib/fribidi-bidi.c
+@@ -74,6 +74,19 @@ merge_with_prev (
+   fribidi_assert (second->next);
+   first = second->prev;
+   fribidi_assert (first);
++
++  /* Fix up the isolate chain: any earlier run whose next_isolate
++     still points to second would be left with a dangling pointer
++     once second is freed below.  Relink it to first.  (first itself
++     is handled by the "first->next_isolate = second->next_isolate"
++     assignment below, so it is excluded from the search.)  Stop at
++     the list sentinel to avoid walking around the circular list. */
++  {
++    FriBidiRun *ppp;
++    for (ppp = first->prev; ppp && ppp->type != FRIBIDI_TYPE_SENTINEL; ppp = ppp->prev)
++      if (ppp->next_isolate == second)
++        ppp->next_isolate = first;
++  }
+
+   first->next = second->next;
+   first->next->prev = first;

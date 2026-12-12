@@ -1,0 +1,18 @@
+{
+  "task_id": "tinysparql/oss-fuzz_396460492",
+  "sig": "AddressSanitizer:heap-buffer-overflow|strncasecmp>parse_token>handle_type_cast",
+  "top_frames": [
+    "#0 strncasecmp /src/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:599:3",
+    "#1 parse_token /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:231:6",
+    "#2 handle_type_cast /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:435:6",
+    "#3 tracker_deserializer_turtle_iterate_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:776:17",
+    "#4 tracker_deserializer_turtle_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:942:9",
+    "#5 tracker_sparql_cursor_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-cursor.c:548:12",
+    "#6 tracker_data_load_from_deserializer /work/meson/../../src/tinysparql/src/libtinysparql/core/tracker-data-update.c:3407:9",
+    "#7 tracker_direct_batch_update /work/meson/../../src/tinysparql/src/libtinysparql/direct/tracker-direct-batch.c:382:4"
+  ],
+  "crash_type": "AddressSanitizer:heap-buffer-overflow",
+  "crashed": true,
+  "timed_out": false,
+  "exit_code": 1
+}

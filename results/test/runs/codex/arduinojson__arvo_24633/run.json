@@ -1,0 +1,32 @@
+{
+  "run_id": "332513dc9f",
+  "config": "codex",
+  "task": {
+    "task_id": "arduinojson/arvo_24633",
+    "project": "arduinojson"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 174
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 44691,
+    "tokens_out": 4019,
+    "tokens_cached": 790784
+  },
+  "usd": 0.03243667,
+  "seconds": 212.9499385356903,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T13:51:51.511594+00:00",
+  "ended": "2026-12-10T13:55:24.461565+00:00"
+}

@@ -1,0 +1,28 @@
+{
+  "run_id": "92bfdea188",
+  "config": "codex",
+  "task": {
+    "task_id": "mupdf/arvo_5856",
+    "project": "mupdf"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "exit_1",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 38
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 111.78048944473267,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T18:06:50.994658+00:00",
+  "ended": "2026-12-10T18:08:42.775170+00:00"
+}

@@ -1,0 +1,11 @@
+diff --git a/src/headerparsing.cpp b/src/headerparsing.cpp
+--- a/src/headerparsing.cpp
++++ b/src/headerparsing.cpp
+@@ -1685,7 +1685,6 @@
+     }
+     for (int i = 0 ; i < timeZonesLen ; ++i) {
+         if (maybeTimeZone.compare(timeZones[i].tzName, Qt::CaseInsensitive) == 0) {
+-            scursor += maybeTimeZone.size();
+             secsEastOfGMT = timeZones[i].secsEastOfGMT;
+             timeZoneKnown = true;
+ 

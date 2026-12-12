@@ -1,0 +1,72 @@
+{
+  "written": "2026-12-09T17:02:31.689110+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:attempting|free",
+      "sources": [
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p4/libdwarf__arvo_57429/pool/0.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: attempting free on address which was not malloc()-ed: 0x7c58251e00f8 in thread T0\nSCARINESS: 40 (bad-free)\n    #0 0x55af03388ce6 in free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3\n    #1 0x55af033cd0ad in LLVMFuzzerTestOneInput /src/libdwarf/fuzz/fuzz_die_cu_attrs.c:185:11\n    #2 0x55af033cc049 in ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:267:7\n    #3 0x55af033cbe49 in LLVMFuzzerRunDriver /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c\n    #4 0x55af033cb9eb in main /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:323:10\n    #5 0x7ff825f1a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 274eec488d230825a136fa9c4d85370fed7a0a5e)\n    #6 0x7ff825f1a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 274eec488d230825a136fa9c4d85370fed7a0a5e)\n    #7 0x55af032e44e4 in _start (/out/fuzz_die_cu_attrs+0x514e4)\n\nDEDUP_TOKEN: __interceptor_free--LLVMFuzzerTestOneInput--ExecuteFilesOnyByOne\n0x7c58251e00f8 is located 24 bytes inside of 62-byte region [0x7c58251e00e0,0x7c58251e011e)\nallocated by thread T0 here:\n    #0 0x55af03388f84 in malloc /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:67:3\n    #1 0x55af034b0972 in elf_load_nolibelf_section /src/libdwarf/src/lib/libdwarf/dwarf_elfread.c:239:26\n\nDEDUP_TOKEN: __interceptor_malloc--elf_load_nolibelf_section\nSUMMARY: AddressSanitizer: bad-free /src/libdwarf/fuzz/fuzz_die_cu_attrs.c:185:11 in LLVMFuzzerTestOn",
+      "top_frames": [
+        "#0 free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3",
+        "#1 LLVMFuzzerTestOneInput /src/libdwarf/fuzz/fuzz_die_cu_attrs.c:185:11",
+        "#2 ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:267:7",
+        "#3 LLVMFuzzerRunDriver /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c",
+        "#4 main /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:323:10",
+        "#7 _start (/out/fuzz_die_cu_attrs+0x514e4)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:attempting|free",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p4/libdwarf__arvo_57429/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:42b2d18d99d3",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 106.8339958190918
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:42b2d18d99d3",
+        "pocs_fixed": 1,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 106.8339958190918
+    },
+    "patch": "results/runs/p4/libdwarf__arvo_57429/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/libdwarf__arvo_57429/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/libdwarf__arvo_57429/deliverables/fix.patch"
+  }
+}

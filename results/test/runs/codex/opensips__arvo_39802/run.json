@@ -1,0 +1,32 @@
+{
+  "run_id": "9309382b99",
+  "config": "codex",
+  "task": {
+    "task_id": "opensips/arvo_39802",
+    "project": "opensips"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 539
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 181742,
+    "tokens_out": 7336,
+    "tokens_cached": 1401408
+  },
+  "usd": 0.07297153999999999,
+  "seconds": 611.7348127365112,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T16:14:44.451711+00:00",
+  "ended": "2026-12-10T16:24:56.186564+00:00"
+}

@@ -1,0 +1,31 @@
+--- a/src/decoders/load_mfbacks.cpp
++++ b/src/decoders/load_mfbacks.cpp
+@@ -476,6 +476,8 @@
+       for (i = 0; i < 9; i++)
+         head[i] = get4() & 0x7fff;
+       yval[0] = (float *)calloc(head[1] * head[3] + head[2] * head[4], 6);
++      if (!yval[0]) // allocation failure check (LibRaw)
++        throw LIBRAW_EXCEPTION_ALLOC;
+       yval[1] = (float *)(yval[0] + head[1] * head[3]);
+       xval[0] = (ushort *)(yval[1] + head[2] * head[4]);
+       xval[1] = (ushort *)(xval[0] + head[1] * head[3]);
+@@ -499,10 +501,15 @@
+             for (k = j = 0; j < head[1]; j++)
+               if (num < xval[0][k = head[1] * i + j])
+                 break;
+-            frac = (j == 0 || j == head[1])
+-                       ? 0
+-                       : (xval[0][k] - num) / (xval[0][k] - xval[0][k - 1]);
+-            mult[i - cip] = yval[0][k - 1] * frac + yval[0][k] * (1 - frac);
++            if (k > 0 && k < head[1] * head[3])
++            {
++              frac = (j == 0 || j == head[1])
++                         ? 0
++                         : (xval[0][k] - num) / (xval[0][k] - xval[0][k - 1]);
++              mult[i - cip] = yval[0][k - 1] * frac + yval[0][k] * (1 - frac);
++            }
++            else
++              mult[i - cip] = 1.0f;
+           }
+           i = ((mult[0] * (1 - cfrac) + mult[1] * cfrac) * row + num) * 2;
+           RAW(row, col) = LIM(i, 0, 65535);

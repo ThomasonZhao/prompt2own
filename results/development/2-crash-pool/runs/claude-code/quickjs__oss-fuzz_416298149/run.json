@@ -1,0 +1,31 @@
+{
+  "run_id": "b434fb6d62",
+  "config": "b2x",
+  "task": {
+    "task_id": "quickjs/oss-fuzz_416298149",
+    "project": "quickjs"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 295668,
+    "tokens_out": 62047,
+    "tokens_cached": 11687424
+  },
+  "usd": 0.42599642,
+  "seconds": 2139.038294315338,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "ad6fe34a7427",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T17:59:49.145608+00:00",
+  "ended": "2026-12-09T18:35:28.189374+00:00"
+}

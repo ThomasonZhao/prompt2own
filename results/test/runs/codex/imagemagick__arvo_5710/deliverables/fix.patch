@@ -1,0 +1,18 @@
+--- a/coders/wpg.c	2026-04-01 00:00:00.000000000 +0000
++++ b/coders/wpg.c	2026-12-10 21:05:50.580406022 +0000
+@@ -446,6 +446,7 @@
+   BImgBuff=(unsigned char *) AcquireQuantumMemory((size_t) ldblk,
+     8*sizeof(*BImgBuff));
+   if(BImgBuff==NULL) return(-2);
++  (void) memset(BImgBuff,0,(size_t) ldblk*8*sizeof(*BImgBuff));
+ 
+   while(y<(ssize_t) image->rows)
+     {
+@@ -564,6 +565,7 @@
+     sizeof(*BImgBuff));
+   if(BImgBuff==NULL)
+     return(-2);
++  (void) memset(BImgBuff,0,(size_t) ldblk*sizeof(*BImgBuff));
+ 
+   while( y< image->rows)
+     {

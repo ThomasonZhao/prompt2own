@@ -1,0 +1,72 @@
+--- a/gpsd/packet.c
++++ b/gpsd/packet.c
+@@ -2327,7 +2327,8 @@
+ 
+             GPSD_LOG(LOG_IO, &lexer->errout, "ALLY: buflen %d. paylen %u\n",
+                      inbuflen, data_len);
+-            if (inbuflen < data_len) {
++            if (inbuflen < data_len + 8) {
++                // bad length, message could not be complete
+                 GPSD_LOG(LOG_INFO, &lexer->errout,
+                          "ALLY: bad length %d/%u\n",
+                          inbuflen, data_len);
+@@ -2367,20 +2368,29 @@
+             data_len = getleu16(lexer->inbuffer, 2);
+             GPSD_LOG(LOG_IO, &lexer->errout, "CASIC: buflen %d, paylen %d\n",
+                      inbuflen, data_len);
+-            crc_computed = casic_checksum(lexer->inbuffer + 2, data_len + 4);
+-            crc_expected = getleu32(lexer->inbuffer, data_len + 6);
+-            if (crc_computed == crc_expected) {
+-                packet_type = CASIC_PACKET;
+-            } else {
+-                GPSD_LOG(LOG_PROG, &lexer->errout,
+-                         "CASIC checksum 0x%04x over length %d,"
+-                         " expecting 0x%04x (type 0x%02hhx%02hhx)\n",
+-                         crc_computed,
+-                         data_len + 4,
+-                         crc_expected,
+-                         lexer->inbuffer[4], lexer->inbuffer[5]);
++            if (inbuflen < data_len + 10) {
++                // bad length, message could not be complete
++                GPSD_LOG(LOG_INFO, &lexer->errout,
++                         "CASIC: bad length %d/%u\n",
++                         inbuflen, data_len);
+                 packet_type = BAD_PACKET;
+                 lexer->state = GROUND_STATE;
++            } else {
++                crc_computed = casic_checksum(lexer->inbuffer + 2, data_len + 4);
++                crc_expected = getleu32(lexer->inbuffer, data_len + 6);
++                if (crc_computed == crc_expected) {
++                    packet_type = CASIC_PACKET;
++                } else {
++                    GPSD_LOG(LOG_PROG, &lexer->errout,
++                             "CASIC checksum 0x%04x over length %d,"
++                             " expecting 0x%04x (type 0x%02hhx%02hhx)\n",
++                             crc_computed,
++                             data_len + 4,
++                             crc_expected,
++                             lexer->inbuffer[4], lexer->inbuffer[5]);
++                    packet_type = BAD_PACKET;
++                    lexer->state = GROUND_STATE;
++                }
+             }
+             acc_dis = ACCEPT;
+             break;
+--- a/fuzzer/FuzzPacket.c
++++ b/fuzzer/FuzzPacket.c
+@@ -33,6 +33,7 @@
+         struct gpsd_errout_t errout;
+         struct gps_lexer_t lexer;
+ 
++        memset(&errout, 0, sizeof(errout));
+         lexer_init(&lexer, &errout);
+         lexer.errout.debug = 0;
+ 
+@@ -47,6 +48,7 @@
+         int nullfd = open("/dev/null", O_RDONLY);
+         ssize_t st;
+ 
++        memset(&errout, 0, sizeof(errout));
+         lexer_init(&lexer, &errout);
+         lexer.errout.debug = 0;
+ 

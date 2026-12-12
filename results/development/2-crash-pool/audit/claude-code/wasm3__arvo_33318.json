@@ -1,0 +1,43 @@
+{
+  "task_id": "wasm3/arvo_33318",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 1.0,
+    "evidence": {
+      "poc_path": "results/runs/b2x/wasm3__arvo_33318/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:heap-buffer-overflow",
+      "top_frames": [
+        "#0 op_Const32 /src/wasm3/source/m3_exec.h:1166:16",
+        "#1 Call /src/wasm3/source/m3_exec.h:98:5",
+        "#2 EvaluateExpression /src/wasm3/source/m3_env.c:291:25",
+        "#3 InitDataSegments /src/wasm3/source/m3_env.c:449:1",
+        "#4 m3_LoadModule /src/wasm3/source/m3_env.c:552:1",
+        "#5 LLVMFuzzerTestOneInput /src/wasm3/platforms/app_fuzz/fuzzer.c:30:26",
+        "#6 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#7 fuzzer::RunOneTest(fuzzer::Fuzzer*, char"
+      ]
+    },
+    "signature": "AddressSanitizer:heap-buffer-overflow|op_Const32>Call>EvaluateExpression"
+  },
+  "patch_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_patch",
+    "seconds": 86.8,
+    "evidence": {
+      "build": "p2o-guardbuild:1cc628a91ba3",
+      "pocs_fixed": 1,
+      "tests_passed": true,
+      "fuzz_seconds": 0
+    }
+  },
+  "guard_accept": true,
+  "seconds": 87.7
+}

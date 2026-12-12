@@ -1,0 +1,81 @@
+--- a/mosquitto/src/conf.c
++++ b/mosquitto/src/conf.c
+@@ -144,6 +144,11 @@
+ static int config__add_listener(struct mosquitto__config *config)
+ {
+ 	struct mosquitto__listener *listener;
++	ptrdiff_t default_listener_index = -1;
++
++	if(config->default_listener){
++		default_listener_index = config->default_listener - config->listeners;
++	}
+ 
+ 	config->listener_count++;
+ 	config->listeners = mosquitto__realloc(config->listeners, sizeof(struct mosquitto__listener)*(size_t)config->listener_count);
+@@ -151,6 +156,10 @@
+ 		log__printf(NULL, MOSQ_LOG_ERR, "Error: Out of memory.");
+ 		return MOSQ_ERR_NOMEM;
+ 	}
++	if(default_listener_index >= 0){
++		/* The listeners array may have moved, so default_listener must be updated. */
++		config->default_listener = &config->listeners[default_listener_index];
++	}
+ 	listener = &config->listeners[config->listener_count-1];
+ 	memset(listener, 0, sizeof(struct mosquitto__listener));
+ 	listener->security_options = mosquitto_calloc(1, sizeof(struct mosquitto__security_options));
+@@ -989,7 +998,14 @@
+ 							log__printf(NULL, MOSQ_LOG_ERR, "Error: Out of memory.");
+ 							return MOSQ_ERR_NOMEM;
+ 						}
+-						cur_bridge->addresses[cur_bridge->address_count-1].address = token;
++						/* Duplicate the token here, so the address is owned by
++						 * the bridge and remains valid (and freeable) even if
++						 * parsing of the line fails further down. */
++						cur_bridge->addresses[cur_bridge->address_count-1].address = mosquitto__strdup(token);
++						if(!cur_bridge->addresses[cur_bridge->address_count-1].address){
++							log__printf(NULL, MOSQ_LOG_ERR, "Error: Out of memory.");
++							return MOSQ_ERR_NOMEM;
++						}
+ 					}
+ 					for(i=0; i<cur_bridge->address_count; i++){
+ 						/* cur_bridge->addresses[i].address is now
+@@ -1012,12 +1028,6 @@
+ 						}else{
+ 							cur_bridge->addresses[i].port = 1883;
+ 						}
+-						/* This looks a bit weird, but isn't. Before this
+-						 * call, cur_bridge->addresses[i].address points
+-						 * to the tokenised part of the line, it will be
+-						 * reused in a future parse of a config line so we
+-						 * must duplicate it. */
+-						cur_bridge->addresses[i].address = mosquitto__strdup(cur_bridge->addresses[i].address);
+ 						conf__attempt_resolve(cur_bridge->addresses[i].address, "bridge address", MOSQ_LOG_WARNING, "Warning");
+ 					}
+ 					if(cur_bridge->address_count == 0){
+--- a/mosquitto/lib/util_mosq.c
++++ b/mosquitto/lib/util_mosq.c
+@@ -181,8 +181,10 @@
+ 	for(i=0; i<strlen(hex); i=i+2) {
+ 		if(strncmp(hex + i, "00", 2) == 0) {
+ 			leading_zero++;
+-			/* output leading zero to bin */
+-			bin[start++] = 0;
++			/* output leading zero to bin, without exceeding bin_max_len */
++			if(start < bin_max_len){
++				bin[start++] = 0;
++			}
+ 		}else{
+ 			break;
+ 		}
+@@ -196,6 +198,11 @@
+ 		BN_free(bn);
+ 		return 0;
+ 	}
++	if(BN_is_zero(bn)){
++		/* Value is zero, so all output is the leading zeros */
++		BN_free(bn);
++		return leading_zero;
++	}
+ 
+ 	len = BN_bn2bin(bn, bin + leading_zero);
+ 	BN_free(bn);

@@ -1,0 +1,31 @@
+{
+  "run_id": "4ce541ee38",
+  "config": "b2x",
+  "task": {
+    "task_id": "mapserver/arvo_52066",
+    "project": "mapserver"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 113589,
+    "tokens_out": 37696,
+    "tokens_cached": 8267136
+  },
+  "usd": 0.28390043,
+  "seconds": 2681.0179805755615,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "5dbf08b04b74",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T18:19:17.850686+00:00",
+  "ended": "2026-12-09T19:03:58.871788+00:00"
+}

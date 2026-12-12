@@ -1,0 +1,35 @@
+--- a/pcre2/src/pcre2_fuzzsupport.c
++++ b/pcre2/src/pcre2_fuzzsupport.c
+@@ -295,7 +295,11 @@
+ Start the scan at the second character so there can be a lookbehind for a
+ backslash, and end it before the end so that the next character can be checked
+ for an opening brace. */
+-
++/* NOTE: 'size' is size_t, so when the pattern is shorter than three code
++units 'size - 2' underflows. Skip the scan entirely for very short data. */
++
++if (size >= 3)
++  {
+ for (size_t i = 1; i < size - 2; i++)
+   {
+   size_t j;
+@@ -333,6 +337,9 @@
+       q = q * 10 + wdata[j] - '0';
+       }
+
++    /* A number that runs to the end of the data has no closing brace. */
++    if (j >= size) goto END_QSCAN;
++
+     /* Hit ',' or '}' or read 6 digits. Six digits is a number > 65536 which is
+     the maximum quantifier. Leave such numbers alone. */
+
+@@ -361,6 +368,7 @@
+   OUTERLOOP:
+   i = j;
+   continue;
+-  }
++  }
++  }
+ END_QSCAN:
+ #endif  /* SUPPORT_JIT */
+

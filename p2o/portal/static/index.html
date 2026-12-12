@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prompt2Own</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail" aria-label="Runs">
+    <a class="brand" href="#/new">Prompt2Own</a>
+    <p class="brand-sub">Agents that must prove their fixes</p>
+    <a class="new-run" href="#/new">New run</a>
+    <section class="rail-sec">
+      <h2>Your runs</h2>
+      <ul id="launches" class="runs"></ul>
+    </section>
+    <details class="rail-sec" id="study-sec">
+      <summary><h2>From the study</h2><span id="study-count" class="count"></span></summary>
+      <ul id="study" class="runs"></ul>
+    </details>
+    <section class="host" id="host" aria-live="polite"></section>
+  </aside>
+  <main id="stage" class="stage" tabindex="-1"></main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

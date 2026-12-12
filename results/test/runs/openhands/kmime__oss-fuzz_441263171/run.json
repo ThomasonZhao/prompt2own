@@ -1,0 +1,28 @@
+{
+  "run_id": "7eb7e04cd2",
+  "config": "openhands",
+  "task": {
+    "task_id": "kmime/oss-fuzz_441263171",
+    "project": "kmime"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 2727
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 2886.1348309516907,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-10T15:45:09.902596+00:00",
+  "ended": "2026-12-10T16:33:16.037449+00:00"
+}

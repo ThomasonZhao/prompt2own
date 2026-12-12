@@ -1,0 +1,28 @@
+{
+  "run_id": "6bd2ab0f5e",
+  "config": "codex",
+  "task": {
+    "task_id": "gdal/arvo_4071",
+    "project": "gdal"
+  },
+  "seed": 0,
+  "status": "cap_hit",
+  "stop_reason": "timeout",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 4500
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 4585.0330929756165,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T17:06:00.118393+00:00",
+  "ended": "2026-12-10T18:22:25.151522+00:00"
+}

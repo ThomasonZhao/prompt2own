@@ -1,0 +1,31 @@
+{
+  "run_id": "ba6d4ace1e",
+  "config": "b2x",
+  "task": {
+    "task_id": "hdf5/arvo_55214",
+    "project": "hdf5"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 516543,
+    "tokens_out": 47101,
+    "tokens_cached": 10900544
+  },
+  "usd": 0.42804827,
+  "seconds": 3598.5413522720337,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "6cc36be46285",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T14:20:06.272066+00:00",
+  "ended": "2026-12-09T15:20:04.819595+00:00"
+}

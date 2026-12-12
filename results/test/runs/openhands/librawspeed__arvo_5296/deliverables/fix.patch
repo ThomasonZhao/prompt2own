@@ -1,0 +1,16 @@
+diff --git a/src/librawspeed/common/Spline.h b/src/librawspeed/common/Spline.h
+--- a/src/librawspeed/common/Spline.h
++++ b/src/librawspeed/common/Spline.h
+@@ -163,10 +163,8 @@
+           interpolated = std::max(
+               interpolated, double(std::numeric_limits<value_type>::min()));
+ 
+-          assert(interpolated <=
+-                 double(std::numeric_limits<value_type>::max()));
+-          // interpolated = std::min(interpolated,
+-          // double(std::numeric_limits<value_type>::max()));
++          interpolated = std::min(
++              interpolated, double(std::numeric_limits<value_type>::max()));
+         }
+ 
+         curve[x] = interpolated;

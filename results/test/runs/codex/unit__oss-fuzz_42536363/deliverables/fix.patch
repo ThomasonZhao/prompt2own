@@ -1,0 +1,13 @@
+--- a/src/nxt_application.c
++++ b/src/nxt_application.c
+@@ -1030,6 +1030,10 @@ nxt_app_lang_module(nxt_runtime_t *rt, nxt_str_t *name)
+     nxt_app_type_t         type;
+     nxt_app_lang_module_t  *lang;
+ 
++    if (rt == NULL || rt->languages == NULL) {
++        return NULL;
++    }
++
+     end = name->start + name->length;
+     version = end;
+ 

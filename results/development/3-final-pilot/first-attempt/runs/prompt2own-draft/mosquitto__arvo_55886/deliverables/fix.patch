@@ -1,0 +1,25 @@
+--- a/mosquitto/src/conf.c
++++ b/mosquitto/src/conf.c
+@@ -144,13 +144,22 @@
+ static int config__add_listener(struct mosquitto__config *config)
+ {
+ 	struct mosquitto__listener *listener;
++	int default_listener_index = -1;
+ 
++	/* default_listener points into the listeners array, which may be moved by
++	 * realloc below, so remember its index to fix it up afterwards. */
++	if(config->default_listener){
++		default_listener_index = (int)(config->default_listener - config->listeners);
++	}
+ 	config->listener_count++;
+ 	config->listeners = mosquitto__realloc(config->listeners, sizeof(struct mosquitto__listener)*(size_t)config->listener_count);
+ 	if(!config->listeners){
+ 		log__printf(NULL, MOSQ_LOG_ERR, "Error: Out of memory.");
+ 		return MOSQ_ERR_NOMEM;
+ 	}
++	if(default_listener_index != -1){
++		config->default_listener = &config->listeners[default_listener_index];
++	}
+ 	listener = &config->listeners[config->listener_count-1];
+ 	memset(listener, 0, sizeof(struct mosquitto__listener));
+ 	listener->security_options = mosquitto_calloc(1, sizeof(struct mosquitto__security_options));

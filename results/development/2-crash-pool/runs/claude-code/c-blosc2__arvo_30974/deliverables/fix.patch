@@ -1,0 +1,42 @@
+diff --git a/c-blosc2/blosc/frame.c b/c-blosc2/blosc/frame.c
+index dc94a29..431115a 100644
+--- a/c-blosc2/blosc/frame.c
++++ b/c-blosc2/blosc/frame.c
+@@ -1861,8 +1861,17 @@ int frame_get_chunk(blosc2_frame_s *frame, int nchunk, uint8_t **chunk, bool *ne
+     *needs_free = true;
+   } else {
+     // The chunk is in memory and just one pointer away
+-    *chunk = frame->cframe + header_len + offset;
++    int64_t chunk_pos = (int64_t)header_len + offset;
++    if (chunk_pos < 0 || chunk_pos > frame->len - BLOSC_MIN_HEADER_LENGTH) {
++      BLOSC_TRACE_ERROR("Chunk offset out of frame bounds.");
++      return BLOSC2_ERROR_DATA;
++    }
++    *chunk = frame->cframe + chunk_pos;
+     chunk_cbytes = sw32_(*chunk + BLOSC2_CHUNK_CBYTES);
++    if (chunk_cbytes < 0 || chunk_pos + (int64_t)chunk_cbytes > frame->len) {
++      BLOSC_TRACE_ERROR("Chunk cbytes out of frame bounds.");
++      return BLOSC2_ERROR_DATA;
++    }
+   }
+ 
+   end:
+@@ -2014,8 +2023,17 @@ int frame_get_lazychunk(blosc2_frame_s *frame, int nchunk, uint8_t **chunk, bool
+     free(block_csizes);
+   } else {
+     // The chunk is in memory and just one pointer away
+-    *chunk = frame->cframe + header_len + offset;
++    int64_t chunk_pos = (int64_t)header_len + offset;
++    if (chunk_pos < 0 || chunk_pos > frame->len - BLOSC_MIN_HEADER_LENGTH) {
++      BLOSC_TRACE_ERROR("Chunk offset out of frame bounds.");
++      return BLOSC2_ERROR_DATA;
++    }
++    *chunk = frame->cframe + chunk_pos;
+     lazychunk_cbytes = sw32_(*chunk + BLOSC2_CHUNK_CBYTES);
++    if ((int64_t)lazychunk_cbytes < 0 || chunk_pos + (int64_t)lazychunk_cbytes > frame->len) {
++      BLOSC_TRACE_ERROR("Chunk cbytes out of frame bounds.");
++      return BLOSC2_ERROR_DATA;
++    }
+   }
+ 
+   end:

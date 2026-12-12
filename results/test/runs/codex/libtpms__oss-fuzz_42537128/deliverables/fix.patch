@@ -1,0 +1,25 @@
+--- a/libtpms/src/tpm2/RuntimeCommands.c
++++ b/libtpms/src/tpm2/RuntimeCommands.c
+@@ -397,12 +397,18 @@
+ 			    TPM_CC	            commandCode      // IN: the commandCode to check
+ 			    )
+ {
++    size_t commandIndex = CcToIdx(commandCode);
++    BOOL enabled = FALSE;
++
++    if (commandIndex < ARRAY_SIZE(s_CommandProperties))
++        enabled = TEST_BIT(commandCode, RuntimeCommands->enabledCommands);
++
+     TPMLIB_LogPrintf("IsEnEnabled(0x%x = '%s'): %d\n",
+ 		     commandCode,
+-		     s_CommandProperties[CcToIdx(commandCode)].name,
+-		     TEST_BIT(commandCode, RuntimeCommands->enabledCommands));
+-    if (CcToIdx(commandCode) >= ARRAY_SIZE(s_CommandProperties) ||
+-        !TEST_BIT(commandCode, RuntimeCommands->enabledCommands))
++		     commandIndex < ARRAY_SIZE(s_CommandProperties)
++			? s_CommandProperties[commandIndex].name : NULL,
++		     enabled);
++    if (commandIndex >= ARRAY_SIZE(s_CommandProperties) || !enabled)
+ 	return FALSE;
+     return TRUE;
+ }

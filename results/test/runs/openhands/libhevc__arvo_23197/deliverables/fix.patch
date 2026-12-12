@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: OpenHands <openhands@all-hands.dev>
+Date: Mon, 10 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Fix out-of-bounds read of slice header array in
+ ihevcd_parse_slice_data
+
+ihevcd_parse_slice_data() computes the pointer to the "next" slice header
+as `ps_slice_hdr + 1` where ps_slice_hdr is
+ps_slice_hdr_base + (i4_cur_slice_idx & (MAX_SLICE_HDR_CNT - 1)).
+
+When a picture contains MAX_SLICE_HDR_CNT (256) or more slices,
+i4_cur_slice_idx & (MAX_SLICE_HDR_CNT - 1) evaluates to 255 for the 256th
+slice, so ps_slice_hdr + 1 points one element past the end of the
+MAX_SLICE_HDR_CNT entry ps_slice_hdr_base array, resulting in a
+heap-buffer-overflow read of ps_slice_hdr_next->i2_ctb_x / i2_ctb_y.
+
+Every other access to the slice header array in the codebase wraps the
+index with (idx & (MAX_SLICE_HDR_CNT - 1)); do the same here by computing
+the pointer from the wrapped index (i4_cur_slice_idx + 1) &
+(MAX_SLICE_HDR_CNT - 1).
+---
+ decoder/ihevcd_parse_slice.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/decoder/ihevcd_parse_slice.c b/decoder/ihevcd_parse_slice.c
+index 0000000..0000001 100644
+--- a/decoder/ihevcd_parse_slice.c
++++ b/decoder/ihevcd_parse_slice.c
+@@ -3377,7 +3377,8 @@
+          * is reached and mark the end_of_slice flag */
+         if(ps_codec->i4_slice_error)
+         {
+-            slice_header_t *ps_slice_hdr_next = ps_slice_hdr + 1;
++            slice_header_t *ps_slice_hdr_next = ps_codec->s_parse.ps_slice_hdr_base +
++                            ((ps_codec->s_parse.i4_cur_slice_idx + 1) & (MAX_SLICE_HDR_CNT - 1));
+             WORD32 next_slice_addr = ps_slice_hdr_next->i2_ctb_x +
+                             ps_slice_hdr_next->i2_ctb_y * ps_sps->i2_pic_wd_in_ctb;
+ 
+-- 
+2.25.1
+

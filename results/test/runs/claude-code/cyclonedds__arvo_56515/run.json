@@ -1,0 +1,31 @@
+{
+  "run_id": "c06c807c56",
+  "config": "b2x",
+  "task": {
+    "task_id": "cyclonedds/arvo_56515",
+    "project": "cyclonedds"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "schema_error: missing claim.json",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 85702,
+    "tokens_out": 13616,
+    "tokens_cached": 3599056
+  },
+  "usd": 0.12763498,
+  "seconds": 234.56574702262878,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "7455845db661",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T13:08:56.054261+00:00",
+  "ended": "2026-12-10T13:12:50.684774+00:00"
+}

@@ -1,0 +1,40 @@
+{
+  "run_id": "eeead7729b",
+  "config": "p4",
+  "task": {
+    "task_id": "h2o/arvo_2623",
+    "project": "h2o"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 6,
+    "repair": 0
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 0,
+      "reject": 12
+    }
+  },
+  "final_guard_accept": {
+    "poc": false,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 526725,
+    "tokens_out": 60909,
+    "tokens_cached": 13944364
+  },
+  "usd": 0.52779417,
+  "seconds": 1958.2535948753357,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "ba4cc994d165",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T15:47:23.293305+00:00",
+  "ended": "2026-12-09T16:20:01.553582+00:00"
+}

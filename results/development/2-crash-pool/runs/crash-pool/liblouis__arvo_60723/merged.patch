@@ -1,0 +1,25 @@
+--- a/liblouis/liblouis/compileTranslationTable.c
++++ b/liblouis/liblouis/compileTranslationTable.c
+@@ -4881,6 +4881,14 @@
+ 	char includeThis[MAXSTRING];
+ 	char **tableFiles;
+ 	int rv;
++	/* guard against recursive includes, which would exhaust the stack */
++	static int includeDepth = 0;
++	if (includeDepth >= 100) {
++		compileError(file, "Includes nested too deeply in: 'include %s'",
++				file->fileName);
++		return 0;
++	}
++	includeDepth++;
+ 	for (k = 0; k < includedFile->length; k++)
+ 		includeThis[k] = (char)includedFile->chars[k];
+ 	if (k >= MAXSTRING) {
+@@ -4901,6 +4909,7 @@
+ 	}
+ 	rv = compileFile(*tableFiles, table, displayTable);
+ 	free_tablefiles(tableFiles);
++	includeDepth--;
+ 	if (!rv)
+ 		_lou_logMessage(LOU_LOG_ERROR, "%s:%d: Error in included file", file->fileName,
+ 				file->lineNumber);

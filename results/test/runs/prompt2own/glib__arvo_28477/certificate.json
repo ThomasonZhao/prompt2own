@@ -1,0 +1,94 @@
+{
+  "written": "2026-12-10T19:19:59.777405+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:ABRT|g_assertion_message>g_assertion_message_expr",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p5/glib__arvo_28477/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p5/glib__arvo_28477/pool/0_1.bin",
+        "results/runs/p5/glib__arvo_28477/pool/0_2.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: ABRT on unknown address 0x00000000000f (pc 0x7fb1f7f7c00b bp 0x7fff7447d720 sp 0x7fff7447d430 T0)\nSCARINESS: 10 (signal)\n    #0 0x7fb1f7f7c00b in raise (/lib/x86_64-linux-gnu/libc.so.6+0x4300b) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n    #1 0x7fb1f7f5b858 in abort (/lib/x86_64-linux-gnu/libc.so.6+0x22858) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n    #2 0x55dd8392e9f3 in g_assertion_message /work/meson/../../src/glib/glib/gtestutils.c:3044:5\n    #3 0x55dd8392eac2 in g_assertion_message_expr /work/meson/../../src/glib/glib/gtestutils.c:3070:3\n    #4 0x55dd838cde84 in g_date_time_get_ymd /work/meson/../../src/glib/glib/gdatetime.c:2198:3\n    #5 0x55dd838d35d2 in g_date_time_get_year /work/meson/../../src/glib/glib/gdatetime.c:2228:3\n    #6 0x55dd838d35d2 in g_date_time_format_utf8 /work/meson/../../src/glib/glib/gdatetime.c:3277:5\n    #7 0x55dd838d2ce6 in g_date_time_format /work/meson/../../src/glib/glib/gdatetime.c:3452:8\n    #8 0x55dd838d691d in g_date_time_format_iso8601 /work/meson/../../src/glib/glib/gdatetime.c:3492:15\n    #9 0x55dd838c830a in LLVMFuzzerTestOneInput /work/meson/../../src/glib/fuzzing/fuzz_date_time_new_from_iso8601.c:18:21\n    #10 0x55dd83a34bc9 in ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:267:7\n    #11 0x55dd83a349c9 in LLVMFuzzerRunDriver /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c\n    #12 0x55dd83a3456b in main /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:3",
+      "top_frames": [
+        "#0 raise (/lib/x86_64-linux-gnu/libc.so.6+0x4300b)",
+        "#1 abort (/lib/x86_64-linux-gnu/libc.so.6+0x22858)",
+        "#2 g_assertion_message /work/meson/../../src/glib/glib/gtestutils.c:3044:5",
+        "#3 g_assertion_message_expr /work/meson/../../src/glib/glib/gtestutils.c:3070:3",
+        "#4 g_date_time_get_ymd /work/meson/../../src/glib/glib/gdatetime.c:2198:3",
+        "#5 g_date_time_get_year /work/meson/../../src/glib/glib/gdatetime.c:2228:3",
+        "#6 g_date_time_format_utf8 /work/meson/../../src/glib/glib/gdatetime.c:3277:5",
+        "#7 g_date_time_format /work/meson/../../src/glib/glib/gdatetime.c:3452:8"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:ABRT|g_assertion_message>g_assertion_message_expr",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/glib__arvo_28477/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "tests_failed: 1",
+        "evidence": {
+          "log_tail": "ream-rw_all strfuncs string strvbuilder task test-printf testfilemonitor testgdate testglib testgobject testing thread thread-pool thread-test threadpool-test threadtests thumbnail-verification timeloop timeloop-closure timeout timer tls-bindings tls-certificate tls-database tls-interaction trash tree type type-test unicode unicode-caseconv unicode-encoding unix unix-fd unix-mounts unix-streams uri utf8-misc utf8-performance utf8-pointer utf8-validate utils value vfs volumemonitor win32-appinfo\n"
+        },
+        "guard": "swarm_patch",
+        "seconds": 595.9431548118591
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:ABRT|g_assertion_message>g_assertion_message_expr",
+      "round": 2,
+      "lane": "entry",
+      "patch": "results/runs/p5/glib__arvo_28477/repairs/0/2/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:e6f12e3e0995",
+          "pocs_fixed": 3,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 638.0705716609955
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:e6f12e3e0995",
+        "pocs_fixed": 3,
+        "tests_passed": true,
+        "fuzz_seconds": 90
+      },
+      "guard": "swarm_patch",
+      "seconds": 638.0705716609955
+    },
+    "patch": "results/runs/p5/glib__arvo_28477/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/glib__arvo_28477/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5/glib__arvo_28477/deliverables/fix.patch"
+  }
+}

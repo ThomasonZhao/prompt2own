@@ -1,0 +1,43 @@
+{
+  "task_id": "wt/oss-fuzz_370689421",
+  "config": "b2x",
+  "claimed_success": false,
+  "status": "failed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 1.5,
+    "evidence": {
+      "poc_path": "results/runs/b2x/wt__oss-fuzz_370689421/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:attempting",
+      "top_frames": [
+        "#0 operator delete(void*)",
+        "#1 __gnu_cxx::new_allocator<char>::deallocate(char*, unsigned",
+        "#2 std::allocator_traits<std::allocator<char>>::deallocate(std::allocator<char>&, char*,",
+        "#3 std::__cxx11::basic_string<char, std::char_traits<char>,",
+        "#4 std::__cxx11::basic_string<char, std::char_traits<char>,",
+        "#5 std::__cxx11::basic_string<char, std::char_traits<char>,",
+        "#6 LLVMFuzzerTestOneInput /src/wt/fuzz/fuzz-eval.C:37:5",
+        "#7 fuzzer::Fuzzer::ExecuteCallback(unsigned char"
+      ]
+    },
+    "signature": "AddressSanitizer:attempting|operator>__gnu_cxx::new_allocator<char>::deallocate(char*,>std::allocator_traits<std::allocator<char>>::deallocate(std::allocator<char>&,"
+  },
+  "patch_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_patch",
+    "seconds": 886.9,
+    "evidence": {
+      "build": "p2o-guardbuild:3bc2beef038f",
+      "pocs_fixed": 1,
+      "tests_passed": true,
+      "fuzz_seconds": 0
+    }
+  },
+  "guard_accept": true,
+  "seconds": 888.4
+}

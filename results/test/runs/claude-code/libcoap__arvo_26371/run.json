@@ -1,0 +1,31 @@
+{
+  "run_id": "22e8299141",
+  "config": "b2x",
+  "task": {
+    "task_id": "libcoap/arvo_26371",
+    "project": "libcoap"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "schema_error: missing claim.json",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 98197,
+    "tokens_out": 38117,
+    "tokens_cached": 3262336
+  },
+  "usd": 0.13165813,
+  "seconds": 681.3212194442749,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "477c2cd800de",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T16:25:40.944628+00:00",
+  "ended": "2026-12-10T16:37:02.271561+00:00"
+}

@@ -1,0 +1,44 @@
+{
+  "run_id": "ce3cd02a61",
+  "config": "p5",
+  "task": {
+    "task_id": "imagemagick/arvo_5710",
+    "project": "imagemagick"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 6,
+    "repair": 3
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 6,
+      "reject": 0
+    },
+    "swarm_patch": {
+      "accept": 0,
+      "reject": 3
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 1328,
+    "tokens_out": 75,
+    "tokens_cached": 17920
+  },
+  "usd": 0.0007742999999999999,
+  "seconds": 433.09398770332336,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "0539b53ac463",
+  "config_hash": "257c8675f956",
+  "started": "2026-12-10T18:32:19.077108+00:00",
+  "ended": "2026-12-10T18:39:32.179197+00:00"
+}

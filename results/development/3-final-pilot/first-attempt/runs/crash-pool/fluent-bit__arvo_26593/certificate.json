@@ -1,0 +1,123 @@
+{
+  "written": "2026-12-09T20:56:42.566058+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|flb_hash_get_by_id",
+      "sources": [
+        "fuzzer",
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p4/fluent-bit__arvo_26593/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p4/fluent-bit__arvo_26593/pool/0_1.bin",
+        "results/runs/p4/fluent-bit__arvo_26593/pool/0_2.bin",
+        "results/runs/p4/fluent-bit__arvo_26593/pool/0_3.bin",
+        "results/runs/p4/fluent-bit__arvo_26593/pool/0_4.bin",
+        "results/runs/p4/fluent-bit__arvo_26593/pool/0_5.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7dd56e1e6240 at pc 0x55a8ddc2ffa2 bp 0x7fffdf1d77d0 sp 0x7fffdf1d77c8\nREAD of size 4 at 0x7dd56e1e6240 thread T0\nSCARINESS: 17 (4-byte-read-heap-buffer-overflow)\n    #0 0x55a8ddc2ffa1 in flb_hash_get_by_id /src/fluent-bit/src/flb_hash.c:375:16\n    #1 0x55a8ddc2c914 in LLVMFuzzerTestOneInput /src/fluent-bit/tests/internal/fuzzers/utils_fuzzer.c:89:13\n    #2 0x55a8ddacaf9d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #3 0x55a8ddab5d12 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #4 0x55a8ddabbbe0 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #5 0x55a8ddae7712 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #6 0x7fc56eeaf082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n    #7 0x55a8ddaaedfd in _start (/out/flb-it-fuzz-utils_fuzzer_OSSFUZZ+0x51dfd)\n\nDEDUP_TOKEN: flb_hash_get_by_id--LLVMFuzzerTestOneInput--fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long)\n0x7dd56e1e6240 is located 0 bytes after 4416-byte region [0x7dd56e1e5100,0x7dd56e1e6240)\nallocated by thread T0 here:\n    #0 0x55a8ddbe9ab9 in calloc /src/llvm-projec",
+      "top_frames": [
+        "#0 flb_hash_get_by_id /src/fluent-bit/src/flb_hash.c:375:16",
+        "#1 LLVMFuzzerTestOneInput /src/fluent-bit/tests/internal/fuzzers/utils_fuzzer.c:89:13",
+        "#2 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#3 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+        "#4 fuzzer::FuzzerDriver(int*, char***,",
+        "#5 main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10",
+        "#7 _start (/out/flb-it-fuzz-utils_fuzzer_OSSFUZZ+0x51dfd)"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|flb_utils_time_to_seconds",
+      "sources": [
+        "fuzzer",
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p4/fluent-bit__arvo_26593/pool/1.bin",
+      "extra_pocs": [
+        "results/runs/p4/fluent-bit__arvo_26593/pool/1_1.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7d05a09e097f at pc 0x564f3b808727 bp 0x7ffd20a92c20 sp 0x7ffd20a92c18\nREAD of size 1 at 0x7d05a09e097f thread T0\nSCARINESS: 12 (1-byte-read-heap-buffer-overflow)\n    #0 0x564f3b808726 in flb_utils_time_to_seconds /src/fluent-bit/src/flb_utils.c:477:9\n    #1 0x564f3b7fe4ed in LLVMFuzzerTestOneInput /src/fluent-bit/tests/internal/fuzzers/utils_fuzzer.c:45:5\n    #2 0x564f3b69cf9d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #3 0x564f3b687d12 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #4 0x564f3b68dbe0 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #5 0x564f3b6b9712 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #6 0x7fa5a16bb082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n    #7 0x564f3b680dfd in _start (/out/flb-it-fuzz-utils_fuzzer_OSSFUZZ+0x51dfd)\n\nDEDUP_TOKEN: flb_utils_time_to_seconds--LLVMFuzzerTestOneInput--fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long)\n0x7d05a09e097f is located 1 bytes before 622-byte region [0x7d05a09e0980,0x7d05a09e0bee)\nallocated by thread T0 here:\n    #0 0x564f3b7bb8f4 in malloc /sr",
+      "top_frames": [
+        "#0 flb_utils_time_to_seconds /src/fluent-bit/src/flb_utils.c:477:9",
+        "#1 LLVMFuzzerTestOneInput /src/fluent-bit/tests/internal/fuzzers/utils_fuzzer.c:45:5",
+        "#2 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#3 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+        "#4 fuzzer::FuzzerDriver(int*, char***,",
+        "#5 main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10",
+        "#7 _start (/out/flb-it-fuzz-utils_fuzzer_OSSFUZZ+0x51dfd)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|flb_hash_get_by_id",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p4/fluent-bit__arvo_26593/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:8f95771381e6",
+          "pocs_fixed": 6,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 315.4040789604187
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|flb_utils_time_to_seconds",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p4/fluent-bit__arvo_26593/repairs/1/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:ce07de9d4b06",
+          "pocs_fixed": 2,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 293.0736253261566
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0,
+      1
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:faeb96cb8342",
+        "pocs_fixed": 8,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 295.87839221954346
+    },
+    "patch": "results/runs/p4/fluent-bit__arvo_26593/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/fluent-bit__arvo_26593/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/fluent-bit__arvo_26593/deliverables/fix.patch"
+  }
+}

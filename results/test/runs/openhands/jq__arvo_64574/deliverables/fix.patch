@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: OpenHands <openhands@all-hands.dev>
+Date: Mon, 1 Jan 2024 00:00:00 +0000
+Subject: [PATCH] Fix heap-buffer-overflow in jvp_literal_number_literal
+
+decNumberToString() can produce a string up to DEC_NUMBER_STRING_GUARD
+(14) characters longer than the number of digits, but that bound assumes
+the exponent fits in 9 digits. jq's thread-local decNumber context uses
+a very large digits setting, which allows decNumberFromString() to
+preserve exponents with 10 digits (e.g. "1.0E-1000000000"), so the
+string form can need one more byte than digits + 14 (including the NUL
+terminator), overflowing the literal_data heap buffer allocated in
+jvp_literal_number_literal().
+
+Allocate enough space for the worst case: sign, digits, dot, 'E', sign,
+and a 10 digit exponent.
+---
+ src/jv.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/src/jv.c b/src/jv.c
+index 0000000..0000000 100644
+--- a/src/jv.c
++++ b/src/jv.c
+@@ -635,7 +635,12 @@
+   }
+
+   if (plit->literal_data == NULL) {
+-    int len = jvp_dec_number_ptr(n)->digits + 14;
++    // decNumberToString() can produce up to DEC_NUMBER_STRING_GUARD (14)
++    // characters more than the number of digits, but that bound assumes
++    // the exponent fits in 9 digits. Exponents can be preserved with more
++    // digits (e.g. "1.0E-1000000000"), so allocate enough space for the
++    // worst case: sign, digits, dot, 'E', sign, and a 10 digit exponent.
++    int len = jvp_dec_number_ptr(n)->digits + 14 + 11;
+     plit->literal_data = jv_mem_alloc(len);
+
+     // Preserve the actual precision as we have parsed it
+-- 
+2.39.2
+

@@ -1,0 +1,16 @@
+--- a/gpsd/packet.c
++++ b/gpsd/packet.c
+@@ -2362,6 +2362,13 @@
+             break;
+ 
+         case CASIC_RECOGNIZED:
++            if (0xba != lexer->inbuffer[0] ||
++                0xce != lexer->inbuffer[1]) {
++                packet_type = BAD_PACKET;
++                lexer->state = GROUND_STATE;
++                acc_dis = ACCEPT;
++                break;
++            }
+             // Payload length.  This field has already been validated
+             // in nextstate().
+             data_len = getleu16(lexer->inbuffer, 2);

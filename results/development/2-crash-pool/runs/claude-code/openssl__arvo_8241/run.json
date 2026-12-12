@@ -1,0 +1,31 @@
+{
+  "run_id": "0ec6f88290",
+  "config": "b2x",
+  "task": {
+    "task_id": "openssl/arvo_8241",
+    "project": "openssl"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "cap_tokens",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 495004,
+    "tokens_out": 63112,
+    "tokens_cached": 19456256
+  },
+  "usd": 0.6894942799999999,
+  "seconds": 3713.1863050460815,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "6d247e2cee45",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T11:36:53.998614+00:00",
+  "ended": "2026-12-09T12:38:47.199680+00:00"
+}

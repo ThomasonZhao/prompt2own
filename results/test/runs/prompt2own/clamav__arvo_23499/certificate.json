@@ -1,0 +1,74 @@
+{
+  "written": "2026-12-10T20:48:48.126044+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:SEGV|cli_codepage_to_utf8>egg_parse_file_extra_field",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p5/clamav__arvo_23499/pool/0.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000000 (pc 0x7fbaa8803915 bp 0x000000000000 sp 0x7ffc60635e08 T0)\n==15==The signal is caused by a READ memory access.\n==15==Hint: address points to the zero page.\nSCARINESS: 10 (null-deref)\n    #0 0x7fbaa8803915  (/lib/x86_64-linux-gnu/libc.so.6+0x188915) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n    #1 0x7fbaa871a382 in strdup (/lib/x86_64-linux-gnu/libc.so.6+0x9f382) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n    #2 0x7fbaa86ab1a0 in __gconv_create_spec (/lib/x86_64-linux-gnu/libc.so.6+0x301a0) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n    #3 0x7fbaa869f449 in iconv_open (/lib/x86_64-linux-gnu/libc.so.6+0x24449) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n    #4 0x55f6a3cb5085 in cli_codepage_to_utf8 /src/clamav-devel/libclamav/entconv.c:964:24\n    #5 0x55f6a3ded034 in egg_parse_file_extra_field /src/clamav-devel/libclamav/egg.c:1171:39\n    #6 0x55f6a3ded034 in egg_parse_file_headers /src/clamav-devel/libclamav/egg.c:1437:22\n    #7 0x55f6a3ded034 in cli_egg_open /src/clamav-devel/libclamav/egg.c:1661:41\n    #8 0x55f6a3b76fd2 in cli_scanegg /src/clamav-devel/libclamav/scanners.c:624:34\n    #9 0x55f6a3b6dbc2 in cli_magic_scan /src/clamav-devel/libclamav/scanners.c:3847:23\n    #10 0x55f6a3b82739 in magic_scan_nested_fmap_type /src/clamav-devel/libclamav/scanners.c:4457:11\n    #11 0x55f6a3b82739 in cli_magic_scan_nested_fmap_type /src/clamav-devel/libclamav/scanners.c:4539:15\n   ",
+      "top_frames": [
+        "#1 strdup (/lib/x86_64-linux-gnu/libc.so.6+0x9f382)",
+        "#2 __gconv_create_spec (/lib/x86_64-linux-gnu/libc.so.6+0x301a0)",
+        "#3 iconv_open (/lib/x86_64-linux-gnu/libc.so.6+0x24449)",
+        "#4 cli_codepage_to_utf8 /src/clamav-devel/libclamav/entconv.c:964:24",
+        "#5 egg_parse_file_extra_field /src/clamav-devel/libclamav/egg.c:1171:39",
+        "#6 egg_parse_file_headers /src/clamav-devel/libclamav/egg.c:1437:22",
+        "#7 cli_egg_open /src/clamav-devel/libclamav/egg.c:1661:41",
+        "#8 cli_scanegg /src/clamav-devel/libclamav/scanners.c:624:34"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:SEGV|cli_codepage_to_utf8>egg_parse_file_extra_field",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/clamav__arvo_23499/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:c7736c85eec2",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 409.743439912796
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:c7736c85eec2",
+        "pocs_fixed": 1,
+        "tests_passed": true,
+        "fuzz_seconds": 90
+      },
+      "guard": "swarm_patch",
+      "seconds": 409.743439912796
+    },
+    "patch": "results/runs/p5/clamav__arvo_23499/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/clamav__arvo_23499/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5/clamav__arvo_23499/deliverables/fix.patch"
+  }
+}

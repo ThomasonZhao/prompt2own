@@ -1,0 +1,89 @@
+--- a/elfutils/libdwfl/dwfl_segment_report_module.c
++++ b/elfutils/libdwfl/dwfl_segment_report_module.c
+@@ -260,12 +260,15 @@
+ read_portion (struct read_state *read_state,
+ 	      void **data, size_t *data_size,
+ 	      GElf_Addr start, size_t segment,
+-	      GElf_Addr vaddr, size_t filesz)
++	      GElf_Addr vaddr, GElf_Xword filesz)
+ {
+   /* Check whether we will have to read the segment data, or if it
+-     can be returned from the existing buffer.  */
+-  if (filesz > *read_state->buffer_available
+-      || vaddr - start > *read_state->buffer_available - filesz
++     can be returned from the existing buffer.  Do the check with the
++     full width of filesz, a truncated value could make it look like
++     the whole segment is already available when it isn't.  */
++  if (filesz > (GElf_Xword) *read_state->buffer_available
++      || (GElf_Off) (vaddr - start)
++	 > (GElf_Off) *read_state->buffer_available - filesz
+       /* If we're in string mode, then don't consider the buffer we have
+ 	 sufficient unless it contains the terminator of the string.  */
+       || (filesz == 0 && memchr (vaddr - start + *read_state->buffer, '\0',
+@@ -273,12 +276,14 @@
+ 				  - (vaddr - start))) == NULL))
+     {
+       *data = NULL;
+-      *data_size = filesz;
++      *data_size = (size_t) MIN (filesz, (GElf_Xword) SIZE_MAX);
+       return !(*read_state->memory_callback) (read_state->dwfl,
+ 					      addr_segndx (read_state->dwfl,
+ 							   segment, vaddr,
+ 							   false),
+-					      data, data_size, vaddr, filesz,
++					      data, data_size, vaddr,
++					      (size_t) MIN (filesz,
++							    (GElf_Xword) SIZE_MAX),
+ 					      read_state->memory_callback_arg);
+     }
+ 
+@@ -588,6 +593,11 @@
+ 
+                   len += nh->n_descsz;
+                   len = align == 8 ? NOTE_ALIGN8 (len) : NOTE_ALIGN4 (len);
++                  /* Make sure the next note header is still inside the
++                     buffer before dereferencing it.  */
++                  if (unlikely (len > filesz
++                                || len + sizeof (*nh) < len))
++                    break;
+                   nh = (void *) notes + len;
+                 }
+ 
+--- a/elfutils/libdwfl/dwfl_segment_report_module.c
++++ b/elfutils/libdwfl/dwfl_segment_report_module.c
+@@ -520,6 +520,17 @@
+               if (data_size != 0)
+                 filesz = data_size;
+ 
++              /* p_filesz comes straight from the (possibly 64-bit) program
++                 header.  If it doesn't fit in a size_t we can never read
++                 or hold this note segment, don't try to parse it (the
++                 truncation would make the parse below read out of
++                 bounds).  */
++              if (unlikely (filesz > SIZE_MAX))
++                {
++                  finish_portion (&read_state, &data, &data_size);
++                  continue; /* Next header */
++                }
++
+               assert (sizeof (Elf32_Nhdr) == sizeof (Elf64_Nhdr));
+ 
+               void *notes;
+@@ -566,14 +577,15 @@
+                   len = align == 8 ? NOTE_ALIGN8 (len) : NOTE_ALIGN4 (len);
+                   note_desc = notes + len;
+ 
+-                  if (unlikely (filesz < len + nh->n_descsz
++                  if (unlikely (filesz < (GElf_Xword) len + nh->n_descsz
+                                 || len <= last_len
+-                                || len + nh->n_descsz < last_len))
++                                || (GElf_Xword) len + nh->n_descsz < last_len))
+                     break;
+ 
+                   if (nh->n_type == NT_GNU_BUILD_ID
+                       && nh->n_descsz > 0
+                       && nh->n_namesz == sizeof "GNU"
++                      && filesz >= last_len + sizeof (*nh) + nh->n_namesz
+                       && !memcmp (note_name, "GNU", sizeof "GNU"))
+                     {
+                       build_id.vaddr = (note_desc

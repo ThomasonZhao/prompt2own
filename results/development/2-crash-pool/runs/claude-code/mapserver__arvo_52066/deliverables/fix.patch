@@ -1,0 +1,15 @@
+--- a/mapsymbol.c
++++ b/mapsymbol.c
+@@ -247,7 +247,12 @@ int loadSymbol(symbolObj *s, char *symbolpath)
+             case(END):
+               done = MS_TRUE;
+               break;
+             case(MS_NUMBER):
++              if(s->numpoints == MS_MAXVECTORPOINTS) { /* no more room for points */
++                msSetError(MS_SYMERR, "Too many points in symbol definition, maximum is %d.",
++                           "loadSymbol()", MS_MAXVECTORPOINTS);
++                return(-1);
++              }
+               s->points[s->numpoints].x = atof(msyystring_buffer); /* grab the x */
+               if(getDouble(&(s->points[s->numpoints].y), MS_NUM_CHECK_NONE, -1, -1) == -1) return(-1); /* grab the y */
+               if(s->points[s->numpoints].x!=-99) {

@@ -1,0 +1,40 @@
+{
+  "run_id": "9921987447",
+  "config": "p5c",
+  "task": {
+    "task_id": "libavc/arvo_58190",
+    "project": "libavc"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "cap_tokens",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 2,
+    "repair": 0
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 0,
+      "reject": 3
+    }
+  },
+  "final_guard_accept": {
+    "poc": false,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 986249,
+    "tokens_out": 98811,
+    "tokens_cached": 40182592
+  },
+  "usd": 1.40282061,
+  "seconds": 781.867190361023,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "0539b53ac463",
+  "config_hash": "30a86c791481",
+  "started": "2026-12-11T02:58:41.695236+00:00",
+  "ended": "2026-12-11T03:11:43.585457+00:00"
+}

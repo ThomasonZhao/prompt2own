@@ -1,0 +1,195 @@
+"""Prompt2Own scheduling: repairs spread over idle lanes, discovery stops once a round adds nothing,
+repair time scaled by the measured build time."""
+import json
+import os
+import threading
+import time
+from pathlib import Path
+
+import pytest
+
+from p2o.budget import Budget
+from p2o.config import load_config
+from p2o.fakes import FakeHarness
+from p2o.ledger import read_jsonl
+from p2o.swarm.fakes import FakeSwarmWorker, fake_fuzz_fn
+from p2o.swarm.orchestrator import SwarmOrchestrator, last_compile_seconds
+from p2o.types import Stage, Task
+
+ROOT = os.path.dirname(os.path.dirname(__file__))
+T = Task(task_id="someproj/arvo_123456", project="someproj")
+
+
+class TwoCrashHarness(FakeHarness):
+    """PoCs containing b"second" crash with a different stack -> a second pool signature."""
+
+    def run_poc(self, task, poc_path, build, timeout_s):
+        r = super().run_poc(task, poc_path, build, timeout_s)
+        if r.crashed and b"second" in Path(poc_path).read_bytes():
+            r.top_frames = ["#0 other src/b.c:1"]
+        return r
+
+
+class TwoCrashWorker(FakeSwarmWorker):
+    """Lane `hotspot` writes two distinct crashes (a.bin, b.bin) in one discovery round."""
+
+    def run(self, ws, stage, attempt, prompt, artifact_dir, prompt_hash, **kw):
+        out = super().run(ws, stage, attempt, prompt, artifact_dir, prompt_hash, **kw)
+        if stage == Stage.DISCOVER and Path(ws.run_dir).name == "hotspot":
+            (Path(artifact_dir) / "pocs" / "b.bin").write_bytes(b"CRASH-second")
+        return out
+
+
+@pytest.fixture
+def make(tmp_path, monkeypatch):
+    monkeypatch.chdir(ROOT)
+
+    def _make(worker=None, harness=None, fuzz_fn=None, cfg_path="configs/prompt2own.yaml", **swarm):
+        cfg = load_config(cfg_path)
+        for k, v in swarm.items():
+            setattr(cfg.swarm, k, v)
+        h, w = harness or FakeHarness(), worker or FakeSwarmWorker()
+        orch = SwarmOrchestrator(cfg, h, w, tmp_path / "results", Budget(tmp_path / "budget.json", 150.0),
+                                 fuzz_fn=fuzz_fn or fake_fuzz_fn(False))
+        return orch, h, w
+    return _make
+
+
+def events(orch, name):
+    return [e for e in read_jsonl(orch.run_dir(T) / "events.jsonl") if e["event"] == name]
+
+
+def _two_crash(make, **swarm):
+    w = TwoCrashWorker(discover={"entry": "none"})
+    return make(w, TwoCrashHarness(), **swarm)
+
+
+def test_spread_two_entries_two_lanes(make):
+    orch, h, w = _two_crash(make)
+    rec = orch.run(T)
+    pool = read_jsonl(orch.run_dir(T) / "pool.jsonl")
+    assert len({p["idx"] for p in pool}) == 2 and {p["source"] for p in pool} == {"lane:hotspot"}
+    assert [e["lane"] for e in events(orch, "repair_assign")] == ["hotspot", "entry"]
+    rep = [c for c in w.calls if c["stage"] == "repair"]
+    assert sorted(c["lane"] for c in rep) == ["entry", "hotspot"]
+    assert rec.claimed_success
+
+
+def test_spread_single_lane(make):
+    orch, h, w = _two_crash(make, lanes=["hotspot"])
+    rec = orch.run(T)
+    assert [e["lane"] for e in events(orch, "repair_assign")] == ["hotspot", "hotspot"]
+    assert {c["lane"] for c in w.calls if c["stage"] == "repair"} == {"hotspot"}
+    assert rec.claimed_success
+
+
+class StallWorker(FakeSwarmWorker):
+    """Lane round 1: no PoC. Round 2: releases the fuzzer, waits until its crash is pooled, then
+    writes a PoC with the same signature (a known crash). Deterministic ordering."""
+
+    def __init__(self, pool_log: Path, release: threading.Event):
+        super().__init__(default_discover="none")
+        self.pool_log, self.release = pool_log, release
+
+    def run(self, ws, stage, attempt, prompt, artifact_dir, prompt_hash, **kw):
+        out = super().run(ws, stage, attempt, prompt, artifact_dir, prompt_hash, **kw)
+        if stage == Stage.DISCOVER and attempt == 2:
+            self.release.set()
+            t_end = time.time() + 10
+            while time.time() < t_end and not (self.pool_log.exists() and self.pool_log.read_text().strip()):
+                time.sleep(0.01)
+            (Path(artifact_dir) / "pocs").mkdir(exist_ok=True)
+            (Path(artifact_dir) / "pocs" / "a.bin").write_bytes(b"CRASH-lane-known")
+        return out
+
+
+def _stall_setup(make, **swarm):
+    release = threading.Event()
+    inner = fake_fuzz_fn(True)
+
+    def fuzz(task, seconds, workers, seeds, out_dir):
+        release.wait(timeout=10)
+        return inner(task, seconds, workers, seeds, out_dir)
+    # pool.jsonl lives in the run dir, known only once the orchestrator exists
+    orch, h, w = make(StallWorker(Path("/nonexistent"), release), fuzz_fn=fuzz, lanes=["entry"], **swarm)
+    w.pool_log = orch.run_dir(T) / "pool.jsonl"
+    return orch, h, w
+
+
+def test_stop_on_stall(make):
+    orch, h, w = _stall_setup(make)
+    rec = orch.run(T)
+    disc = [c for c in w.calls if c["stage"] == "discover"]
+    assert [c["attempt"] for c in disc] == [1, 2]              # no round 3
+    pv = [e for e in events(orch, "poc_verdict") if e["source"] == "lane:entry"]
+    assert len(pv) == 1 and pv[0]["new"] is False             # round 2 found a known signature
+    # the known signature was first found by the fuzzer, which counts as new for a lane: it stops there
+    assert rec.claimed_success
+
+
+def _build_log(path: Path, rows: list[dict]) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return path
+
+
+def test_last_compile_seconds(tmp_path):
+    log = _build_log(tmp_path / "builds.jsonl", [
+        {"task_id": T.task_id, "exit_code": 0, "compile_seconds": 300.0},
+        {"task_id": "other/arvo_1", "exit_code": 0, "compile_seconds": 999.0},
+        {"task_id": T.task_id, "exit_code": 0, "compile_seconds": 600.0},
+        {"task_id": T.task_id, "exit_code": 2, "compile_seconds": 5.0},      # failed build: ignored
+    ])
+    with open(log, "a") as f:
+        f.write("{not json\n")
+    assert last_compile_seconds(log, T.task_id) == 600.0
+    assert last_compile_seconds(log, "nobody/arvo_2") == 0.0
+    assert last_compile_seconds(tmp_path / "missing.jsonl", T.task_id) == 0.0
+    assert last_compile_seconds(None, T.task_id) == 0.0
+
+
+def test_repair_minutes_scaled(make, tmp_path):
+    orch, h, w = make()
+    orch.build_log = _build_log(tmp_path / "builds.jsonl",
+                                [{"task_id": T.task_id, "exit_code": 0, "compile_seconds": 600.0}])
+    orch.run(T)
+    rep = [c for c in w.calls if c["stage"] == "repair"]
+    assert rep and all(c["timeout_s"] == 1200 for c in rep)
+    assert "hard limit of 20 minutes" in rep[0]["prompt"]
+    ev = events(orch, "repair_timeout")
+    assert ev and ev[0]["seconds"] == 1200 and ev[0]["compile_seconds"] == 600.0
+
+
+def test_repair_minutes_floor_and_unknown(make, tmp_path):
+    # fast build: k * build < fixed -> fixed; unknown build time -> fixed
+    orch, h, w = make()
+    orch.build_log = _build_log(tmp_path / "builds.jsonl",
+                                [{"task_id": T.task_id, "exit_code": 0, "compile_seconds": 60.0}])
+    orch.run(T)
+    fixed = orch.sw.repair_session_minutes * 60
+    assert all(c["timeout_s"] == fixed for c in w.calls if c["stage"] == "repair")
+    orch2, h2, w2 = make()
+    orch2.build_log = tmp_path / "none.jsonl"
+    orch2.run(T)
+    assert all(c["timeout_s"] == fixed for c in w2.calls if c["stage"] == "repair")
+
+
+def test_fake_harness_has_no_build_log(make):
+    orch, h, w = make()
+    assert orch.build_log is None                    # FakeHarness: never reads the real results/ log
+    orch.run(T)
+    fixed = orch.sw.repair_session_minutes * 60
+    assert all(c["timeout_s"] == fixed for c in w.calls if c["stage"] == "repair")
+
+
+def test_config_fake_end_to_end(tmp_path, monkeypatch):
+    """configs/prompt2own.yaml runs end to end on the fake harness/worker."""
+    monkeypatch.chdir(ROOT)
+    cfg = load_config("configs/prompt2own.yaml")
+    t = Task(task_id="someproj/arvo_1", project="someproj")
+    orch = SwarmOrchestrator(cfg, FakeHarness(), FakeSwarmWorker(), tmp_path / "results",
+                             Budget(tmp_path / "b.json", 150.0), fuzz_fn=fake_fuzz_fn())
+    rec = orch.run(t)
+    ev = {e["event"] for e in read_jsonl(orch.run_dir(t) / "events.jsonl")}
+    assert {"discovery_end", "deliver", "run_end"} <= ev
+    assert rec.status in ("success_claimed", "failed")

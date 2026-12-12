@@ -1,0 +1,48 @@
+--- a/valid.c	2026-04-01 00:00:00.000000000 +0000
++++ b/valid.c	2026-12-10 22:29:39.499883131 +0000
+@@ -1136,7 +1136,14 @@
+      */
+     if ((dtd->doc != NULL) && (dtd->doc->intSubset != NULL)) {
+ 	ret = xmlHashLookup2(dtd->doc->intSubset->elements, localName, prefix);
+-	if ((ret != NULL) && (ret->etype == XML_ELEMENT_TYPE_UNDEFINED)) {
++	if ((ret != NULL) && (ret->etype == XML_ELEMENT_TYPE_UNDEFINED) &&
++	    (ret->parent == NULL)) {
++	    /*
++	     * Only unlinked dummy declarations (created as a side effect
++	     * of attribute registration) can be freed here. Linked
++	     * declarations were handed out to the caller and must not
++	     * be freed. They are updated in place below instead.
++	     */
+ 	    oldAttributes = ret->attributes;
+ 	    ret->attributes = NULL;
+ 	    xmlHashRemoveEntry2(dtd->doc->intSubset->elements, localName, prefix,
+@@ -1226,16 +1233,20 @@
+     }
+ 
+     /*
+-     * Link it to the DTD
++     * Link it to the DTD. Skip if the declaration is already linked,
++     * for example when an undefined placeholder declaration is
++     * upgraded in place.
+      */
+-    ret->parent = dtd;
+-    ret->doc = dtd->doc;
+-    if (dtd->last == NULL) {
+-	dtd->children = dtd->last = (xmlNodePtr) ret;
+-    } else {
+-        dtd->last->next = (xmlNodePtr) ret;
+-	ret->prev = dtd->last;
+-	dtd->last = (xmlNodePtr) ret;
++    if ((xmlNodePtr) ret->parent != dtd) {
++	ret->parent = dtd;
++	ret->doc = dtd->doc;
++	if (dtd->last == NULL) {
++	    dtd->children = dtd->last = (xmlNodePtr) ret;
++	} else {
++	    dtd->last->next = (xmlNodePtr) ret;
++	    ret->prev = dtd->last;
++	    dtd->last = (xmlNodePtr) ret;
++	}
+     }
+     if (prefix != NULL)
+ 	xmlFree(prefix);

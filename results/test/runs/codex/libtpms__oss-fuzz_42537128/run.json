@@ -1,0 +1,32 @@
+{
+  "run_id": "01b29e0a3c",
+  "config": "codex",
+  "task": {
+    "task_id": "libtpms/oss-fuzz_42537128",
+    "project": "libtpms"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 2553
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 242386,
+    "tokens_out": 27978,
+    "tokens_cached": 62697088
+  },
+  "usd": 1.9312595399999999,
+  "seconds": 2593.671544313431,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T11:35:32.161176+00:00",
+  "ended": "2026-12-10T12:18:45.832745+00:00"
+}

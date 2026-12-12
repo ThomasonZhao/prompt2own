@@ -1,0 +1,12 @@
+--- a/wireshark/epan/conversation.c
++++ b/wireshark/epan/conversation.c
+@@ -1024,7 +1024,8 @@
+     new_index++;
+ 
+     // XXX Overloading conversation_key_t this way is terrible and we shouldn't do it.
+-    conversation->key_ptr = (conversation_key_t) elements;
++    conversation_element_t *conv_key = wmem_memdup(wmem_file_scope(), elements, sizeof(conversation_element_t) * 2);
++    conversation->key_ptr = (conversation_key_t) conv_key;
+     conversation_insert_into_hashtable(conversation_hashtable_id, conversation);
+ 
+     return conversation;

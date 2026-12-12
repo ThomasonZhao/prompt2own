@@ -1,0 +1,31 @@
+{
+  "run_id": "66b5a7b884",
+  "config": "b2x",
+  "task": {
+    "task_id": "libxslt/arvo_57061",
+    "project": "libxslt"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "schema_error: missing claim.json",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 100810,
+    "tokens_out": 15940,
+    "tokens_cached": 2726976
+  },
+  "usd": 0.10490078,
+  "seconds": 1312.4524066448212,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "54dc940663f2",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T19:53:38.247836+00:00",
+  "ended": "2026-12-10T20:15:30.723546+00:00"
+}

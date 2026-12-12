@@ -1,0 +1,21 @@
+--- a/src/pdu.c
++++ b/src/pdu.c
+@@ -702,9 +702,17 @@
+     coap_opt_t *opt = pdu->token + pdu->token_length;
+     size_t length = pdu->used_size - pdu->token_length;
+     uint32_t len;
++    coap_option_t option;
+ 
+     while (length > 0 && *opt != COAP_PAYLOAD_START) {
+-      len = coap_opt_length(opt);
++      /* coap_opt_length() can read past the end of the PDU buffer for
++       * truncated option headers, so determine the option length using
++       * the bounds-checked coap_opt_parse() instead. */
++      if (coap_opt_parse(opt, length, &option) == 0) {
++        coap_log(LOG_DEBUG, "coap_pdu_parse: missing payload start code\n");
++        return 0;
++      }
++      len = option.length;
+       if ( !next_option_safe( &opt, &length, &pdu->max_opt ) ) {
+         coap_log(LOG_DEBUG, "coap_pdu_parse: missing payload start code\n");
+         return 0;

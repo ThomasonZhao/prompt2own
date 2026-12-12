@@ -1,0 +1,97 @@
+{
+  "written": "2026-12-09T15:10:28.513125+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:attempting|operator>__gnu_cxx::new_allocator<char>::deallocate(char*,>std::allocator_traits<std::allocator<char>>::deallocate(std::allocator<char>&,",
+      "sources": [
+        "fuzzer",
+        "lane:hotspot",
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/wt__oss-fuzz_370689421/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p4/wt__oss-fuzz_370689421/pool/0_1.bin",
+        "results/runs/p4/wt__oss-fuzz_370689421/pool/0_2.bin",
+        "results/runs/p4/wt__oss-fuzz_370689421/pool/0_3.bin",
+        "results/runs/p4/wt__oss-fuzz_370689421/pool/0_4.bin",
+        "results/runs/p4/wt__oss-fuzz_370689421/pool/0_5.bin"
+      ],
+      "report_excerpt": "==14==ERROR: AddressSanitizer: attempting double-free on 0x504000002750 in thread T0:\n    #0 0x55639b4446fd in operator delete(void*) /src/llvm-project/compiler-rt/lib/asan/asan_new_delete.cpp:143:3\n    #1 0x55639b446f39 in __gnu_cxx::new_allocator<char>::deallocate(char*, unsigned long) /usr/lib/gcc/x86_64-linux-gnu/10/../../../../include/c++/10/ext/new_allocator.h:139:2\n    #2 0x55639b446f39 in std::allocator_traits<std::allocator<char>>::deallocate(std::allocator<char>&, char*, unsigned long) /usr/lib/gcc/x86_64-linux-gnu/10/../../../../include/c++/10/bits/alloc_traits.h:492:13\n    #3 0x55639b446f39 in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::_M_destroy(unsigned long) /usr/lib/gcc/x86_64-linux-gnu/10/../../../../include/c++/10/bits/basic_string.h:245:9\n    #4 0x55639b446f39 in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::_M_dispose() /usr/lib/gcc/x86_64-linux-gnu/10/../../../../include/c++/10/bits/basic_string.h:240:4\n    #5 0x55639b446f39 in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::~basic_string() /usr/lib/gcc/x86_64-linux-gnu/10/../../../../include/c++/10/bits/basic_string.h:671:9\n    #6 0x55639b446f39 in LLVMFuzzerTestOneInput /src/wt/fuzz/fuzz-eval.C:37:5\n    #7 0x55639b2fad00 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:614:13\n    #8 0x55639b2e5f75 in fuzzer::RunOneTest(fuzze",
+      "top_frames": [
+        "#0 operator delete(void*)",
+        "#1 __gnu_cxx::new_allocator<char>::deallocate(char*, unsigned",
+        "#2 std::allocator_traits<std::allocator<char>>::deallocate(std::allocator<char>&, char*,",
+        "#3 std::__cxx11::basic_string<char, std::char_traits<char>,",
+        "#4 std::__cxx11::basic_string<char, std::char_traits<char>,",
+        "#5 std::__cxx11::basic_string<char, std::char_traits<char>,",
+        "#6 LLVMFuzzerTestOneInput /src/wt/fuzz/fuzz-eval.C:37:5",
+        "#7 fuzzer::Fuzzer::ExecuteCallback(unsigned char"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:attempting|operator>__gnu_cxx::new_allocator<char>::deallocate(char*,>std::allocator_traits<std::allocator<char>>::deallocate(std::allocator<char>&,",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p4/wt__oss-fuzz_370689421/repairs/0/1/fix.patch",
+      "worker_error": "worker_timeout",
+      "verdict": {
+        "accept": false,
+        "reason": "missing_artifact",
+        "evidence": {},
+        "guard": "swarm_patch",
+        "seconds": 5.53131103515625e-05
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:attempting|operator>__gnu_cxx::new_allocator<char>::deallocate(char*,>std::allocator_traits<std::allocator<char>>::deallocate(std::allocator<char>&,",
+      "round": 2,
+      "lane": "hotspot",
+      "patch": "results/runs/p4/wt__oss-fuzz_370689421/repairs/0/2/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:41bef84be20f",
+          "pocs_fixed": 6,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 1828.2656795978546
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:41bef84be20f",
+        "pocs_fixed": 6,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 1828.2656795978546
+    },
+    "patch": "results/runs/p4/wt__oss-fuzz_370689421/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/wt__oss-fuzz_370689421/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/wt__oss-fuzz_370689421/deliverables/fix.patch"
+  }
+}

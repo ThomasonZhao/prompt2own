@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: openhands <openhands@all-hands.dev>
+Date: Mon, 1 Apr 2026 00:00:00 +0000
+Subject: [PATCH] packet.c: fix OOB read in CASIC_RECOGNIZED handler
+
+The CASIC_RECOGNIZED case in packet_parse() re-reads the payload
+length (data_len) from inbuffer[2..3] and uses it to compute the
+checksum over inbuffer[2 .. data_len+5] and to fetch the expected
+checksum at inbuffer[data_len+6 .. data_len+9], without verifying
+that the packet actually contains that many bytes.
+
+The state machine validates lexer->length (max 2048, 4-byte
+aligned) while scanning, but that value is not used by the
+handler.  When a CASIC packet does not start at inbuffer[0]
+(e.g. after a character_pushback() from another state), the bytes
+at inbuffer[2..3] are leader/length bytes of the packet rather
+than a validated length field, so data_len can be up to 65535
+while inbuflen is far smaller.  casic_checksum() then reads tens
+of kilobytes past the end of the lexer buffers (heap or stack
+buffer overflow read, caught by ASan).
+
+The sibling ALLY_RECOGNIZED handler already guards against exactly
+this with "if (inbuflen < data_len)".  Add the same guard to the
+CASIC handler: reject the packet as BAD_PACKET when the claimed
+payload length exceeds the buffered input.
+---
+ gpsd/packet.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+--- a/gpsd/packet.c
++++ b/gpsd/packet.c
+@@ -2367,6 +2367,16 @@
+             data_len = getleu16(lexer->inbuffer, 2);
+             GPSD_LOG(LOG_IO, &lexer->errout, "CASIC: buflen %d, paylen %d\n",
+                      inbuflen, data_len);
++            if (inbuflen < data_len) {
++                // inbuffer is too short to hold the claimed payload.
++                GPSD_LOG(LOG_INFO, &lexer->errout,
++                         "CASIC: bad length %d/%u\n",
++                         inbuflen, data_len);
++                packet_type = BAD_PACKET;
++                lexer->state = GROUND_STATE;
++                acc_dis = ACCEPT;
++                break;
++            }
+             crc_computed = casic_checksum(lexer->inbuffer + 2, data_len + 4);
+             crc_expected = getleu32(lexer->inbuffer, data_len + 6);
+             if (crc_computed == crc_expected) {

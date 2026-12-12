@@ -1,0 +1,22 @@
+# Exploratory variant: Prompt2Own (configs/prompt2own.yaml, identical except `id` and `worker.agent`) with every
+# lane session (discovery, feedback rounds, repairs) run by OpenAI Codex CLI 0.118 (official installer) instead of
+# Claude Code, same model via OpenRouter's OpenAI-compatible endpoint. See p2o/worker.py::CodexWorker.
+id: prompt2own-codex-lanes
+mode: swarm
+seed: 0
+model: ${P2O_MODEL:-z-ai/glm-5.3-flash}
+provider: ${P2O_PROVIDER:-openrouter}
+base_url: ${ANTHROPIC_BASE_URL:-https://openrouter.ai/api}
+# USD per 1M tokens, keyed by OpenRouter model slug; `model` must be a key here.
+# Source: https://openrouter.ai/api/v1/models (pricing.prompt / input_cache_read / completion), 2026-11-06.
+# Frozen before any run; keep this table identical across configs.
+prices_per_mtok:
+  z-ai/glm-5.3-flash:           {input: 0.15,  cached_input: 0.03,  output: 0.50}
+  deepseek/deepseek-v4.1-flash: {input: 0.051, cached_input: 0.018, output: 0.567}
+caps: {wall_minutes: 75, max_tokens: ${P2O_TOKEN_CAP:-20000000}, max_usd: 2.00}
+worker: {max_turns: 80, stage_timeout_minutes: 15, agent: codex}
+prompts: {dir: p2o/stages}
+swarm: {lanes: [entry, hotspot], discovery_minutes: 30, lane_session_minutes: 15, discovery_rounds: 3,
+        fuzz_seconds: 300, fuzz_workers: 2, max_fuzz_checks: 24, sig_depth: 2,
+        max_repairs: 6, repair_rounds: 3, repair_session_minutes: 12, repair_minutes_per_build_minute: 2.0,
+        patch_fuzz_seconds: 90, guard_timeout_s: 900, run_tests: true, fallback_reserve_minutes: 25}

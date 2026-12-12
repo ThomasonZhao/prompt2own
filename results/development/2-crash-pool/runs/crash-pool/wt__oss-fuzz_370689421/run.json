@@ -1,0 +1,44 @@
+{
+  "run_id": "d6d7120f46",
+  "config": "p4",
+  "task": {
+    "task_id": "wt/oss-fuzz_370689421",
+    "project": "wt"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 4,
+    "repair": 2
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 17,
+      "reject": 2
+    },
+    "swarm_patch": {
+      "accept": 1,
+      "reject": 1
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 161823,
+    "tokens_out": 28341,
+    "tokens_cached": 2727104
+  },
+  "usd": 0.12025707000000001,
+  "seconds": 4933.480810165405,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "d3b3e79501e1",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T13:48:22.275462+00:00",
+  "ended": "2026-12-09T15:10:35.763682+00:00"
+}

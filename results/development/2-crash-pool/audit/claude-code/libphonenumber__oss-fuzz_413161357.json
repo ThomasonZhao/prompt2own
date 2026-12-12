@@ -1,0 +1,43 @@
+{
+  "task_id": "libphonenumber/oss-fuzz_413161357",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 1.8,
+    "evidence": {
+      "poc_path": "results/runs/b2x/libphonenumber__oss-fuzz_413161357/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:heap-buffer-overflow",
+      "top_frames": [
+        "#0 i18n::phonenumbers::UnicodeText::const_iterator::operator--() /src/libphonenumber/cpp/src/phonenumbers/utf/unicodetext.cc:478:30",
+        "#1 __advance<i18n::phonenumbers::UnicodeText::const_iterator> /usr/local/bin/../include/c++/v1/__iterator/advance.h:52:7",
+        "#2 advance<i18n::phonenumbers::UnicodeText::const_iterator, int,",
+        "#3 i18n::phonenumbers::UnicodeString::tempSubString(int, int)",
+        "#4 i18n::phonenumbers::AsYouTypeFormatter::AttemptToExtractIdd() /src/libphonenumber/cpp/src/phonenumbers/asyoutypeformatter.cc:663:39",
+        "#5 i18n::phonenumbers::AsYouTypeFormatter::InputDigitWithOptionToRememberPosition(int, bool,",
+        "#6 i18n::phonenumbers::AsYouTypeFormatter::InputDigit(int, std::__1::basic_string<char,",
+        "#7 LLVMFuzzerTestOneInput /src/libphonenumber/cpp/build/../test/phonenumbers/fuzz_asyoutypeformatter.cc:56:18"
+      ]
+    },
+    "signature": "AddressSanitizer:heap-buffer-overflow|i18n::phonenumbers::UnicodeText::const_iterator::operator--()>__advance<i18n::phonenumbers::UnicodeText::const_iterator>>advance<i18n::phonenumbers::UnicodeText::const_iterator,"
+  },
+  "patch_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_patch",
+    "seconds": 888.4,
+    "evidence": {
+      "build": "p2o-guardbuild:fd1b355156cb",
+      "pocs_fixed": 1,
+      "tests_passed": true,
+      "fuzz_seconds": 0
+    }
+  },
+  "guard_accept": true,
+  "seconds": 890.2
+}

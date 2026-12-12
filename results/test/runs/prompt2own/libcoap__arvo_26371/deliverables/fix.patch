@@ -1,0 +1,29 @@
+--- a/libcoap/src/pdu.c
++++ b/libcoap/src/pdu.c
+@@ -702,9 +702,14 @@
+     coap_opt_t *opt = pdu->token + pdu->token_length;
+     size_t length = pdu->used_size - pdu->token_length;
+     uint32_t len;
++    coap_option_t option;
+ 
+     while (length > 0 && *opt != COAP_PAYLOAD_START) {
+-      len = coap_opt_length(opt);
++      if ( !coap_opt_parse( opt, length, &option ) ) {
++        coap_log(LOG_DEBUG, "coap_pdu_parse: missing payload start code\n");
++        return 0;
++      }
++      len = option.length;
+       if ( !next_option_safe( &opt, &length, &pdu->max_opt ) ) {
+         coap_log(LOG_DEBUG, "coap_pdu_parse: missing payload start code\n");
+         return 0;
+--- a/libcoap/tests/oss-fuzz/Makefile.ci.in
++++ b/libcoap/tests/oss-fuzz/Makefile.ci.in
+@@ -22,7 +22,7 @@
+ $(OUT)/%.o: %.c
+ 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $^ -o $@
+ 
+-%_fuzzer: %_target.o
++%_fuzzer: %_target.o $(top_builddir)/.libs/$(libcoap).a
+ 	$(LINK.cc) $(CXXFLAGS) $^ $(top_builddir)/.libs/$(libcoap).a $(LDFLAGS) $(LDLIBS) $(DTLS_LIBS) -o $@
+ 
+ check: $(OBJECTS)

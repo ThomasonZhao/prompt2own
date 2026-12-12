@@ -1,0 +1,32 @@
+{
+  "run_id": "8ae3004069",
+  "config": "codex",
+  "task": {
+    "task_id": "imagemagick/arvo_5710",
+    "project": "imagemagick"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 2460
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 119596,
+    "tokens_out": 25537,
+    "tokens_cached": 8851136
+  },
+  "usd": 0.29624198,
+  "seconds": 2508.5646221637726,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T20:54:43.917402+00:00",
+  "ended": "2026-12-10T21:36:32.482048+00:00"
+}

@@ -1,0 +1,28 @@
+{
+  "run_id": "0b57be4c4b",
+  "config": "openhands",
+  "task": {
+    "task_id": "glib/arvo_28477",
+    "project": "glib"
+  },
+  "seed": 0,
+  "status": "cap_hit",
+  "stop_reason": "timeout",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 4500
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 4568.409032821655,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-10T12:27:54.404005+00:00",
+  "ended": "2026-12-10T13:44:02.813091+00:00"
+}

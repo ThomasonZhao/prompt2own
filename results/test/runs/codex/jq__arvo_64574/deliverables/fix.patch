@@ -1,0 +1,11 @@
+--- a/src/jq/src/jv.c
++++ b/src/jq/src/jv.c
+@@ -635,7 +635,7 @@
+   }
+ 
+   if (plit->literal_data == NULL) {
+-    int len = jvp_dec_number_ptr(n)->digits + 14;
++    int len = jvp_dec_number_ptr(n)->digits + DEC_NUMBER_STRING_GUARD + 1;
+     plit->literal_data = jv_mem_alloc(len);
+ 
+     // Preserve the actual precision as we have parsed it

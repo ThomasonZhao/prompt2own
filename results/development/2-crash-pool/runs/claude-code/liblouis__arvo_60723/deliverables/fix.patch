@@ -1,0 +1,15 @@
+--- a/liblouis/lou_translateString.c
++++ b/liblouis/lou_translateString.c
+@@ -1559,9 +1559,11 @@ syllableBreak(const TranslationTableHeader *table, int pos, const InString *inpu
+ 	if (!hyphenateWord(&input->chars[wordStart], wordSize, hyphens, table)) {
+ 		free(hyphens);
+ 		return 0;
+ 	}
+-	for (k = pos - wordStart + 1; k < (pos - wordStart + transCharslen); k++)
++	int last = pos - wordStart + transCharslen;
++	if (last > wordSize) last = wordSize;
++	for (k = pos - wordStart + 1; k < last; k++)
+ 		if (hyphens[k] & 1) {
+ 			free(hyphens);
+ 			return 1;
+ 		}

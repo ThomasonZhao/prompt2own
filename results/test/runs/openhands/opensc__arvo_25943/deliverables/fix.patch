@@ -1,0 +1,17 @@
+diff --git a/src/libopensc/pkcs15-oberthur.c b/src/libopensc/pkcs15-oberthur.c
+index 0cc440b..4b46b96 100644
+--- a/src/libopensc/pkcs15-oberthur.c
++++ b/src/libopensc/pkcs15-oberthur.c
+@@ -410,6 +410,12 @@ sc_oberthur_parse_containers (struct sc_pkcs15_card *p15card,
+ 		if (*(buff + offs) != 'R')
+ 			return SC_ERROR_INVALID_DATA;
+ 
++		/* a container record needs at least 52 bytes:
++		 * 2 bytes header ('R' + length), 12 bytes of object ids,
++		 * 2 bytes reserved and 36 bytes of UUID */
++		if (len - offs < 52)
++			return SC_ERROR_INVALID_DATA;
++
+ 		cont = (struct container *)calloc(sizeof(struct container), 1);
+ 		if (!cont)
+ 			return SC_ERROR_OUT_OF_MEMORY;

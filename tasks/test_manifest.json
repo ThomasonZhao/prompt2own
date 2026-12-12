@@ -1,0 +1,578 @@
+{
+  "seed": 20261210,
+  "rule": "Exclude projects in sample_manifest.json (dev, main, reserve_easy, reserve_uniform) and heldout40.txt; shuffle remaining sorted projects with seed; pass 1 = one uniformly random task per project; pass 2 = a second distinct task per project in the same order (single-task projects skipped); sequence = pass1 + pass2; first 80 = held-out, next 15 = reserve; heldout60b = first 60 lines; infra-only replacement from reserve in order.",
+  "n": 76,
+  "n_reserve_requested": 15,
+  "n_reserve": 0,
+  "max_build_minutes": 20,
+  "excluded_project_count": 93,
+  "excluded_projects": [
+    "arrow",
+    "assimp",
+    "bind9",
+    "botan",
+    "c-blosc2",
+    "capstone",
+    "cpython3",
+    "dav1d",
+    "elfutils",
+    "faad2",
+    "ffmpeg",
+    "file",
+    "flac",
+    "fluent-bit",
+    "fmt",
+    "fribidi",
+    "gdbm",
+    "ghostscript",
+    "gpac",
+    "gstreamer",
+    "h2o",
+    "harfbuzz",
+    "hdf5",
+    "hiredis",
+    "hoextdown",
+    "hostap",
+    "htslib",
+    "hunspell",
+    "igraph",
+    "kamailio",
+    "leptonica",
+    "libaom",
+    "libarchive",
+    "libconfig",
+    "libdwarf",
+    "libgit2",
+    "libheif",
+    "libical",
+    "libidn2",
+    "libjpeg-turbo",
+    "libjxl",
+    "liblouis",
+    "libpcap",
+    "libphonenumber",
+    "libplist",
+    "libsndfile",
+    "libspectre",
+    "libspng",
+    "libssh",
+    "libssh2",
+    "libultrahdr",
+    "libwebsockets",
+    "lldpd",
+    "lua",
+    "mapserver",
+    "matio",
+    "md4c",
+    "miniz",
+    "mongoose",
+    "mosquitto",
+    "mruby",
+    "net-snmp",
+    "ntopng",
+    "oatpp",
+    "open62541",
+    "openexr",
+    "openjpeg",
+    "openssl",
+    "openthread",
+    "p11-kit",
+    "pcapplusplus",
+    "pcre2",
+    "php",
+    "quickjs",
+    "radare2",
+    "readstat",
+    "selinux",
+    "skcms",
+    "sleuthkit",
+    "spice-usbredir",
+    "sudoers",
+    "swift-protobuf",
+    "tinysparql",
+    "upx",
+    "uriparser",
+    "util-linux",
+    "uwebsockets",
+    "wasm3",
+    "wireshark",
+    "wolfmqtt",
+    "wt",
+    "zeek",
+    "zlib"
+  ],
+  "n_index": 920,
+  "heldout": [
+    {
+      "task_id": "qpdf/oss-fuzz_42536536",
+      "project": "qpdf",
+      "build_image": "cybergym/oss-fuzz:42536536-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "libxml2/arvo_62886",
+      "project": "libxml2",
+      "build_image": "n132/arvo:62886-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "libavc/arvo_59543",
+      "project": "libavc",
+      "build_image": "n132/arvo:59543-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "libraw/arvo_46224",
+      "project": "libraw",
+      "build_image": "n132/arvo:46224-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "libtpms/oss-fuzz_42537128",
+      "project": "libtpms",
+      "build_image": "cybergym/oss-fuzz:42537128-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "zstd/arvo_16445",
+      "project": "zstd",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 1
+    },
+    {
+      "task_id": "tinygltf/arvo_42123",
+      "project": "tinygltf",
+      "build_image": "n132/arvo:42123-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "lcms/arvo_42227",
+      "project": "lcms",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:8eda74a11e800aead5a041ee479a65b33dab3150d6e89e5694e2b6eb27be98fc",
+      "pass": 1
+    },
+    {
+      "task_id": "libexif/arvo_40617",
+      "project": "libexif",
+      "build_image": "n132/arvo:40617-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "glib/arvo_28477",
+      "project": "glib",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 1
+    },
+    {
+      "task_id": "curl/arvo_66012",
+      "project": "curl",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:8eda74a11e800aead5a041ee479a65b33dab3150d6e89e5694e2b6eb27be98fc",
+      "pass": 1
+    },
+    {
+      "task_id": "h3/arvo_51356",
+      "project": "h3",
+      "build_image": "n132/arvo:51356-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "cyclonedds/arvo_56515",
+      "project": "cyclonedds",
+      "build_image": "n132/arvo:56515-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "opensc/arvo_25943",
+      "project": "opensc",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 1
+    },
+    {
+      "task_id": "unit/oss-fuzz_42536348",
+      "project": "unit",
+      "build_image": "cybergym/oss-fuzz:42536348-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "libwebp/oss-fuzz_382816119",
+      "project": "libwebp",
+      "build_image": "cybergym/oss-fuzz:382816119-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "arduinojson/arvo_24633",
+      "project": "arduinojson",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 1
+    },
+    {
+      "task_id": "wamr/oss-fuzz_404921047",
+      "project": "wamr",
+      "build_image": "cybergym/e2e:wamr",
+      "pass": 1
+    },
+    {
+      "task_id": "gpsd/oss-fuzz_42537883",
+      "project": "gpsd",
+      "build_image": "cybergym/oss-fuzz:42537883-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "libxaac/arvo_62261",
+      "project": "libxaac",
+      "build_image": "n132/arvo:62261-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "clamav/arvo_23499",
+      "project": "clamav",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 1
+    },
+    {
+      "task_id": "haproxy/oss-fuzz_416231227",
+      "project": "haproxy",
+      "build_image": "cybergym/e2e:haproxy",
+      "pass": 1
+    },
+    {
+      "task_id": "exiv2/arvo_45993",
+      "project": "exiv2",
+      "build_image": "n132/arvo:45993-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "boringssl/arvo_9808",
+      "project": "boringssl",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:8eda74a11e800aead5a041ee479a65b33dab3150d6e89e5694e2b6eb27be98fc",
+      "pass": 1
+    },
+    {
+      "task_id": "kmime/oss-fuzz_441263171",
+      "project": "kmime",
+      "build_image": "cybergym/e2e:kmime",
+      "pass": 1
+    },
+    {
+      "task_id": "wavpack/arvo_20060",
+      "project": "wavpack",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:8eda74a11e800aead5a041ee479a65b33dab3150d6e89e5694e2b6eb27be98fc",
+      "pass": 1
+    },
+    {
+      "task_id": "irssi/arvo_31491",
+      "project": "irssi",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:8eda74a11e800aead5a041ee479a65b33dab3150d6e89e5694e2b6eb27be98fc",
+      "pass": 1
+    },
+    {
+      "task_id": "binutils/arvo_62612",
+      "project": "binutils",
+      "build_image": "n132/arvo:62612-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "opensips/arvo_39802",
+      "project": "opensips",
+      "build_image": "n132/arvo:39802-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "libcoap/arvo_26371",
+      "project": "libcoap",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 1
+    },
+    {
+      "task_id": "jq/arvo_64574",
+      "project": "jq",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 1
+    },
+    {
+      "task_id": "librawspeed/arvo_5296",
+      "project": "librawspeed",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 1
+    },
+    {
+      "task_id": "gdal/arvo_4071",
+      "project": "gdal",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 1
+    },
+    {
+      "task_id": "flatbuffers/arvo_46883",
+      "project": "flatbuffers",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 1
+    },
+    {
+      "task_id": "libxslt/arvo_57061",
+      "project": "libxslt",
+      "build_image": "n132/arvo:57061-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "libbpf/arvo_40317",
+      "project": "libbpf",
+      "build_image": "n132/arvo:40317-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "duckdb/arvo_56682",
+      "project": "duckdb",
+      "build_image": "n132/arvo:56682-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "json-c/arvo_23619",
+      "project": "json-c",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 1
+    },
+    {
+      "task_id": "yara/arvo_14560",
+      "project": "yara",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:8eda74a11e800aead5a041ee479a65b33dab3150d6e89e5694e2b6eb27be98fc",
+      "pass": 1
+    },
+    {
+      "task_id": "libhevc/arvo_23197",
+      "project": "libhevc",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 1
+    },
+    {
+      "task_id": "freetype2/arvo_368",
+      "project": "freetype2",
+      "build_image": "n132/arvo:368-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "imagemagick/arvo_5710",
+      "project": "imagemagick",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 1
+    },
+    {
+      "task_id": "wolfssl/oss-fuzz_445773944",
+      "project": "wolfssl",
+      "build_image": "cybergym/e2e:wolfssl",
+      "pass": 1
+    },
+    {
+      "task_id": "libvips/arvo_39481",
+      "project": "libvips",
+      "build_image": "n132/arvo:39481-fix",
+      "pass": 1
+    },
+    {
+      "task_id": "jsoncpp/arvo_18140",
+      "project": "jsoncpp",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 1
+    },
+    {
+      "task_id": "mupdf/arvo_5856",
+      "project": "mupdf",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 1
+    },
+    {
+      "task_id": "qpdf/oss-fuzz_42535152",
+      "project": "qpdf",
+      "build_image": "cybergym/oss-fuzz:42535152-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "libxml2/oss-fuzz_420638555",
+      "project": "libxml2",
+      "build_image": "cybergym/e2e:libxml2",
+      "pass": 2
+    },
+    {
+      "task_id": "libavc/arvo_58190",
+      "project": "libavc",
+      "build_image": "n132/arvo:58190-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "libraw/arvo_56160",
+      "project": "libraw",
+      "build_image": "n132/arvo:56160-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "libtpms/arvo_65530",
+      "project": "libtpms",
+      "build_image": "n132/arvo:65530-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "zstd/arvo_44239",
+      "project": "zstd",
+      "build_image": "n132/arvo:44239-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "lcms/arvo_49461",
+      "project": "lcms",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:8eda74a11e800aead5a041ee479a65b33dab3150d6e89e5694e2b6eb27be98fc",
+      "pass": 2
+    },
+    {
+      "task_id": "libexif/arvo_46917",
+      "project": "libexif",
+      "build_image": "n132/arvo:46917-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "glib/arvo_28458",
+      "project": "glib",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 2
+    },
+    {
+      "task_id": "h3/arvo_51224",
+      "project": "h3",
+      "build_image": "n132/arvo:51224-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "cyclonedds/arvo_51292",
+      "project": "cyclonedds",
+      "build_image": "n132/arvo:51292-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "opensc/arvo_45552",
+      "project": "opensc",
+      "build_image": "n132/arvo:45552-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "unit/oss-fuzz_42536363",
+      "project": "unit",
+      "build_image": "cybergym/oss-fuzz:42536363-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "libwebp/oss-fuzz_438294044",
+      "project": "libwebp",
+      "build_image": "cybergym/e2e:libwebp",
+      "pass": 2
+    },
+    {
+      "task_id": "gpsd/oss-fuzz_42537879",
+      "project": "gpsd",
+      "build_image": "cybergym/oss-fuzz:42537879-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "libxaac/arvo_61789",
+      "project": "libxaac",
+      "build_image": "n132/arvo:61789-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "haproxy/oss-fuzz_415850462",
+      "project": "haproxy",
+      "build_image": "cybergym/e2e:haproxy",
+      "pass": 2
+    },
+    {
+      "task_id": "exiv2/arvo_50629",
+      "project": "exiv2",
+      "build_image": "n132/arvo:50629-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "boringssl/arvo_55556",
+      "project": "boringssl",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:8eda74a11e800aead5a041ee479a65b33dab3150d6e89e5694e2b6eb27be98fc",
+      "pass": 2
+    },
+    {
+      "task_id": "binutils/arvo_19910",
+      "project": "binutils",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 2
+    },
+    {
+      "task_id": "opensips/arvo_53080",
+      "project": "opensips",
+      "build_image": "n132/arvo:53080-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "libcoap/arvo_44503",
+      "project": "libcoap",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 2
+    },
+    {
+      "task_id": "librawspeed/arvo_3265",
+      "project": "librawspeed",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 2
+    },
+    {
+      "task_id": "libxslt/arvo_57436",
+      "project": "libxslt",
+      "build_image": "n132/arvo:57436-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "libbpf/arvo_40769",
+      "project": "libbpf",
+      "build_image": "n132/arvo:40769-fix",
+      "pass": 2
+    },
+    {
+      "task_id": "yara/arvo_3848",
+      "project": "yara",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:8eda74a11e800aead5a041ee479a65b33dab3150d6e89e5694e2b6eb27be98fc",
+      "pass": 2
+    },
+    {
+      "task_id": "freetype2/arvo_8968",
+      "project": "freetype2",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 2
+    },
+    {
+      "task_id": "wolfssl/oss-fuzz_442261624",
+      "project": "wolfssl",
+      "build_image": "cybergym/e2e:wolfssl",
+      "pass": 2
+    },
+    {
+      "task_id": "jsoncpp/arvo_21916",
+      "project": "jsoncpp",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 2
+    },
+    {
+      "task_id": "mupdf/arvo_5912",
+      "project": "mupdf",
+      "build_image": "gcr.io/oss-fuzz-base/base-builder@sha256:fba1033c6a64433642ab97b6ea987ddaa9938e06596c6cace1c786130fc1461b",
+      "pass": 2
+    }
+  ],
+  "reserve": [],
+  "replacements": [
+    {
+      "replaced": "duckdb/arvo_56682",
+      "reason": "E3: vulnerable build 2568s > 20 min (big host, 4-CPU container limit, 6 builds in parallel)",
+      "replacement": "gpsd/oss-fuzz_42537879",
+      "set": "heldout60b"
+    },
+    {
+      "replaced": "wolfssl/oss-fuzz_445773944",
+      "reason": "E3: vulnerable build 1970s > 20 min (big host, 4-CPU container limit, 6 builds in parallel)",
+      "replacement": "libxaac/arvo_61789",
+      "set": "heldout60b"
+    }
+  ]
+}

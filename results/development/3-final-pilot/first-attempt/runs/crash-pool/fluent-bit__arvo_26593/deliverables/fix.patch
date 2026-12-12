@@ -1,0 +1,26 @@
+--- a/fluent-bit/src/flb_hash.c
++++ b/fluent-bit/src/flb_hash.c
+@@ -371,6 +371,10 @@
+     struct flb_hash_entry *entry = NULL;
+     struct flb_hash_table *table;
+ 
++    if (id < 0 || id >= ht->size) {
++        return -1;
++    }
++
+     table = &ht->table[id];
+     if (table->count == 0) {
+         return -1;
+--- a/fluent-bit/src/flb_utils.c
++++ b/fluent-bit/src/flb_utils.c
+@@ -471,6 +471,10 @@
+     size_t val;
+ 
+     len = strlen(time);
++    if (len <= 0) {
++        return 0;
++    }
++
+     val = atoi(time);
+ 
+     /* String time to seconds */

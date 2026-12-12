@@ -1,0 +1,46 @@
+--- a/libphonenumber/cpp/src/phonenumbers/asyoutypeformatter.cc
++++ b/libphonenumber/cpp/src/phonenumbers/asyoutypeformatter.cc
+@@ -651,17 +651,26 @@
+ 
+   if (international_prefix.Consume(consumed_input.get())) {
+     is_complete_number_ = true;
++    // The match was done on the UTF-8 representation, so the length of the
++    // remaining input returned by the regexp input is a number of bytes, not
++    // of codepoints. Compute the position of the country code in bytes and
++    // split the UTF-8 string directly to avoid mixing the two units.
+     const int start_of_country_code = static_cast<int>(
+-        accrued_input_without_formatting_.length() -
++        accrued_input_without_formatting_stdstring.length() -
+         consumed_input->ToString().length());
+ 
+     national_number_.clear();
+-    accrued_input_without_formatting_.tempSubString(start_of_country_code)
+-        .toUTF8String(national_number_);
++    if (start_of_country_code >= 0) {
++      national_number_.append(
++          accrued_input_without_formatting_stdstring, start_of_country_code);
++    }
+ 
+     string before_country_code;
+-    accrued_input_without_formatting_.tempSubString(0, start_of_country_code)
+-        .toUTF8String(before_country_code);
++    if (start_of_country_code >= 0) {
++      before_country_code.assign(
++          accrued_input_without_formatting_stdstring, 0,
++          start_of_country_code);
++    }
+     prefix_before_national_number_.clear();
+     prefix_before_national_number_.append(before_country_code);
+ 
+--- a/libphonenumber/cpp/src/phonenumbers/unicodestring.cc
++++ b/libphonenumber/cpp/src/phonenumbers/unicodestring.cc
+@@ -88,7 +88,8 @@
+   if (length == std::numeric_limits<int>::max()) {
+     length = unicodestring_length - start;
+   }
+-  if (start > unicodestring_length || length > unicodestring_length) {
++  if (start < 0 || length < 0 || start > unicodestring_length ||
++      length > unicodestring_length) {
+     return UnicodeString("");
+   }
+   UnicodeText::const_iterator start_it = text_.begin();

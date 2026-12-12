@@ -1,0 +1,44 @@
+{
+  "run_id": "121924108e",
+  "config": "p5c",
+  "task": {
+    "task_id": "tinygltf/arvo_42123",
+    "project": "tinygltf"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 2,
+    "repair": 2
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 2,
+      "reject": 0
+    },
+    "swarm_patch": {
+      "accept": 3,
+      "reject": 0
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 139252,
+    "tokens_out": 10362,
+    "tokens_cached": 1899584
+  },
+  "usd": 0.08305631999999999,
+  "seconds": 571.9946405887604,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "0539b53ac463",
+  "config_hash": "30a86c791481",
+  "started": "2026-12-11T02:58:54.440616+00:00",
+  "ended": "2026-12-11T03:08:26.462473+00:00"
+}

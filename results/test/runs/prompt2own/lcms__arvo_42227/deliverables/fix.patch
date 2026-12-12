@@ -1,0 +1,81 @@
+--- a/lcms/src/cmscgats.c
++++ b/lcms/src/cmscgats.c
+@@ -1315,10 +1315,12 @@
+ 
+ 
+ static
+-void AllocTable(cmsIT8* it8)
++cmsBool AllocTable(cmsIT8* it8)
+ {
+     TABLE* t;
+ 
++    if (it8 ->TablesCount >= MAXTABLES) return FALSE;
++
+     t = it8 ->Tab + it8 ->TablesCount;
+ 
+     t->HeaderList = NULL;
+@@ -1326,6 +1328,8 @@
+     t->Data       = NULL;
+ 
+     it8 ->TablesCount++;
++
++    return TRUE;
+ }
+ 
+ 
+@@ -1337,7 +1341,10 @@
+ 
+          if (nTable == it8 ->TablesCount) {
+ 
+-             AllocTable(it8);
++             if (!AllocTable(it8)) {
++                 SynError(it8, "Too many tables");
++                 return -1;
++             }
+          }
+          else {
+              SynError(it8, "Table %d is out of sequence", nTable);
+@@ -1518,13 +1525,16 @@
+ 
+     if (t -> DataFormat) return;    // Already allocated
+ 
+-    t -> nSamples  = (int) cmsIT8GetPropertyDbl(it8, "NUMBER_OF_FIELDS");
++    if (t -> Data == NULL) {
+ 
+-    if (t -> nSamples <= 0) {
++        t -> nSamples  = (int) cmsIT8GetPropertyDbl(it8, "NUMBER_OF_FIELDS");
+ 
+-        SynError(it8, "AllocateDataFormat: Unknown NUMBER_OF_FIELDS");
+-        t -> nSamples = 10;
++        if (t -> nSamples <= 0) {
++
++            SynError(it8, "AllocateDataFormat: Unknown NUMBER_OF_FIELDS");
++            t -> nSamples = 10;
+         }
++    }
+ 
+     t -> DataFormat = (char**) AllocChunk (it8, ((cmsUInt32Number) t->nSamples + 1) * sizeof(char *));
+     if (t->DataFormat == NULL) {
+@@ -1606,8 +1616,11 @@
+ 
+     if (t -> Data) return;    // Already allocated
+ 
+-    t-> nSamples   = satoi(cmsIT8GetProperty(it8, "NUMBER_OF_FIELDS"));
+-    t-> nPatches   = satoi(cmsIT8GetProperty(it8, "NUMBER_OF_SETS"));
++    // If the data format array is already sized, keep nSamples in sync with it
++    if (t -> DataFormat == NULL)
++        t-> nSamples = satoi(cmsIT8GetProperty(it8, "NUMBER_OF_FIELDS"));
++
++    t-> nPatches = satoi(cmsIT8GetProperty(it8, "NUMBER_OF_SETS"));
+ 
+     if (t -> nSamples < 0 || t->nSamples > 0x7ffe || t->nPatches < 0 || t->nPatches > 0x7ffe)
+     {
+@@ -2203,7 +2216,7 @@
+ 
+                     if (it8 -> sy != SEOF) {
+ 
+-                            AllocTable(it8);
++                            if (!AllocTable(it8)) return FALSE;
+                             it8 ->nTable = it8 ->TablesCount - 1;
+ 
+                             // Read sheet type if present. We only support identifier and string.

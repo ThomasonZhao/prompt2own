@@ -1,0 +1,24 @@
+diff --git a/src/ArduinoJson/Json/Utf16.hpp b/src/ArduinoJson/Json/Utf16.hpp
+index 33721a6..ec256d9 100644
+--- a/src/ArduinoJson/Json/Utf16.hpp
++++ b/src/ArduinoJson/Json/Utf16.hpp
+@@ -8,8 +8,8 @@
+ 
+ #include <stdint.h>  // uint16_t, uint32_t
+ 
+-// The high surrogate may be uninitialized if the pair is invalid,
+-// we choose to ignore the problem to reduce the size of the code
++// The high surrogate is initialized to zero so that a lone low
++// surrogate never reads uninitialized memory.
+ // Garbage in => Garbage out
+ #if defined(__GNUC__)
+ #if __GNUC__ >= 7
+@@ -31,6 +31,8 @@ inline bool isLowSurrogate(uint16_t codeunit) {
+ 
+ class Codepoint {
+  public:
++  Codepoint() : _highSurrogate(0), _codepoint(0) {}
++
+   bool append(uint16_t codeunit) {
+     if (isHighSurrogate(codeunit)) {
+       _highSurrogate = codeunit & 0x3FF;

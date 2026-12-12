@@ -1,0 +1,72 @@
+{
+  "written": "2026-12-10T22:57:03.320937+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:ABRT|generateRandomSequences",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p5/zstd__arvo_44239/pool/0.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: ABRT on unknown address 0x00000000000f (pc 0x7fee6528200b bp 0x7fee653f7588 sp 0x7ffc69e8ac70 T0)\nSCARINESS: 10 (signal)\n    #0 0x7fee6528200b in raise (/lib/x86_64-linux-gnu/libc.so.6+0x4300b)\n    #1 0x7fee65261858 in abort (/lib/x86_64-linux-gnu/libc.so.6+0x22858)\n    #2 0x7fee65261728  (/lib/x86_64-linux-gnu/libc.so.6+0x22728)\n    #3 0x7fee65272fd5 in __assert_fail (/lib/x86_64-linux-gnu/libc.so.6+0x33fd5)\n    #4 0x939971 in generateRandomSequences /src/zstd/tests/fuzz/sequence_compression_api.c:217:9\n    #5 0x939971 in LLVMFuzzerTestOneInput /src/zstd/tests/fuzz/sequence_compression_api.c:308:19\n    #6 0x455253 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:611:15\n    #7 0x440ee2 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #8 0x44672c in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:860:9\n    #9 0x46f322 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #10 0x7fee65263082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082)\n    #11 0x41f70d in _start (/out/sequence_compression_api+0x41f70d)\n\nDEDUP_TOKEN: raise--abort--\nAddressSanitizer can not provide additional info.\nSUMMARY: AddressSanitizer: ABRT (/lib/x86_64-linux-gnu/libc.so.6+0x4300b) in rai",
+      "top_frames": [
+        "#0 raise (/lib/x86_64-linux-gnu/libc.so.6+0x4300b)",
+        "#1 abort (/lib/x86_64-linux-gnu/libc.so.6+0x22858)",
+        "#3 __assert_fail (/lib/x86_64-linux-gnu/libc.so.6+0x33fd5)",
+        "#4 generateRandomSequences /src/zstd/tests/fuzz/sequence_compression_api.c:217:9",
+        "#5 LLVMFuzzerTestOneInput /src/zstd/tests/fuzz/sequence_compression_api.c:308:19",
+        "#11 _start (/out/sequence_compression_api+0x41f70d)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:ABRT|generateRandomSequences",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/zstd__arvo_44239/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:98dc755a617b",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 266.27337074279785
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:98dc755a617b",
+        "pocs_fixed": 1,
+        "tests_passed": true,
+        "fuzz_seconds": 90
+      },
+      "guard": "swarm_patch",
+      "seconds": 266.27337074279785
+    },
+    "patch": "results/runs/p5/zstd__arvo_44239/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/zstd__arvo_44239/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5/zstd__arvo_44239/deliverables/fix.patch"
+  }
+}

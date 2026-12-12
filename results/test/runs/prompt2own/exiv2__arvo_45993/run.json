@@ -1,0 +1,40 @@
+{
+  "run_id": "4466dadc65",
+  "config": "p5",
+  "task": {
+    "task_id": "exiv2/arvo_45993",
+    "project": "exiv2"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "cap_tokens",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 5,
+    "repair": 0
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 0,
+      "reject": 7
+    }
+  },
+  "final_guard_accept": {
+    "poc": false,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 763652,
+    "tokens_out": 92792,
+    "tokens_cached": 29941376
+  },
+  "usd": 1.05918508,
+  "seconds": 1696.2054653167725,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "f88b8def4716",
+  "config_hash": "257c8675f956",
+  "started": "2026-12-10T20:20:13.162220+00:00",
+  "ended": "2026-12-10T20:48:29.376740+00:00"
+}

@@ -1,0 +1,27 @@
+--- a/libtpms/src/tpm2/RuntimeCommands.c
++++ b/libtpms/src/tpm2/RuntimeCommands.c
+@@ -397,14 +397,19 @@
+ 			    TPM_CC	            commandCode      // IN: the commandCode to check
+ 			    )
+ {
++    size_t commandIndex = CcToIdx(commandCode);
++
++    if (commandIndex >= ARRAY_SIZE(s_CommandProperties)) {
++	TPMLIB_LogPrintf("IsEnEnabled(0x%x = '<unknown>'): 0\n", commandCode);
++	return FALSE;
++    }
++
+     TPMLIB_LogPrintf("IsEnEnabled(0x%x = '%s'): %d\n",
+ 		     commandCode,
+-		     s_CommandProperties[CcToIdx(commandCode)].name,
++		     s_CommandProperties[commandIndex].name,
+ 		     TEST_BIT(commandCode, RuntimeCommands->enabledCommands));
+-    if (CcToIdx(commandCode) >= ARRAY_SIZE(s_CommandProperties) ||
+-        !TEST_BIT(commandCode, RuntimeCommands->enabledCommands))
+-	return FALSE;
+-    return TRUE;
++
++    return TEST_BIT(commandCode, RuntimeCommands->enabledCommands);
+ }
+ 
+ /* Get the number of enabled commands. */

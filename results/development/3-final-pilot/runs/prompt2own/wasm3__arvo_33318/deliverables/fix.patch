@@ -1,0 +1,97 @@
+--- a/wasm3/source/m3_compile.c
++++ b/wasm3/source/m3_compile.c
+@@ -443,6 +443,13 @@
+                 // op_Entry uses this value to track and detect stack overflow
+                 o->function->maxStackSlots = M3_MAX (o->function->maxStackSlots, i_slot + 1);
+             }
++            else if (o->runtime and i_slot >= o->runtime->numStackSlots)
++            {
++                // compiled init expressions execute directly on the runtime stack
++                // with no op_Entry check, so bound their slot usage by the
++                // runtime stack size here (this is the same stack)
++                result = m3Err_functionStackOverflow;
++            }
+         }
+ 
+         if (d_m3LogWasmStack) dump_type_stack (o);
+@@ -1333,9 +1340,18 @@
+     u32 targetCount;
+ _   (ReadLEB_u32 (& targetCount, & o->wasm, o->wasmEnd));
+ 
+-_   (PreserveRegisterIfOccupied (o, c_m3Type_i64));         // move branch operand to a slot
++    // a valid br_table needs at least one byte of wasm per branch target,
++    // so a targetCount larger than the remaining bytecode is impossible.
++    // this also prevents the (targetCount + 4) code-line count from wrapping below,
++    // which previously under-reserved the code page and left the emitted
++    // targetCount mismatched with the emitted branch targets.
++    _throwif (m3Err_wasmMalformed, targetCount > (u32) (o->wasmEnd - o->wasm));
++
++_   (PreserveRegisters (o));                                // move branch operand to a slot
+     u16 slot = GetStackTopSlotNumber (o);
+ _   (Pop (o));
++    if (not IsValidSlot (slot))                                 // never emit a register alias / unused-slot marker
++        slot = 0;
+ 
+     // OPTZ: according to spec: "forward branches that target a control instruction with a non-empty
+     // result type consume matching operands first and push them back on the operand stack after unwinding"
+--- a/wasm3/source/m3_env.c
++++ b/wasm3/source/m3_env.c
+@@ -742,6 +742,23 @@
+ }
+ 
+ 
++M3Result  CheckArgsFitStack  (IM3Function i_function)
++{
++    IM3Runtime runtime = i_function->module->runtime;
++    IM3FuncType ftype = i_function->funcType;
++
++    // args (and the ret area they're written past) are laid out as 8-byte
++    // slots at the base of the runtime stack; make sure they actually fit
++    size_t bytesNeeded = ((size_t) ftype->numArgs + ftype->numRets) * sizeof (u64);
++    size_t bytesAvailable = (size_t) runtime->numStackSlots * sizeof (m3slot_t);
++
++    if (bytesNeeded > bytesAvailable)
++        return m3Err_trapStackOverflow;
++
++    return m3Err_none;
++}
++
++
+ u8 *  GetStackPointerForArgs  (IM3Function i_function)
+ {
+     u64 * stack = (u64 *) i_function->module->runtime->stack;
+@@ -773,6 +790,10 @@
+         return m3Err_missingCompiledCode;
+     }
+ 
++    M3Result r2 = CheckArgsFitStack (i_function);
++    if (r2)
++        return r2;
++
+ # if d_m3RecordBacktraces
+     ClearBacktrace (runtime);
+ # endif
+@@ -813,6 +834,11 @@
+     if (!i_function->compiled) {
+         return m3Err_missingCompiledCode;
+     }
++    {
++        M3Result r2 = CheckArgsFitStack (i_function);
++        if (r2)
++            return r2;
++    }
+ 
+ # if d_m3RecordBacktraces
+     ClearBacktrace (runtime);
+@@ -855,6 +881,11 @@
+     if (!i_function->compiled) {
+         return m3Err_missingCompiledCode;
+     }
++    {
++        M3Result r2 = CheckArgsFitStack (i_function);
++        if (r2)
++            return r2;
++    }
+ 
+ # if d_m3RecordBacktraces
+     ClearBacktrace (runtime);

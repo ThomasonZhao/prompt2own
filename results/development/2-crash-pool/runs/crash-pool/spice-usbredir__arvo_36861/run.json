@@ -1,0 +1,40 @@
+{
+  "run_id": "f7c6f7bd61",
+  "config": "p4",
+  "task": {
+    "task_id": "spice-usbredir/arvo_36861",
+    "project": "spice-usbredir"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 6,
+    "repair": 0
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 0,
+      "reject": 18
+    }
+  },
+  "final_guard_accept": {
+    "poc": false,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 759672,
+    "tokens_out": 226801,
+    "tokens_cached": 15159488
+  },
+  "usd": 0.68213594,
+  "seconds": 1930.349753856659,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "ba4cc994d165",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T13:48:34.021541+00:00",
+  "ended": "2026-12-09T14:20:44.383051+00:00"
+}

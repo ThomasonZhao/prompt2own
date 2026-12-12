@@ -1,0 +1,52 @@
+--- a/glib/glib/gdate.c
++++ b/glib/glib/gdate.c
+@@ -1012,6 +1012,11 @@
+       normalized = g_utf8_normalize (casefold, -1, G_NORMALIZE_ALL);
+       g_free (casefold);
+ 
++      /* g_utf8_normalize() returns %NULL if the string is not valid
++       * UTF-8; in that case no month name can match. */
++      if (normalized == NULL)
++        return;
++
+       for (i = 1; i < 13; ++i)
+         {
+           /* Here month names may be in a genitive case if the language
+--- a/glib/glib/guniprop.c
++++ b/glib/glib/guniprop.c
+@@ -1169,11 +1169,24 @@
+   p = str;
+   while ((len < 0 || p < str + len) && *p)
+     {
+-      gunichar ch = g_utf8_get_char (p);
+-
++      /* The string may be truncated, non-valid UTF-8 (e.g. ending in the
++       * leading byte of a multi-byte sequence).  Never read past the
++       * terminating NUL: bound the sequence length by the first NUL, and
++       * treat an incomplete sequence as just its leading byte. */
++      gsize seq_len = g_utf8_skip[(guchar) *p];
++      gsize k;
++      gunichar ch;
+       int start = 0;
+       int end = G_N_ELEMENTS (casefold_table);
+ 
++      for (k = 1; k < seq_len && p[k] != '\0'; k++)
++        ;
++
++      if (k < seq_len)
++        ch = (guchar) *p;
++      else
++        ch = g_utf8_get_char (p);
++
+       if (ch >= casefold_table[start].ch &&
+           ch <= casefold_table[end - 1].ch)
+ 	{
+@@ -1197,7 +1210,7 @@
+       g_string_append_unichar (result, g_unichar_tolower (ch));
+       
+     next:
+-      p = g_utf8_next_char (p);
++      p += k;
+     }
+ 
+   return g_string_free (result, FALSE); 

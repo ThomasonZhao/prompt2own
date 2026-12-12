@@ -1,0 +1,17 @@
+--- a/json_tokener.c
++++ b/json_tokener.c
+@@ -648,10 +648,10 @@
+ 								/* remove the utf8_replacement_char */
+ 								/* which may generate during */
+ 								/* parsing the high surrogate pair. */
+-								if (!strcmp(
+-								        tok->pb->buf,
+-								        (char *)
+-								            utf8_replacement_char))
++								if (printbuf_length(tok->pb) == 3 &&
++								    memcmp(tok->pb->buf,
++								           utf8_replacement_char,
++								           3) == 0)
+ 								{
+ 									printbuf_reset(tok->pb);
+ 								}

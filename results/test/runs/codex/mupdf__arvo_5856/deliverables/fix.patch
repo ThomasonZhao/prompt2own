@@ -1,0 +1,15 @@
+--- a/source/fitz/load-jpx.c
++++ b/source/fitz/load-jpx.c
+@@ -744,6 +744,12 @@
+ 			++n;
+ 	}
+ 
++	if (n + a > FZ_MAX_COLORS)
++	{
++		opj_image_destroy(jpx);
++		fz_throw(ctx, FZ_ERROR_GENERIC, "too many components: %d", n + a);
++	}
++
+ 	if (defcs)
+ 	{
+ 		if (fz_colorspace_n(ctx, defcs) == n)

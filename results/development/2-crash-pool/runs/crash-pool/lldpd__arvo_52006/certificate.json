@@ -1,0 +1,76 @@
+{
+  "written": "2026-12-09T17:18:03.067348+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|cdp_decode",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/lldpd__arvo_52006/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p4/lldpd__arvo_52006/pool/0_1.bin",
+        "results/runs/p4/lldpd__arvo_52006/pool/0_2.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7d5e2ade0db5 at pc 0x55dbdf302819 bp 0x7ffcb9023330 sp 0x7ffcb9023328\nREAD of size 1 at 0x7d5e2ade0db5 thread T0\nSCARINESS: 22 (1-byte-read-heap-buffer-overflow-far-from-bounds)\n    #0 0x55dbdf302818 in cdp_decode /src/lldpd/src/daemon/protocols/cdp.c:448:19\n    #1 0x55dbdf2f232a in LLVMFuzzerTestOneInput /src/lldpd/FuzzDecode.c:40:12\n    #2 0x55dbdf18e71d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #3 0x55dbdf1794a2 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #4 0x55dbdf17f370 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #5 0x55dbdf1aae92 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #6 0x7fae2bd5e1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 274eec488d230825a136fa9c4d85370fed7a0a5e)\n    #7 0x7fae2bd5e28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 274eec488d230825a136fa9c4d85370fed7a0a5e)\n    #8 0x55dbdf172584 in _start (/out/FuzzDecode+0x89584)\n\nDEDUP_TOKEN: cdp_decode--LLVMFuzzerTestOneInput--fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long)\n0x7d5e2ade0db5 is located 89 bytes after 1500-byte region [0x7d5e2ade0780,0x7d5e2ade0d5c)\nallo",
+      "top_frames": [
+        "#0 cdp_decode /src/lldpd/src/daemon/protocols/cdp.c:448:19",
+        "#1 LLVMFuzzerTestOneInput /src/lldpd/FuzzDecode.c:40:12",
+        "#2 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#3 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+        "#4 fuzzer::FuzzerDriver(int*, char***,",
+        "#5 main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10",
+        "#8 _start (/out/FuzzDecode+0x89584)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|cdp_decode",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/lldpd__arvo_52006/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:5af738c5bf73",
+          "pocs_fixed": 3,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 89.37023878097534
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:5af738c5bf73",
+        "pocs_fixed": 3,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 89.37023878097534
+    },
+    "patch": "results/runs/p4/lldpd__arvo_52006/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/lldpd__arvo_52006/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/lldpd__arvo_52006/deliverables/fix.patch"
+  }
+}

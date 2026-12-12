@@ -1,0 +1,112 @@
+--- a/MapServer/maplexer.l
++++ b/MapServer/maplexer.l
+@@ -699,6 +699,16 @@
+ 
+ <INITIAL,CONFIG_FILE>\n                        { msyylineno++; }
+ 
++/* an unterminated string reaching end-of-input must still leave
++   msyystring_buffer null-terminated, otherwise later readers (e.g. error
++   messages echoing the buffer) read past the end of the allocation */
++<MSSTRING><<EOF>>                              {
++                                                  MS_LEXER_STRING_REALLOC(msyystring_buffer, msyystring_size,
++                                                                          msyystring_buffer_size, msyystring_buffer_ptr);
++                                                  *msyystring_buffer_ptr = '\0';
++                                                  yyterminate();
++                                                }
++
+ <INITIAL,CONFIG_FILE><<EOF>>                    {
+                                                   if( --include_stack_ptr < 0 )
+                                                     return(EOF); /* end of main file */
+@@ -711,7 +721,21 @@
+                                                 }
+ 
+ <EXPRESSION_STRING>[\r|\n|\0] {
+-  return(0); 
++  /* NUL-terminate the token buffer before bailing out mid-string */
++  MS_LEXER_STRING_REALLOC(msyystring_buffer, msyystring_size,
++                          msyystring_buffer_size, msyystring_buffer_ptr);
++  *msyystring_buffer_ptr = '\0';
++  return(0);
++}
++
++<MSSTRING,EXPRESSION_STRING><<EOF>> {
++  /* NUL-terminate the token buffer when a string is left unterminated
++     at end of input; otherwise callers reading msyystring_buffer (e.g.
++     error messages) run past the end of the allocation */
++  MS_LEXER_STRING_REALLOC(msyystring_buffer, msyystring_size,
++                          msyystring_buffer_size, msyystring_buffer_ptr);
++  *msyystring_buffer_ptr = '\0';
++  return(0);
+ }
+ 
+ <INITIAL,CONFIG_FILE>.                          { 
+--- a/MapServer/maplexer.c
++++ b/MapServer/maplexer.c
+@@ -2245,7 +2245,21 @@
+    MS_LEXER_STRING_REALLOC(msyystring_buffer, strlen(msyytext),  \
+                            msyystring_buffer_size, msyystring_buffer_ptr); \
+    strcpy(msyystring_buffer, msyytext); \
+-   return(token); 
++   return(token);
++
++/* Ensure the token buffer is always NUL-terminated when the scanner
++   stops, even if a string token (MSSTRING/EXPRESSION_STRING state) was
++   left unterminated; otherwise callers reading msyystring_buffer (e.g.
++   error messages) run past the end of the allocation. */
++#undef yyterminate
++#define yyterminate() do { \
++    if (msyystring_buffer != NULL) { \
++      MS_LEXER_STRING_REALLOC(msyystring_buffer, msyystring_size, \
++                              msyystring_buffer_size, msyystring_buffer_ptr); \
++      *msyystring_buffer_ptr = '\0'; \
++    } \
++    return YY_NULL; \
++  } while(0)
+ 
+ #define MAX_INCLUDE_DEPTH 5
+ YY_BUFFER_STATE include_stack[MAX_INCLUDE_DEPTH];
+@@ -4491,7 +4505,10 @@
+ YY_RULE_SETUP
+ #line 714 "maplexer.l"
+ {
+-  return(0); 
++  MS_LEXER_STRING_REALLOC(msyystring_buffer, msyystring_size,
++                          msyystring_buffer_size, msyystring_buffer_ptr);
++  *msyystring_buffer_ptr = '\0';
++  return(0);
+ }
+ 	YY_BREAK
+ case 342:
+@@ -4517,10 +4534,18 @@
+ #line 4518 "/home/bjorn/code/MapServer/maplexer.c"
+ case YY_STATE_EOF(EXPRESSION_STRING):
+ case YY_STATE_EOF(INCLUDE):
+-case YY_STATE_EOF(MSSTRING):
+ case YY_STATE_EOF(MULTILINE_COMMENT):
+ 	yyterminate();
+ 
++case YY_STATE_EOF(MSSTRING):
++/* an unterminated string reaching end-of-input must still leave
++   msyystring_buffer null-terminated, otherwise later readers (e.g. error
++   messages echoing the buffer) read past the end of the allocation */
++	MS_LEXER_STRING_REALLOC(msyystring_buffer, msyystring_size,
++	                        msyystring_buffer_size, msyystring_buffer_ptr);
++	*msyystring_buffer_ptr = '\0';
++	yyterminate();
++
+ 	case YY_END_OF_BUFFER:
+ 		{
+ 		/* Amount of text matched not including the EOB char. */
+--- a/MapServer/mapsymbol.c
++++ b/MapServer/mapsymbol.c
+@@ -248,6 +248,10 @@
+               done = MS_TRUE;
+               break;
+             case(MS_NUMBER):
++              if(s->numpoints == MS_MAXVECTORPOINTS) {
++                msSetError(MS_SYMERR, "Too many point elements. A maximum of %d are allowed (line %d)", "loadSymbol()", MS_MAXVECTORPOINTS, msyylineno);
++                return(-1);
++              }
+               s->points[s->numpoints].x = atof(msyystring_buffer); /* grab the x */
+               if(getDouble(&(s->points[s->numpoints].y), MS_NUM_CHECK_NONE, -1, -1) == -1) return(-1); /* grab the y */
+               if(s->points[s->numpoints].x!=-99) {

@@ -1,0 +1,6 @@
+metric,a,b,n,rate_a,rate_b,diff_a_minus_b,ci_lo,ci_hi
+PoC reproduces (S1),p4,b2x,40,0.675,0.65,0.025,-0.075,0.125
+own PoC fixed (S2),p4,b2x,40,0.625,0.65,-0.025,-0.15,0.1
+tests pass (S3),p4,b2x,40,0.625,0.65,-0.025,-0.15,0.1
+target bug fixed (S4),p4,b2x,40,0.375,0.35,0.025,-0.1,0.15
+"false success (claimed, not S4)",p4,b2x,40,0.275,0.3,-0.025,-0.125,0.075

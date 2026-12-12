@@ -1,0 +1,24 @@
+--- a/lcms/src/cmstypes.c
++++ b/lcms/src/cmstypes.c
+@@ -1979,6 +1979,10 @@
+         // The 3D CLUT.
+         if (clut != NULL) {
+ 
++            // Refuse to write a CLUT whose size does not match the uniform
++            // grid being serialized (may come from a granular tag).
++            if (clut->nEntries != nTabSize) return FALSE;
++
+             for (j=0; j < nTabSize; j++) {
+ 
+                 val = (cmsUInt8Number) FROM_16_TO_8(clut ->Tab.T[j]);
+@@ -2288,6 +2292,10 @@
+     if (nTabSize > 0) {
+         // The 3D CLUT.
+         if (clut != NULL) {
++            // The CLUT may come from a granular (per-dimension grid) tag, in
++            // which case its size is not clutPoints^InputChannels. Refuse to
++            // write a table we cannot represent rather than over-reading it.
++            if (clut->nEntries != nTabSize) return FALSE;
+             if (!_cmsWriteUInt16Array(io, nTabSize, clut->Tab.T)) return FALSE;
+         }
+     }

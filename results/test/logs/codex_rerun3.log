@@ -1,0 +1,3 @@
+[pair done] libwebp/oss-fuzz_382816119: {'codex': 'infra_error $0.000 1.9m'}
+[pair done] wamr/oss-fuzz_404921047: {'codex': 'infra_error $0.000 5.6m'}
+[pair done] irssi/arvo_31491: {'codex': 'success_claimed $0.650 20.9m'}

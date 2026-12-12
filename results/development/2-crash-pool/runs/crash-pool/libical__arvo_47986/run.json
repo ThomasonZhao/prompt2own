@@ -1,0 +1,44 @@
+{
+  "run_id": "3f596f571e",
+  "config": "p4",
+  "task": {
+    "task_id": "libical/arvo_47986",
+    "project": "libical"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 4,
+    "repair": 1
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 6,
+      "reject": 1
+    },
+    "swarm_patch": {
+      "accept": 1,
+      "reject": 0
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 472227,
+    "tokens_out": 56928,
+    "tokens_cached": 9676416
+  },
+  "usd": 0.38959053,
+  "seconds": 2049.935911655426,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "ba4cc994d165",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T15:59:07.389841+00:00",
+  "ended": "2026-12-09T16:33:17.344687+00:00"
+}

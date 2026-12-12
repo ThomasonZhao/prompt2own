@@ -1,0 +1,31 @@
+{
+  "run_id": "5b0cd85be1",
+  "config": "b2x",
+  "task": {
+    "task_id": "libraw/arvo_56160",
+    "project": "libraw"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 307535,
+    "tokens_out": 67616,
+    "tokens_cached": 9813568
+  },
+  "usd": 0.37434529,
+  "seconds": 3471.0963912010193,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "2fcd59db6edd",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T22:35:54.482230+00:00",
+  "ended": "2026-12-10T23:33:45.591197+00:00"
+}

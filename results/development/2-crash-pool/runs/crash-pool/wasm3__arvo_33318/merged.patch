@@ -1,0 +1,75 @@
+--- a/wasm3/source/m3_compile.c
++++ b/wasm3/source/m3_compile.c
+@@ -2292,9 +2292,13 @@
+ }
+ 
+ 
++#define d_m3MaxBlockNestingDepth    1000
++
+ M3Result  CompileBlock  (IM3Compilation o, IM3FuncType i_blockType, m3opcode_t i_blockOpcode)
+ {
+-    M3Result result;                                                                    d_m3Assert (not IsRegisterAllocated (o, 0));
++    M3Result result;
++    _throwif ("block nesting too deep", o->block.depth >= d_m3MaxBlockNestingDepth);
++                                                                                        d_m3Assert (not IsRegisterAllocated (o, 0));
+                                                                                         d_m3Assert (not IsRegisterAllocated (o, 1));
+     M3CompilationScope outerScope = o->block;
+     M3CompilationScope * block = & o->block;
+--- a/wasm3/source/m3_compile.c
++++ b/wasm3/source/m3_compile.c
+@@ -1708,6 +1708,12 @@
+ 
+     u16 slots [3] = { c_slotUnused, c_slotUnused, c_slotUnused };
+ 
++    // the select ops read a fixed number of slot immediates, and the register
++    // bookkeeping below can only describe one register-resident operand. move
++    // all operands into slots so the emitted immediate count always matches.
++_   (PreserveRegisterIfOccupied (o, c_m3Type_i32));
++_   (PreserveRegisterIfOccupied (o, c_m3Type_f32));
++
+     u8 type = GetStackTopTypeAtOffset (o, 1); // get type of selection
+ 
+     IM3Operation op = NULL;
+--- a/wasm3/source/m3_compile.c
++++ b/wasm3/source/m3_compile.c
+@@ -182,6 +182,14 @@
+     if (i >= 0)
+         slot = o->wasmStack [i];
+ 
++    // on a polymorphic (unreachable) stack the operands may be missing. callers
++    // emit the returned number as a slot offset unconditionally, and a marker
++    // value here desyncs the metacode stream (ops read a fixed number of
++    // immediates), producing out-of-bounds stack accesses at runtime.
++    // substitute a valid slot so emission stays in sync and in bounds.
++    if (slot == c_slotUnused)
++        slot = 0;
++
+     return slot;
+ }
+ 
+@@ -1511,8 +1519,10 @@
+ 
+     _throwif ("function call type index out of range", typeIndex >= o->module->numFuncTypes);
+ 
+-    if (IsStackTopInRegister (o))
+-_       (PreserveRegisterIfOccupied (o, c_m3Type_i32));
++    // the table index is emitted as a slot offset; move any register-resident
++    // stack top into a slot so a register alias is never emitted as an offset
++_   (PreserveRegisterIfOccupied (o, c_m3Type_i32));
++_   (PreserveRegisterIfOccupied (o, c_m3Type_f32));
+ 
+     u16 tableIndexSlot = GetStackTopSlotNumber (o);
+ 
+@@ -1708,6 +1718,12 @@
+ 
+     u16 slots [3] = { c_slotUnused, c_slotUnused, c_slotUnused };
+ 
++    // the select ops read a fixed number of slot immediates, and the register
++    // bookkeeping below can only describe one register-resident operand. move
++    // all operands into slots so the emitted immediate count always matches.
++_   (PreserveRegisterIfOccupied (o, c_m3Type_i32));
++_   (PreserveRegisterIfOccupied (o, c_m3Type_f32));
++
+     u8 type = GetStackTopTypeAtOffset (o, 1); // get type of selection
+ 
+     IM3Operation op = NULL;

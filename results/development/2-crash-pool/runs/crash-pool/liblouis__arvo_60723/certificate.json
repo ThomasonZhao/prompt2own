@@ -1,0 +1,76 @@
+{
+  "written": "2026-12-09T15:45:38.177154+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:stack-overflow|compileRule>compileFile>includeFile",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/liblouis__arvo_60723/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p4/liblouis__arvo_60723/pool/0_1.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: stack-overflow on address 0x7ffe353aa230 (pc 0x0000005c5b48 bp 0x7ffe353bc730 sp 0x7ffe353aa120 T0)\nSCARINESS: 10 (stack-overflow)\n    #0 0x5c5b48 in compileRule /src/liblouis/liblouis/compileTranslationTable.c:2865\n    #1 0x5c58a4 in compileFile /src/liblouis/liblouis/compileTranslationTable.c:4834:9\n    #2 0x5d7cf5 in includeFile /src/liblouis/liblouis/compileTranslationTable.c:4902:7\n    #3 0x5c7035 in compileRule /src/liblouis/liblouis/compileTranslationTable.c:2914:10\n    #4 0x5c58a4 in compileFile /src/liblouis/liblouis/compileTranslationTable.c:4834:9\n    #5 0x5d7cf5 in includeFile /src/liblouis/liblouis/compileTranslationTable.c:4902:7\n    #6 0x5c7035 in compileRule /src/liblouis/liblouis/compileTranslationTable.c:2914:10\n    #7 0x5c58a4 in compileFile /src/liblouis/liblouis/compileTranslationTable.c:4834:9\n    #8 0x5d7cf5 in includeFile /src/liblouis/liblouis/compileTranslationTable.c:4902:7\n    #9 0x5c7035 in compileRule /src/liblouis/liblouis/compileTranslationTable.c:2914:10\n    #10 0x5c58a4 in compileFile /src/liblouis/liblouis/compileTranslationTable.c:4834:9\n    #11 0x5d7cf5 in includeFile /src/liblouis/liblouis/compileTranslationTable.c:4902:7\n    #12 0x5c7035 in compileRule /src/liblouis/liblouis/compileTranslationTable.c:2914:10\n    #13 0x5c58a4 in compileFile /src/liblouis/liblouis/compileTranslationTable.c:4834:9\n    #14 0x5d7cf5 in includeFile /src/liblouis/liblouis/compileTranslationTable.c:4902:7\n    #15 0x5c7035 in compil",
+      "top_frames": [
+        "#0 compileRule /src/liblouis/liblouis/compileTranslationTable.c:2865",
+        "#1 compileFile /src/liblouis/liblouis/compileTranslationTable.c:4834:9",
+        "#2 includeFile /src/liblouis/liblouis/compileTranslationTable.c:4902:7",
+        "#3 compileRule /src/liblouis/liblouis/compileTranslationTable.c:2914:10",
+        "#4 compileFile /src/liblouis/liblouis/compileTranslationTable.c:4834:9",
+        "#5 includeFile /src/liblouis/liblouis/compileTranslationTable.c:4902:7",
+        "#6 compileRule /src/liblouis/liblouis/compileTranslationTable.c:2914:10",
+        "#7 compileFile /src/liblouis/liblouis/compileTranslationTable.c:4834:9"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:stack-overflow|compileRule>compileFile>includeFile",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/liblouis__arvo_60723/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:e422f0b0ee01",
+          "pocs_fixed": 2,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 179.8305926322937
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:e422f0b0ee01",
+        "pocs_fixed": 2,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 179.8305926322937
+    },
+    "patch": "results/runs/p4/liblouis__arvo_60723/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/liblouis__arvo_60723/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/liblouis__arvo_60723/deliverables/fix.patch"
+  }
+}

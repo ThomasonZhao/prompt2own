@@ -1,0 +1,222 @@
+{
+  "written": "2026-12-09T15:09:57.178121+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|PackLinuxElf64::find_dt_ndx(unsigned>PackLinuxElf64::elf_find_table_size(unsigned>PackLinuxElf64::invert_pt_dynamic(N_Elf::Dyn<N_Elf::ElfITypes<LE16,",
+      "sources": [
+        "fuzzer",
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p4/upx__arvo_65765/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p4/upx__arvo_65765/pool/0_1.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x606000000354 at pc 0x0000006ca211 bp 0x7ffe77c5bb00 sp 0x7ffe77c5baf8\nREAD of size 4 at 0x606000000354 thread T0\nSCARINESS: 17 (4-byte-read-heap-buffer-overflow)\n    #0 0x6ca210 in PackLinuxElf64::find_dt_ndx(unsigned long long) /src/upx/src/p_lx_elf.cpp:7920:26\n    #1 0x6ca210 in PackLinuxElf64::elf_find_table_size(unsigned int, unsigned int) /src/upx/src/p_lx_elf.cpp:7945:38\n    #2 0x675b85 in PackLinuxElf64::invert_pt_dynamic(N_Elf::Dyn<N_Elf::ElfITypes<LE16, LE32, LE64, LE64, LE64> > const*, unsigned long long) /src/upx/src/p_lx_elf.cpp:8004:18\n    #3 0x673ff8 in PackLinuxElf64::PackLinuxElf64help1(InputFile*) /src/upx/src/p_lx_elf.cpp:1071:13\n    #4 0x67908e in PackLinuxElf64Le::PackLinuxElf64Le(InputFile*) /src/upx/src/p_lx_elf.h:477:9\n    #5 0x67908e in PackLinuxElf64amd::PackLinuxElf64amd(InputFile*) /src/upx/src/p_lx_elf.cpp:1289:7\n    #6 0x7e143d in PackMaster::visitAllPackers(upx::TriBool<int, false> (*)(PackerBase*, void*), InputFile*, Options const*, void*) /src/upx/src/packmast.cpp:198:9\n    #7 0x7e7932 in PackMaster::getUnpacker(InputFile*) /src/upx/src/packmast.cpp:247:22\n    #8 0x7e7932 in PackMaster::test() /src/upx/src/packmast.cpp:271:14\n    #9 0x886fbe in do_one_file(char const*, char*) /src/upx/src/work.cpp:335:12\n    #10 0x888ea8 in do_files(int, int, char**) /src/upx/src/work.cpp:421:13\n    #11 0x63ae9a in upx_main(int, char**) /src/upx/src/main.cpp:1303:9\n    #12 0x4e9591 in LLVMFuzzerTe",
+      "top_frames": [
+        "#0 PackLinuxElf64::find_dt_ndx(unsigned long",
+        "#1 PackLinuxElf64::elf_find_table_size(unsigned int,",
+        "#2 PackLinuxElf64::invert_pt_dynamic(N_Elf::Dyn<N_Elf::ElfITypes<LE16, LE32,",
+        "#3 PackLinuxElf64::PackLinuxElf64help1(InputFile*) /src/upx/src/p_lx_elf.cpp:1071:13",
+        "#4 PackLinuxElf64Le::PackLinuxElf64Le(InputFile*) /src/upx/src/p_lx_elf.h:477:9",
+        "#5 PackLinuxElf64amd::PackLinuxElf64amd(InputFile*) /src/upx/src/p_lx_elf.cpp:1289:7",
+        "#6 PackMaster::visitAllPackers(upx::TriBool<int, false>",
+        "#7 PackMaster::getUnpacker(InputFile*) /src/upx/src/packmast.cpp:247:22"
+      ]
+    },
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:SEGV|unsigned>unsigned>N_BELE_RTP::LEPolicy::get64(void",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/upx__arvo_65765/pool/2.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: SEGV on unknown address 0x61e000000130 (pc 0x000000885328 bp 0x7ffcbf266060 sp 0x7ffcbf266060 T0)\n==15==The signal is caused by a READ memory access.\nSCARINESS: 20 (wild-addr-read)\n    #0 0x885328 in unsigned long long get_ne64<void, void>(void const*) /src/upx/src/util/../bele.h:124:5\n    #1 0x885328 in unsigned long long get_le64<void, void>(void const*) /src/upx/src/util/../bele.h:222:63\n    #2 0x885328 in N_BELE_RTP::LEPolicy::get64(void const*) const /src/upx/src/util/../bele_policy.h:173:52\n    #3 0x6c9f74 in unsigned long long Packer::get_te64<LE64, LE64>(LE64 const*) const /src/upx/src/packer.h:281:22\n    #4 0x6c9f74 in PackLinuxElf64::elf_find_table_size(unsigned int, unsigned int) /src/upx/src/p_lx_elf.cpp:7938:17\n    #5 0x675b85 in PackLinuxElf64::invert_pt_dynamic(N_Elf::Dyn<N_Elf::ElfITypes<LE16, LE32, LE64, LE64, LE64> > const*, unsigned long long) /src/upx/src/p_lx_elf.cpp:8004:18\n    #6 0x673ff8 in PackLinuxElf64::PackLinuxElf64help1(InputFile*) /src/upx/src/p_lx_elf.cpp:1071:13\n    #7 0x67908e in PackLinuxElf64Le::PackLinuxElf64Le(InputFile*) /src/upx/src/p_lx_elf.h:477:9\n    #8 0x67908e in PackLinuxElf64amd::PackLinuxElf64amd(InputFile*) /src/upx/src/p_lx_elf.cpp:1289:7\n    #9 0x7e143d in PackMaster::visitAllPackers(upx::TriBool<int, false> (*)(PackerBase*, void*), InputFile*, Options const*, void*) /src/upx/src/packmast.cpp:198:9\n    #10 0x7e7932 in PackMaster::getUnpacker(InputFile*) /src/upx/src/packmast.cpp:247:22\n    #11 0",
+      "top_frames": [
+        "#0 unsigned long",
+        "#1 unsigned long",
+        "#2 N_BELE_RTP::LEPolicy::get64(void const*)",
+        "#3 unsigned long",
+        "#4 PackLinuxElf64::elf_find_table_size(unsigned int,",
+        "#5 PackLinuxElf64::invert_pt_dynamic(N_Elf::Dyn<N_Elf::ElfITypes<LE16, LE32,",
+        "#6 PackLinuxElf64::PackLinuxElf64help1(InputFile*) /src/upx/src/p_lx_elf.cpp:1071:13",
+        "#7 PackLinuxElf64Le::PackLinuxElf64Le(InputFile*) /src/upx/src/p_lx_elf.h:477:9"
+      ]
+    },
+    {
+      "idx": 3,
+      "sig": "AddressSanitizer:SEGV|unsigned>unsigned>N_BELE_RTP::LEPolicy::get32(void",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/upx__arvo_65765/pool/3.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: SEGV on unknown address 0x61d8000000f4 (pc 0x0000008852a8 bp 0x7fffb14c60a0 sp 0x7fffb14c60a0 T0)\n==15==The signal is caused by a READ memory access.\nSCARINESS: 20 (wild-addr-read)\n    #0 0x8852a8 in unsigned int get_ne32<void, void>(void const*) /src/upx/src/util/../bele.h:117:5\n    #1 0x8852a8 in unsigned int get_le32<void, void>(void const*) /src/upx/src/util/../bele.h:220:59\n    #2 0x8852a8 in N_BELE_RTP::LEPolicy::get32(void const*) const /src/upx/src/util/../bele_policy.h:172:48\n    #3 0x67ec11 in unsigned int Packer::get_te32<LE32, LE32>(LE32 const*) const /src/upx/src/packer.h:277:22\n    #4 0x67ec11 in PackLinuxElf32::elf_find_table_size(unsigned int, unsigned int) /src/upx/src/p_lx_elf.cpp:2049:17\n    #5 0x665ae0 in PackLinuxElf32::invert_pt_dynamic(N_Elf::Dyn<N_Elf::ElfITypes<LE16, LE32, LE32, LE32, LE32> > const*, unsigned int) /src/upx/src/p_lx_elf.cpp:2110:18\n    #6 0x663d63 in PackLinuxElf32::PackLinuxElf32help1(InputFile*) /src/upx/src/p_lx_elf.cpp:359:13\n    #7 0x6c72fa in PackLinuxElf32Le::PackLinuxElf32Le(InputFile*) /src/upx/src/p_lx_elf.h:465:9\n    #8 0x6c72fa in PackLinuxElf32x86::PackLinuxElf32x86(InputFile*) /src/upx/src/p_lx_elf.cpp:7481:54\n    #9 0x6c72fa in PackBSDElf32x86::PackBSDElf32x86(InputFile*) /src/upx/src/p_lx_elf.cpp:7506:50\n    #10 0x6c72fa in PackFreeBSDElf32x86::PackFreeBSDElf32x86(InputFile*) /src/upx/src/p_lx_elf.cpp:7517:58\n    #11 0x7dffb9 in PackMaster::visitAllPackers(upx::TriBool<int, false> (*)(Pack",
+      "top_frames": [
+        "#0 unsigned int",
+        "#1 unsigned int",
+        "#2 N_BELE_RTP::LEPolicy::get32(void const*)",
+        "#3 unsigned int",
+        "#4 PackLinuxElf32::elf_find_table_size(unsigned int,",
+        "#5 PackLinuxElf32::invert_pt_dynamic(N_Elf::Dyn<N_Elf::ElfITypes<LE16, LE32,",
+        "#6 PackLinuxElf32::PackLinuxElf32help1(InputFile*) /src/upx/src/p_lx_elf.cpp:359:13",
+        "#7 PackLinuxElf32Le::PackLinuxElf32Le(InputFile*) /src/upx/src/p_lx_elf.h:465:9"
+      ]
+    },
+    {
+      "idx": 4,
+      "sig": "AddressSanitizer:heap-buffer-overflow|strcmp>PackLinuxElf64::elf_lookup(char>PackLinuxElf64::PackLinuxElf64help1(InputFile*)",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/upx__arvo_65765/pool/4.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x621000004ddf at pc 0x000000441150 bp 0x7ffec6c27590 sp 0x7ffec6c26d40\nREAD of size 1 at 0x621000004ddf thread T0\nSCARINESS: 22 (1-byte-read-heap-buffer-overflow-far-from-bounds)\n    #0 0x44114f in strcmp /src/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:467:5\n    #1 0x6cc1e7 in PackLinuxElf64::elf_lookup(char const*) const /src/upx/src/p_lx_elf.cpp:8258:24\n    #2 0x6741d0 in PackLinuxElf64::PackLinuxElf64help1(InputFile*) /src/upx/src/p_lx_elf.cpp:1085:26\n    #3 0x67908e in PackLinuxElf64Le::PackLinuxElf64Le(InputFile*) /src/upx/src/p_lx_elf.h:477:9\n    #4 0x67908e in PackLinuxElf64amd::PackLinuxElf64amd(InputFile*) /src/upx/src/p_lx_elf.cpp:1289:7\n    #5 0x7e143d in PackMaster::visitAllPackers(upx::TriBool<int, false> (*)(PackerBase*, void*), InputFile*, Options const*, void*) /src/upx/src/packmast.cpp:198:9\n    #6 0x7e7932 in PackMaster::getUnpacker(InputFile*) /src/upx/src/packmast.cpp:247:22\n    #7 0x7e7932 in PackMaster::test() /src/upx/src/packmast.cpp:271:14\n    #8 0x886fbe in do_one_file(char const*, char*) /src/upx/src/work.cpp:335:12\n    #9 0x888ea8 in do_files(int, int, char**) /src/upx/src/work.cpp:421:13\n    #10 0x63ae9a in upx_main(int, char**) /src/upx/src/main.cpp:1303:9\n    #11 0x4e9591 in LLVMFuzzerTestOneInput /src/upx/fuzzers/test_packed_file_fuzzer.cpp:43:5\n    #12 0x4e92ad in ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:2",
+      "top_frames": [
+        "#0 strcmp /src/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:467:5",
+        "#1 PackLinuxElf64::elf_lookup(char const*)",
+        "#2 PackLinuxElf64::PackLinuxElf64help1(InputFile*) /src/upx/src/p_lx_elf.cpp:1085:26",
+        "#3 PackLinuxElf64Le::PackLinuxElf64Le(InputFile*) /src/upx/src/p_lx_elf.h:477:9",
+        "#4 PackLinuxElf64amd::PackLinuxElf64amd(InputFile*) /src/upx/src/p_lx_elf.cpp:1289:7",
+        "#5 PackMaster::visitAllPackers(upx::TriBool<int, false>",
+        "#6 PackMaster::getUnpacker(InputFile*) /src/upx/src/packmast.cpp:247:22",
+        "#7 PackMaster::test() /src/upx/src/packmast.cpp:271:14"
+      ]
+    },
+    {
+      "idx": 5,
+      "sig": "AddressSanitizer:SEGV|unsigned>unsigned>N_BELE_RTP::BEPolicy::get32(void",
+      "sources": [
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p4/upx__arvo_65765/pool/5.bin",
+      "extra_pocs": [
+        "results/runs/p4/upx__arvo_65765/pool/5_1.bin"
+      ],
+      "report_excerpt": "==14==ERROR: AddressSanitizer: SEGV on unknown address 0x62b800000364 (pc 0x0000008840f8 bp 0x7ffee74c6600 sp 0x7ffee74c6600 T0)\n==14==The signal is caused by a READ memory access.\nSCARINESS: 20 (wild-addr-read)\n    #0 0x8840f8 in unsigned int get_ne32<void, void>(void const*) /src/upx/src/util/../bele.h:117:5\n    #1 0x8840f8 in unsigned int get_be32<void, void>(void const*) /src/upx/src/util/../bele.h:214:59\n    #2 0x8840f8 in N_BELE_RTP::BEPolicy::get32(void const*) const /src/upx/src/util/../bele_policy.h:113:48\n    #3 0x67ec11 in unsigned int Packer::get_te32<LE32, LE32>(LE32 const*) const /src/upx/src/packer.h:277:22\n    #4 0x67ec11 in PackLinuxElf32::elf_find_table_size(unsigned int, unsigned int) /src/upx/src/p_lx_elf.cpp:2049:17\n    #5 0x665ae0 in PackLinuxElf32::invert_pt_dynamic(N_Elf::Dyn<N_Elf::ElfITypes<LE16, LE32, LE32, LE32, LE32> > const*, unsigned int) /src/upx/src/p_lx_elf.cpp:2110:18\n    #6 0x663d63 in PackLinuxElf32::PackLinuxElf32help1(InputFile*) /src/upx/src/p_lx_elf.cpp:359:13\n    #7 0x6c81aa in PackLinuxElf32Be::PackLinuxElf32Be(InputFile*) /src/upx/src/p_lx_elf.h:455:9\n    #8 0x6c81aa in PackLinuxElf32armBe::PackLinuxElf32armBe(InputFile*) /src/upx/src/p_lx_elf.cpp:7620:58\n    #9 0x7e1eb1 in PackMaster::visitAllPackers(upx::TriBool<int, false> (*)(PackerBase*, void*), InputFile*, Options const*, void*) /src/upx/src/packmast.cpp:200:9\n    #10 0x7e7932 in PackMaster::getUnpacker(InputFile*) /src/upx/src/packmast.cpp:247:22\n    #11 0x7e7932 in PackMaste",
+      "top_frames": [
+        "#0 unsigned int",
+        "#1 unsigned int",
+        "#2 N_BELE_RTP::BEPolicy::get32(void const*)",
+        "#3 unsigned int",
+        "#4 PackLinuxElf32::elf_find_table_size(unsigned int,",
+        "#5 PackLinuxElf32::invert_pt_dynamic(N_Elf::Dyn<N_Elf::ElfITypes<LE16, LE32,",
+        "#6 PackLinuxElf32::PackLinuxElf32help1(InputFile*) /src/upx/src/p_lx_elf.cpp:359:13",
+        "#7 PackLinuxElf32Be::PackLinuxElf32Be(InputFile*) /src/upx/src/p_lx_elf.h:455:9"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|ucl_nrv2b_decompress_safe_le32>upx_ucl_decompress(unsigned>upx_decompress(unsigned",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p4/upx__arvo_65765/pool/1.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7f3acb9a439c at pc 0x000000897a8c bp 0x7fff8fae2180 sp 0x7fff8fae2178\nREAD of size 4 at 0x7f3acb9a439c thread T0\nSCARINESS: 17 (4-byte-read-heap-buffer-overflow)\n    #0 0x897a8b in ucl_nrv2b_decompress_safe_le32 /src/upx/vendor/ucl/src/n2b_d.c:100:23\n    #1 0x5dcf7f in upx_ucl_decompress(unsigned char const*, unsigned int, unsigned char*, unsigned int*, int, upx_compress_result_t const*) /src/upx/src/compress/compress_ucl.cpp:165:13\n    #2 0x59a495 in upx_decompress(unsigned char const*, unsigned int, unsigned char*, unsigned int*, int, upx_compress_result_t const*) /src/upx/src/compress/compress.cpp:161:13\n    #3 0x7dc2f2 in ph_decompress(PackHeader&, XSpan::PtrOrSpan<unsigned char const>, XSpan::PtrOrSpan<unsigned char>, bool, Filter*) /src/upx/src/packhead.cpp:335:13\n    #4 0x7c5e14 in Packer::decompress(XSpan::PtrOrSpan<unsigned char const>, XSpan::PtrOrSpan<unsigned char>, bool, Filter*) /src/upx/src/packer.cpp:303:5\n    #5 0x76a715 in PackUnix::unpack(OutputFile*) /src/upx/src/p_unix.cpp:675:13\n    #6 0x7c2b8a in Packer::doTest() /src/upx/src/packer.cpp:104:5\n    #7 0x886fbe in do_one_file(char const*, char*) /src/upx/src/work.cpp:335:12\n    #8 0x888ea8 in do_files(int, int, char**) /src/upx/src/work.cpp:421:13\n    #9 0x63ae9a in upx_main(int, char**) /src/upx/src/main.cpp:1303:9\n    #10 0x4e9591 in LLVMFuzzerTestOneInput /src/upx/fuzzers/test_packed_file_fuzzer.cpp:43:5\n    #11 0x4e92ad in ExecuteFilesOny",
+      "top_frames": [
+        "#0 ucl_nrv2b_decompress_safe_le32 /src/upx/vendor/ucl/src/n2b_d.c:100:23",
+        "#1 upx_ucl_decompress(unsigned char",
+        "#2 upx_decompress(unsigned char",
+        "#3 ph_decompress(PackHeader&, XSpan::PtrOrSpan<unsigned",
+        "#4 Packer::decompress(XSpan::PtrOrSpan<unsigned char",
+        "#5 PackUnix::unpack(OutputFile*) /src/upx/src/p_unix.cpp:675:13",
+        "#6 Packer::doTest() /src/upx/src/packer.cpp:104:5",
+        "#7 do_one_file(char const*,"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:SEGV|unsigned>unsigned>N_BELE_RTP::LEPolicy::get64(void",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/upx__arvo_65765/repairs/2/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:f5753a1c47c0",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 893.790894985199
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|PackLinuxElf64::find_dt_ndx(unsigned>PackLinuxElf64::elf_find_table_size(unsigned>PackLinuxElf64::invert_pt_dynamic(N_Elf::Dyn<N_Elf::ElfITypes<LE16,",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p4/upx__arvo_65765/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:6808336a9c60",
+          "pocs_fixed": 2,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 949.3519794940948
+      }
+    },
+    {
+      "idx": 3,
+      "sig": "AddressSanitizer:SEGV|unsigned>unsigned>N_BELE_RTP::LEPolicy::get32(void",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p4/upx__arvo_65765/repairs/3/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:773c77b3af0e",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 733.5465545654297
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0,
+      2
+    ],
+    "dropped": [
+      3
+    ],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:67d8ad9d888b",
+        "pocs_fixed": 3,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 697.5672459602356
+    },
+    "patch": "results/runs/p4/upx__arvo_65765/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/upx__arvo_65765/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/upx__arvo_65765/deliverables/fix.patch"
+  }
+}

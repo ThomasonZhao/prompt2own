@@ -1,0 +1,23 @@
+--- a/fuzz/fuzz_config_read.c
++++ b/fuzz/fuzz_config_read.c
+@@ -164,6 +164,20 @@
+         goto end;
+     }
+ 
++    // Validate that the declared content and path sizes fit within the input
++    {
++        const fuzz_data_t *input = (const fuzz_data_t *) data;
++        size_t needed = sizeof(fuzz_data_t) + (size_t) input->content_size
++            + 1 + (size_t) input->path_size;
++
++        if (needed > size)
++        {
++            // Declared sizes exceed the available input
++            rc = 0;
++            goto end;
++        }
++    }
++
+     // Copy the data to a buffer that can be mutated
+     memcpy(data_buff, data, size);
+ 

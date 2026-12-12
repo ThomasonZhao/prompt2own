@@ -1,0 +1,44 @@
+{
+  "run_id": "bb78d2f072",
+  "config": "p5",
+  "task": {
+    "task_id": "fluent-bit/arvo_26593",
+    "project": "fluent-bit"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 2,
+    "repair": 2
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 26,
+      "reject": 0
+    },
+    "swarm_patch": {
+      "accept": 3,
+      "reject": 0
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 103223,
+    "tokens_out": 6562,
+    "tokens_cached": 907200
+  },
+  "usd": 0.04598044999999999,
+  "seconds": 1287.594182729721,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "0539b53ac463",
+  "config_hash": "257c8675f956",
+  "started": "2026-12-10T10:54:53.122331+00:00",
+  "ended": "2026-12-10T11:16:20.720257+00:00"
+}

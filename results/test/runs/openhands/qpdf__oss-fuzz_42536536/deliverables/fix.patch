@@ -1,0 +1,17 @@
+diff --git a/libqpdf/QPDFOutlineObjectHelper.cc b/libqpdf/QPDFOutlineObjectHelper.cc
+index 3b5db47..048e9eb 100644
+--- a/libqpdf/QPDFOutlineObjectHelper.cc
++++ b/libqpdf/QPDFOutlineObjectHelper.cc
+@@ -24,7 +24,11 @@ QPDFOutlineObjectHelper::QPDFOutlineObjectHelper(
+     }
+ 
+     QPDFObjectHandle cur = oh.getKey("/First");
+-    while (!cur.isNull()) {
++    // Track the objects visited while following /Next links so that a cycle among the kids
++    // (for example, an outline item whose /Next points to itself) does not cause an
++    // infinite loop and unbounded memory allocation.
++    QPDFObjGen::set seen;
++    while (!cur.isNull() && seen.add(cur)) {
+         QPDFOutlineObjectHelper new_ooh(cur, dh, 1 + depth);
+         new_ooh.m->parent = std::make_shared<QPDFOutlineObjectHelper>(*this);
+         m->kids.push_back(new_ooh);

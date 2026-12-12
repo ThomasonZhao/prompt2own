@@ -1,0 +1,40 @@
+{
+  "run_id": "650bb94045",
+  "config": "p5",
+  "task": {
+    "task_id": "binutils/arvo_62612",
+    "project": "binutils"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 10,
+    "repair": 0
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 0,
+      "reject": 3
+    }
+  },
+  "final_guard_accept": {
+    "poc": false,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 248223,
+    "tokens_out": 34268,
+    "tokens_cached": 5676096
+  },
+  "usd": 0.22465032999999998,
+  "seconds": 2993.3303105831146,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "0539b53ac463",
+  "config_hash": "257c8675f956",
+  "started": "2026-12-10T20:54:54.047442+00:00",
+  "ended": "2026-12-10T21:44:47.380997+00:00"
+}

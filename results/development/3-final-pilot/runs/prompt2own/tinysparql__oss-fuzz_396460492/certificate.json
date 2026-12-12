@@ -1,0 +1,157 @@
+{
+  "written": "2026-12-10T11:38:48.064060+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|g_utf8_get_char>terminal_PN_PREFIX",
+      "sources": [
+        "lane:hotspot"
+      ],
+      "poc": "results/dev_v2/runs/p5/tinysparql__oss-fuzz_396460492/pool/0.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7deca5315100 at pc 0x557fafff7b35 bp 0x7ffd07cf9560 sp 0x7ffd07cf9558\nREAD of size 1 at 0x7deca5315100 thread T0\n    #0 0x557fafff7b34 in g_utf8_get_char /work/meson/../../src/tinysparql/subprojects/glib-2.80.3/glib/gutf8.c:341:3\n    #1 0x557fb02356c7 in terminal_PN_PREFIX /work/meson/../../src/tinysparql/src/libtinysparql/core/tracker-sparql-grammar.h:1703:3\n    #2 0x557fb02356c7 in terminal_PNAME_NS /work/meson/../../src/tinysparql/src/libtinysparql/core/tracker-sparql-grammar.h:1725:2\n    #3 0x557fb0233ef1 in parse_terminal /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:254:7\n    #4 0x557fb02303e4 in handle_prefix /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:371:7\n    #5 0x557fb02303e4 in tracker_deserializer_turtle_iterate_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:614:10\n    #6 0x557fb02303e4 in tracker_deserializer_turtle_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:942:9\n    #7 0x557fb010001d in tracker_sparql_cursor_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-cursor.c:548:12\n    #8 0x557fb013f025 in tracker_data_load_from_deserializer /work/meson/../../src/tinysparql/src/libtinysparql/core/tracker-data-update.c:3407:9\n    #9 0x557fb022459d in tracker_direct_batch_update /work/meson/../../src/tinysparql/src/libtinysparql/direct/tracke",
+      "top_frames": [
+        "#0 g_utf8_get_char /work/meson/../../src/tinysparql/subprojects/glib-2.80.3/glib/gutf8.c:341:3",
+        "#1 terminal_PN_PREFIX /work/meson/../../src/tinysparql/src/libtinysparql/core/tracker-sparql-grammar.h:1703:3",
+        "#2 terminal_PNAME_NS /work/meson/../../src/tinysparql/src/libtinysparql/core/tracker-sparql-grammar.h:1725:2",
+        "#3 parse_terminal /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:254:7",
+        "#4 handle_prefix /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:371:7",
+        "#5 tracker_deserializer_turtle_iterate_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:614:10",
+        "#6 tracker_deserializer_turtle_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:942:9",
+        "#7 tracker_sparql_cursor_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-cursor.c:548:12"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|g_utf8_get_char>terminal_BLANK_NODE_LABEL",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/dev_v2/runs/p5/tinysparql__oss-fuzz_396460492/pool/1.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7dd796115100 at pc 0x555ec3414b35 bp 0x7ffd07d27300 sp 0x7ffd07d272f8\nREAD of size 1 at 0x7dd796115100 thread T0\n    #0 0x555ec3414b34 in g_utf8_get_char /work/meson/../../src/tinysparql/subprojects/glib-2.80.3/glib/gutf8.c:341:3\n    #1 0x555ec36534d7 in terminal_BLANK_NODE_LABEL /work/meson/../../src/tinysparql/src/libtinysparql/core/tracker-sparql-grammar.h:1825:2\n    #2 0x555ec3650ef1 in parse_terminal /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:254:7\n    #3 0x555ec364f1b1 in tracker_deserializer_turtle_iterate_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:699:15\n    #4 0x555ec364f1b1 in tracker_deserializer_turtle_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:942:9\n    #5 0x555ec351d01d in tracker_sparql_cursor_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-cursor.c:548:12\n    #6 0x555ec355c025 in tracker_data_load_from_deserializer /work/meson/../../src/tinysparql/src/libtinysparql/core/tracker-data-update.c:3407:9\n    #7 0x555ec364159d in tracker_direct_batch_update /work/meson/../../src/tinysparql/src/libtinysparql/direct/tracker-direct-batch.c:382:4\n    #8 0x555ec363a8a8 in tracker_direct_connection_update_batch /work/meson/../../src/tinysparql/src/libtinysparql/direct/tracker-direct.c:1665:2\n    #9 0x555ec3072e91 in LLVMFuzzerTestOneInput /work/meson/../../src/tinysparql/",
+      "top_frames": [
+        "#0 g_utf8_get_char /work/meson/../../src/tinysparql/subprojects/glib-2.80.3/glib/gutf8.c:341:3",
+        "#1 terminal_BLANK_NODE_LABEL /work/meson/../../src/tinysparql/src/libtinysparql/core/tracker-sparql-grammar.h:1825:2",
+        "#2 parse_terminal /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:254:7",
+        "#3 tracker_deserializer_turtle_iterate_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:699:15",
+        "#4 tracker_deserializer_turtle_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:942:9",
+        "#5 tracker_sparql_cursor_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-cursor.c:548:12",
+        "#6 tracker_data_load_from_deserializer /work/meson/../../src/tinysparql/src/libtinysparql/core/tracker-data-update.c:3407:9",
+        "#7 tracker_direct_batch_update /work/meson/../../src/tinysparql/src/libtinysparql/direct/tracker-direct-batch.c:382:4"
+      ]
+    },
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:heap-buffer-overflow|g_utf8_get_char>terminal_IRIREF",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/dev_v2/runs/p5/tinysparql__oss-fuzz_396460492/pool/2.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7d9d06115100 at pc 0x55dfa86a5b35 bp 0x7fff1af830a0 sp 0x7fff1af83098\nREAD of size 1 at 0x7d9d06115100 thread T0\n    #0 0x55dfa86a5b34 in g_utf8_get_char /work/meson/../../src/tinysparql/subprojects/glib-2.80.3/glib/gutf8.c:341:3\n    #1 0x55dfa88e2307 in terminal_IRIREF /work/meson/../../src/tinysparql/src/libtinysparql/core/tracker-sparql-grammar.h:1683:2\n    #2 0x55dfa88e1ef1 in parse_terminal /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:254:7\n    #3 0x55dfa88dee78 in tracker_deserializer_turtle_iterate_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:688:8\n    #4 0x55dfa88dee78 in tracker_deserializer_turtle_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:942:9\n    #5 0x55dfa87ae01d in tracker_sparql_cursor_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-cursor.c:548:12\n    #6 0x55dfa87ed025 in tracker_data_load_from_deserializer /work/meson/../../src/tinysparql/src/libtinysparql/core/tracker-data-update.c:3407:9\n    #7 0x55dfa88d259d in tracker_direct_batch_update /work/meson/../../src/tinysparql/src/libtinysparql/direct/tracker-direct-batch.c:382:4\n    #8 0x55dfa88cb8a8 in tracker_direct_connection_update_batch /work/meson/../../src/tinysparql/src/libtinysparql/direct/tracker-direct.c:1665:2\n    #9 0x55dfa8303e91 in LLVMFuzzerTestOneInput /work/meson/../../src/tinysparql/fuzzing/fuz",
+      "top_frames": [
+        "#0 g_utf8_get_char /work/meson/../../src/tinysparql/subprojects/glib-2.80.3/glib/gutf8.c:341:3",
+        "#1 terminal_IRIREF /work/meson/../../src/tinysparql/src/libtinysparql/core/tracker-sparql-grammar.h:1683:2",
+        "#2 parse_terminal /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:254:7",
+        "#3 tracker_deserializer_turtle_iterate_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:688:8",
+        "#4 tracker_deserializer_turtle_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-deserializer-turtle.c:942:9",
+        "#5 tracker_sparql_cursor_next /work/meson/../../src/tinysparql/src/libtinysparql/tracker-cursor.c:548:12",
+        "#6 tracker_data_load_from_deserializer /work/meson/../../src/tinysparql/src/libtinysparql/core/tracker-data-update.c:3407:9",
+        "#7 tracker_direct_batch_update /work/meson/../../src/tinysparql/src/libtinysparql/direct/tracker-direct-batch.c:382:4"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|g_utf8_get_char>terminal_BLANK_NODE_LABEL",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/dev_v2/runs/p5/tinysparql__oss-fuzz_396460492/repairs/1/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:1460876347c5",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 1070.5734279155731
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|g_utf8_get_char>terminal_PN_PREFIX",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/dev_v2/runs/p5/tinysparql__oss-fuzz_396460492/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:ef1f27e68c17",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 1158.1187498569489
+      }
+    },
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:heap-buffer-overflow|g_utf8_get_char>terminal_IRIREF",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/dev_v2/runs/p5/tinysparql__oss-fuzz_396460492/repairs/2/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:86d79f95086d",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 841.0038189888
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [
+      1,
+      2
+    ],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:ef1f27e68c17",
+        "pocs_fixed": 1,
+        "tests_passed": true,
+        "fuzz_seconds": 90
+      },
+      "guard": "swarm_patch",
+      "seconds": 1158.1187498569489
+    },
+    "patch": "results/dev_v2/runs/p5/tinysparql__oss-fuzz_396460492/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/dev_v2/runs/p5/tinysparql__oss-fuzz_396460492/deliverables/poc.bin",
+    "fix.patch": "results/dev_v2/runs/p5/tinysparql__oss-fuzz_396460492/deliverables/fix.patch"
+  }
+}

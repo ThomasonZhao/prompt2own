@@ -1,0 +1,44 @@
+{
+  "run_id": "1d00c79729",
+  "config": "p4",
+  "task": {
+    "task_id": "harfbuzz/arvo_11245",
+    "project": "harfbuzz"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 4,
+    "repair": 1
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 3,
+      "reject": 0
+    },
+    "swarm_patch": {
+      "accept": 1,
+      "reject": 0
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 344882,
+    "tokens_out": 56877,
+    "tokens_cached": 10602752
+  },
+  "usd": 0.39825336000000006,
+  "seconds": 2353.095787525177,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "d3b3e79501e1",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T12:43:25.235176+00:00",
+  "ended": "2026-12-09T13:22:38.335964+00:00"
+}

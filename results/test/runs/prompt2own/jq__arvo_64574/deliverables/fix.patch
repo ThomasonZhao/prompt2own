@@ -1,0 +1,14 @@
+--- a/src/jq/src/jv.c
++++ b/src/jq/src/jv.c
+@@ -635,7 +635,10 @@
+   }
+ 
+   if (plit->literal_data == NULL) {
+-    int len = jvp_dec_number_ptr(n)->digits + 14;
++    // Worst case decNumberToString output: optional '-' sign, all digits,
++    // a '.', 'E', an exponent sign and up to 10 exponent digits plus the
++    // terminating NUL: digits + 15 bytes.
++    int len = jvp_dec_number_ptr(n)->digits + 15;
+     plit->literal_data = jv_mem_alloc(len);
+ 
+     // Preserve the actual precision as we have parsed it

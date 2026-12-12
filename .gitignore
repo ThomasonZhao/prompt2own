@@ -1,0 +1,38 @@
+.env
+.venv/
+.claude/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+data/
+third_party/
+logs/
+*.pdf
+
+# Run outputs. Tracked: per-run records and evidence, grades, summaries, analyses, logs (see results/README.md).
+# Not tracked: fuzzer corpora, agent transcripts, work directories, guard build cache, portal launches,
+# fake runs and the spend ledger.
+results/**
+!results/
+!results/README.md
+!results/**/
+!results/**/summary.csv
+!results/**/README.md
+!results/**/runs/**/run.json
+!results/**/runs/**/events.jsonl
+!results/**/runs/**/ledger.jsonl
+!results/**/runs/**/pool.jsonl
+!results/**/runs/**/certificate.json
+!results/**/runs/**/certificate.md
+!results/**/runs/**/merged.patch
+!results/**/runs/**/deliverables/*
+!results/**/grades/**/*.json
+!results/test/analysis/**
+!results/test/figures/**
+!results/test/excluded-runs/**
+!results/test/logs/**
+!results/development/*/analysis/**
+!results/development/*/audit/**
+results/portal/
+results/guard_cache/
+results/fake/

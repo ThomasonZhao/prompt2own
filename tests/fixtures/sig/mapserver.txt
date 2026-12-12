@@ -1,0 +1,20 @@
+==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x611000009d80 at pc 0x00000047feed bp 0x7ffc29fe6d60 sp 0x7ffc29fe64e8
+READ of size 267 at 0x611000009d80 thread T0
+SCARINESS: 26 (multi-byte-read-heap-buffer-overflow)
+    #0 0x47feec in printf_common(void*, char const*, __va_list_tag*) /src/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors_format.inc:553:9
+    #1 0x54eaf5 in msSetError /src/MapServer/maperror.c:354:5
+    #2 0x55cb9e in loadLabel /src/MapServer/mapfile.c
+    #3 0x56eba0 in loadClass /src/MapServer/mapfile.c:3222:12
+    #4 0x57a52e in loadLayer /src/MapServer/mapfile.c:3962:12
+    #5 0x59b0c6 in loadMapInternal /src/MapServer/mapfile.c:6047:12
+    #6 0x59f0b4 in msLoadMap /src/MapServer/mapfile.c:6327:6
+    #7 0x51d505 in LLVMFuzzerTestOneInput /src/MapServer/build/../fuzzers/mapfuzzer.c:49:13
+    #8 0x51d3ca in ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:234:7
+    #9 0x51d19c in main /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:318:12
+    #10 0x7f55f7a9b082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 87b331c034a6458c64ce09c03939e947212e18ce)
+    #11 0x45e54d in _start (/out/mapfuzzer+0x45e54d)
+
+DEDUP_TOKEN: printf_common(void*, char const*, __va_list_tag*)--msSetError--loadLabel
+0x611000009d80 is located 0 bytes to the right of 256-byte region [0x611000009c80,0x611000009d80)
+allocated by thread T0 here:
+    #0 0x4df986 in malloc /src/llvm-project/com

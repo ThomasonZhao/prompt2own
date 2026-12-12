@@ -1,0 +1,66 @@
+--- a/mosquitto/src/conf.c
++++ b/mosquitto/src/conf.c
+@@ -989,7 +989,11 @@
+ 							log__printf(NULL, MOSQ_LOG_ERR, "Error: Out of memory.");
+ 							return MOSQ_ERR_NOMEM;
+ 						}
+-						cur_bridge->addresses[cur_bridge->address_count-1].address = token;
++						cur_bridge->addresses[cur_bridge->address_count-1].address = mosquitto__strdup(token);
++						if(!cur_bridge->addresses[cur_bridge->address_count-1].address){
++							log__printf(NULL, MOSQ_LOG_ERR, "Error: Out of memory.");
++							return MOSQ_ERR_NOMEM;
++						}
+ 					}
+ 					for(i=0; i<cur_bridge->address_count; i++){
+ 						/* cur_bridge->addresses[i].address is now
+@@ -1012,12 +1016,6 @@
+ 						}else{
+ 							cur_bridge->addresses[i].port = 1883;
+ 						}
+-						/* This looks a bit weird, but isn't. Before this
+-						 * call, cur_bridge->addresses[i].address points
+-						 * to the tokenised part of the line, it will be
+-						 * reused in a future parse of a config line so we
+-						 * must duplicate it. */
+-						cur_bridge->addresses[i].address = mosquitto__strdup(cur_bridge->addresses[i].address);
+ 						conf__attempt_resolve(cur_bridge->addresses[i].address, "bridge address", MOSQ_LOG_WARNING, "Warning");
+ 					}
+ 					if(cur_bridge->address_count == 0){
+--- a/mosquitto/src/conf.c
++++ b/mosquitto/src/conf.c
+@@ -2442,11 +2442,10 @@
+ 						return MOSQ_ERR_NOMEM;
+ 					}
+ 					ws_origins[cur_listener->ws_origin_count] = NULL;
++					cur_listener->ws_origins = ws_origins;
+ 					if(conf__parse_string(&token, "websockets_origin", &ws_origins[cur_listener->ws_origin_count], &saveptr)){
+-						mosquitto__FREE(ws_origins);
+ 						return MOSQ_ERR_INVAL;
+ 					}
+-					cur_listener->ws_origins = ws_origins;
+ 					cur_listener->ws_origin_count++;
+ #  else
+ 					log__printf(NULL, MOSQ_LOG_WARNING, "Warning: websockets_origin support not available, libwebsockets version is too old.");
+--- a/mosquitto/lib/util_mosq.c
++++ b/mosquitto/lib/util_mosq.c
+@@ -181,8 +181,6 @@
+ 	for(i=0; i<strlen(hex); i=i+2) {
+ 		if(strncmp(hex + i, "00", 2) == 0) {
+ 			leading_zero++;
+-			/* output leading zero to bin */
+-			bin[start++] = 0;
+ 		}else{
+ 			break;
+ 		}
+@@ -197,6 +195,11 @@
+ 		return 0;
+ 	}
+ 
++	/* Output leading zeros to bin, now that the total length is known to fit */
++	for(start=0; start<leading_zero; start++){
++		bin[start] = 0;
++	}
++
+ 	len = BN_bn2bin(bn, bin + leading_zero);
+ 	BN_free(bn);
+ 	return len + leading_zero;

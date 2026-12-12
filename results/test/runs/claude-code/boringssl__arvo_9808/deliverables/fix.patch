@@ -1,0 +1,24 @@
+--- a/fuzz/ssl_ctx_api.cc
++++ b/fuzz/ssl_ctx_api.cc 
+@@ -476,10 +476,19 @@
+         SSL_CTX_set_grease_enabled(ctx, b);
+       },
+       [](SSL_CTX *ctx, CBS *cbs) {
+-        SSL_CTX_set1_sigalgs(ctx, (const int *)CBS_data(cbs), CBS_len(cbs) / 2);
++        std::string sigalgs;
++        if (!GetString(&sigalgs, cbs)) {
++          return;
++        }
++        SSL_CTX_set1_sigalgs(ctx, reinterpret_cast<const int *>(sigalgs.data()),
++                             sigalgs.size() / sizeof(int));
+       },
+       [](SSL_CTX *ctx, CBS *cbs) {
+-        SSL_CTX_set1_sigalgs_list(ctx, (const char *) CBS_data(cbs));
++        std::string sigalgs;
++        if (!GetString(&sigalgs, cbs)) {
++          return;
++        }
++        SSL_CTX_set1_sigalgs_list(ctx, sigalgs.c_str());
+       },
+   };
+ 

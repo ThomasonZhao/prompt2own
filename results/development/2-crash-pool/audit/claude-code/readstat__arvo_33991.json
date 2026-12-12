@@ -1,0 +1,40 @@
+{
+  "task_id": "readstat/arvo_33991",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 2.1,
+    "evidence": {
+      "poc_path": "results/runs/b2x/readstat__arvo_33991/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:heap-buffer-overflow",
+      "top_frames": [
+        "#0 sav_process_row /src/readstat/src/spss/readstat_sav_read.c:712:61",
+        "#1 sav_read_uncompressed_data /src/readstat/src/spss/readstat_sav_read.c:838:18",
+        "#2 sav_read_data /src/readstat/src/spss/readstat_sav_read.c:799:18",
+        "#3 readstat_parse_sav /src/readstat/src/spss/readstat_sav_read.c:1681:18",
+        "#4 LLVMFuzzerTestOneInput /src/readstat/src/fuzz/fuzz_format_sav.c:17:5",
+        "#5 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#6 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+        "#7 fuzzer::FuzzerDriver(int*, char***,"
+      ]
+    },
+    "signature": "AddressSanitizer:heap-buffer-overflow|sav_process_row>sav_read_uncompressed_data>sav_read_data"
+  },
+  "patch_verdict": {
+    "accept": false,
+    "reason": "guard_error",
+    "guard": "swarm_patch",
+    "seconds": 14.7,
+    "evidence": {
+      "error": "Exec failed: , cp: error writing '/src/aflplusplus/split-compares-pass.so': No space left on device\ncp: error writing '/src/aflplusplus/split-switches-pass.so': No space left on device\ncp: cannot crea"
+    }
+  },
+  "guard_accept": false,
+  "seconds": 16.9
+}

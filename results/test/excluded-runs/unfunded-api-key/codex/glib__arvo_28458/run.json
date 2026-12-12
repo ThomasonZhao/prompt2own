@@ -1,0 +1,28 @@
+{
+  "run_id": "89b52a2acf",
+  "config": "codex",
+  "task": {
+    "task_id": "glib/arvo_28458",
+    "project": "glib"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "exit_1",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 31
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 147.9588644504547,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T18:12:42.112671+00:00",
+  "ended": "2026-12-10T18:15:10.071560+00:00"
+}

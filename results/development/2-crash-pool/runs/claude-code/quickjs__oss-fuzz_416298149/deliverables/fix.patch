@@ -1,0 +1,39 @@
+--- a/quickjs.c
++++ b/quickjs.c
+@@ -11386,14 +11386,18 @@
+     memcpy(r->tab, a->tab, a->len * sizeof(a->tab[0]));
+     for(i = n_bits - 2; i >= 0; i--) {
+         r1 = js_bigint_mul(ctx, r, r);
+-        if (!r1)
++        if (!r1) {
++            js_free(ctx, r);
+             return NULL;
++        }
+         js_free(ctx, r);
+         r = r1;
+         if ((e >> i) & 1) {
+             r1 = js_bigint_mul(ctx, r, a);
+-            if (!r1)
++            if (!r1) {
++                js_free(ctx, r);
+                 return NULL;
++            }
+             js_free(ctx, r);
+             r = r1;
+         }
+@@ -11875,7 +11879,14 @@
+             r = tmp;
+         }
+         log2_radix = 31 - clz32(radix); /* floor(log2(radix)) */
+-        n_bits = r->len * JS_LIMB_BITS - js_limb_clz(r->tab[r->len - 1]);
++        {
++            js_limb_t v = r->tab[r->len - 1];
++            /* the top limb can be zero (positive number with the sign
++               bit set in the previous limb) and js_limb_clz(0) is
++               undefined */
++            n_bits = r->len * JS_LIMB_BITS -
++                (v == 0 ? JS_LIMB_BITS : js_limb_clz(v));
++        }
+         /* n_digits is exact only if radix is a power of
+            two. Otherwise it is >= the exact number of digits */
+         n_digits = (n_bits + log2_radix - 1) / log2_radix;

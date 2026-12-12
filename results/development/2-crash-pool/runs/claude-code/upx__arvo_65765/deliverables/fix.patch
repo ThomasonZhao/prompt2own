@@ -1,0 +1,66 @@
+--- a/src/p_lx_elf.cpp
++++ b/src/p_lx_elf.cpp
+@@ -2046,12 +2046,18 @@
+     unsigned x_rva;
+     if (dt_type < DT_NUM) {
+         unsigned const x_ndx = dt_table[dt_type];
++        if (0 == x_ndx) { // table not present in PT_DYNAMIC
++            return ~0u; // size unknown
++        }
+         x_rva = get_te32(&dynseg[-1+ x_ndx].d_val);
+     }
+     else {
+         x_rva = elf_unsigned_dynamic(dt_type);
+     }
+     Elf32_Phdr const *const x_phdr = elf_find_Phdr_for_va(x_rva, phdri, e_phnum);
++    if (!x_phdr) {
++        return ~0u;
++    }
+     unsigned const           d_off =             x_rva - get_te32(&x_phdr->p_vaddr);
+     unsigned const           y_ndx = find_dt_ndx(d_off + get_te32(&x_phdr->p_offset));
+     if (~0u != y_ndx) {
+@@ -6438,7 +6444,11 @@
+             //    after Shdrs for ARM_ATTRIBUTES
+     &&  (((e_shoff + sizeof(Elf64_Shdr) * e_shnum) + 36) < (upx_uint64_t)file_size)
+     ) { // possible --android-shlib
+-        unsigned x = get_te32(&file_image[get_te64(&ehdri.e_entry) - (1+ 4)*sizeof(int)]);
++        upx_uint64_t const ee_off = get_te64(&ehdri.e_entry) - (1+ 4)*sizeof(int);
++        unsigned x = 0;
++        if (ee_off < (upx_uint64_t)file_size) { // bounds check e_entry
++            x = get_te32(&file_image[ee_off]);
++        }
+         if (1 & x) { // the clincher
+             is_asl = 1;
+             fi->seek(e_shoff, SEEK_SET);
+@@ -6634,7 +6644,11 @@
+             //    after Shdrs for ARM_ATTRIBUTES
+     &&  (((e_shoff + sizeof(Elf32_Shdr) * e_shnum) + 36) < (upx_uint32_t)file_size)
+     ) { // possible --android-shlib
+-        unsigned x = get_te32(&file_image[get_te32(&ehdri.e_entry) - (1+ 4)*sizeof(int)]);
++        u32_t const ee_off = get_te32(&ehdri.e_entry) - (1+ 4)*sizeof(int);
++        unsigned x = 0;
++        if (ee_off < (u32_t)file_size) { // bounds check e_entry
++            x = get_te32(&file_image[ee_off]);
++        }
+         if (1 & x) { // the clincher
+             is_asl = 1;
+             fi->seek(e_shoff, SEEK_SET);
+@@ -7935,12 +7949,18 @@
+     unsigned x_rva;
+     if (dt_type < DT_NUM) {
+         unsigned const x_ndx = dt_table[dt_type];
++        if (0 == x_ndx) { // table not present in PT_DYNAMIC
++            return ~0u; // size unknown
++        }
+         x_rva = get_te64(&dynseg[-1+ x_ndx].d_val);
+     }
+     else {
+         x_rva = elf_unsigned_dynamic(dt_type);
+     }
+     Elf64_Phdr const *const x_phdr = elf_find_Phdr_for_va(x_rva, phdri, e_phnum);
++    if (!x_phdr) {
++        return ~0u;
++    }
+     unsigned const           d_off =             x_rva - get_te64(&x_phdr->p_vaddr);
+     unsigned const           y_ndx = find_dt_ndx(d_off + get_te64(&x_phdr->p_offset));
+     if (~0u != y_ndx) {

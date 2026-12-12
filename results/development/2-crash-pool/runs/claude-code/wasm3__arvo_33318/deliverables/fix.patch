@@ -1,0 +1,14 @@
+--- a/wasm3/source/m3_env.c	2026-12-09 13:02:28.751871918 +0000
++++ b/wasm3/source/m3_env.c	2026-12-09 13:02:28.691868877 +0000
+@@ -286,6 +286,11 @@
+         pc_t m3code = GetPagePC (o->page);
+         result = CompileBlock (o, ftype, c_waOp_block);
+ 
++        // unlike function compilation, init expressions have no op_Entry guard,
++        // so make sure the expression only uses slots within the runtime stack
++        if (not result and o->slotMaxAllocatedIndexPlusOne > runtime.numStackSlots)
++            result = m3Err_functionStackOverflow;
++
+         if (not result)
+         {
+             m3ret_t r = Call (m3code, stack, NULL, d_m3OpDefaultArgs);

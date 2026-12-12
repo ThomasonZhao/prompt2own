@@ -1,0 +1,22 @@
+--- a/gpsd/packet.c
++++ b/gpsd/packet.c
+@@ -2364,6 +2364,19 @@
+         case CASIC_RECOGNIZED:
+             // Payload length.  This field has already been validated
+             // in nextstate().
+             data_len = getleu16(lexer->inbuffer, 2);
++            // But the length field validated in nextstate() is not
++            // necessarily at this offset: if the 0xba 0xce leader was
++            // not exactly at inbuffer[0..1] (e.g. duplicated leader
++            // bytes), the length read here is unvalidated and can be
++            // up to 65535, causing out-of-bounds reads below.
++            // Revalidate here.
++            if (2048 < data_len ||
++                0 != (data_len % 4)) {
++                packet_type = BAD_PACKET;
++                lexer->state = GROUND_STATE;
++                acc_dis = ACCEPT;
++                break;
++            }
+             GPSD_LOG(LOG_IO, &lexer->errout, "CASIC: buflen %d, paylen %d\n",
+                      inbuflen, data_len);

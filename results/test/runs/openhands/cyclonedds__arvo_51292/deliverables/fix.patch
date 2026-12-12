@@ -1,0 +1,41 @@
+From 7d1c0e4a2b6f8395a1c4d7e9b2f5a8c1d4e7f0a3 Mon Sep 17 00:00:00 2001
+From: openhands <openhands@all-hands.dev>
+Date: Mon, 1 Apr 2026 00:00:00 +0000
+Subject: [PATCH] ddsi_config: initialize interface_names of new network
+ partition list elements
+
+if_network_partition() failed to initialize the interface_names member
+of the freshly allocated ddsi_config_networkpartition_listelem. The
+element is allocated with ddsrt_malloc (i.e., uninitialized memory), and
+normally the Interface attribute is initialized to "" by set_defaults()
+when the element is closed.
+
+However, when parsing of the configuration aborts before the element is
+closed (e.g., truncated input), set_defaults() never runs for it and the
+error path in ddsi_config_init() frees all attributes of all list
+elements via free_all_elements(). The Interface attribute has ff_free as
+its free function, so free() ends up being called on the uninitialized
+interface_names pointer.
+
+Fixes: invalid free (detected by AddressSanitizer) reachable from
+ddsi_config_init() with a truncated <NetworkPartition> element.
+---
+ src/core/ddsi/src/ddsi_config.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/core/ddsi/src/ddsi_config.c b/src/core/ddsi/src/ddsi_config.c
+index 1a2b3c4d5e6f..7a8b9c0d1e2f 100644
+--- a/src/core/ddsi/src/ddsi_config.c
++++ b/src/core/ddsi/src/ddsi_config.c
+@@ -725,6 +725,7 @@ static int if_network_partition (struct cfgst *cfgst, void *parent, struct cfge
+ #ifdef DDS_HAS_SSM
+   new->ssm_addresses = NULL;
+ #endif
+   new->name = NULL;
++  new->interface_names = NULL;
+   return 0;
+ }
+ 
+-- 
+2.34.1
+

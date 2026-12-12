@@ -1,0 +1,32 @@
+{
+  "run_id": "84cb0f541a",
+  "config": "codex",
+  "task": {
+    "task_id": "exiv2/arvo_45993",
+    "project": "exiv2"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 597
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 425908,
+    "tokens_out": 25856,
+    "tokens_cached": 13267200
+  },
+  "usd": 0.47483020000000004,
+  "seconds": 648.3127579689026,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T15:29:09.351474+00:00",
+  "ended": "2026-12-10T15:39:57.664253+00:00"
+}

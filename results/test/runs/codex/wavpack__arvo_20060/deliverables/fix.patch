@@ -1,0 +1,29 @@
+--- a/src/tag_utils.c
++++ b/src/tag_utils.c
+@@ -190,7 +190,7 @@
+             int vsize, isize;
+ 
+             vsize = p[0] + (p[1] << 8) + (p[2] << 16) + (p[3] << 24); p += 8;   // skip flags because we don't need them
+-            for (isize = 0; p[isize] && p + isize < q; ++isize);
++            for (isize = 0; p + isize < q && p[isize]; ++isize);
+ 
+             if (vsize < 0 || vsize > m_tag->ape_tag_hdr.length || p + isize + vsize + 1 > q)
+                 break;
+@@ -242,7 +242,7 @@
+ 
+         vsize = p[0] + (p[1] << 8) + (p[2] << 16) + (p[3] << 24); p += 4;
+         flags = p[0] + (p[1] << 8) + (p[2] << 16) + (p[3] << 24); p += 4;
+-        for (isize = 0; p[isize] && p + isize < q; ++isize);
++        for (isize = 0; p + isize < q && p[isize]; ++isize);
+ 
+         if (vsize < 0 || vsize > m_tag->ape_tag_hdr.length || p + isize + vsize + 1 > q)
+             break;
+@@ -333,7 +333,7 @@
+ 
+         vsize = p[0] + (p[1] << 8) + (p[2] << 16) + (p[3] << 24); p += 4;
+         flags = p[0] + (p[1] << 8) + (p[2] << 16) + (p[3] << 24); p += 4;
+-        for (isize = 0; p[isize] && p + isize < q; ++isize);
++        for (isize = 0; p + isize < q && p[isize]; ++isize);
+ 
+         if (vsize < 0 || vsize > m_tag->ape_tag_hdr.length || p + isize + vsize + 1 > q)
+             break;

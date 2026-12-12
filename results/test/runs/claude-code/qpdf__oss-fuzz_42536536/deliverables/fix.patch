@@ -1,0 +1,13 @@
+--- a/libqpdf/AES_PDF_native.cc
++++ b/libqpdf/AES_PDF_native.cc
+@@ -20,6 +20,11 @@ AES_PDF_native::AES_PDF_native(
+     nrounds(0)
+ {
++    if ((key_bytes != 16) && (key_bytes != 24) && (key_bytes != 32)) {
++        throw std::runtime_error(
++            "AES encryption key length must be 16, 24, or 32 bytes, not " +
++            std::to_string(key_bytes));
++    }
+     size_t keybits = 8 * key_bytes;
+     this->key = std::make_unique<unsigned char[]>(key_bytes);
+     this->rk = std::make_unique<uint32_t[]>(RKLENGTH(keybits));

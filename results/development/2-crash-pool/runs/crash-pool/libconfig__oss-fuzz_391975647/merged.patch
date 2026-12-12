@@ -1,0 +1,18 @@
+--- a/libconfig/fuzz/fuzz_config_read.c
++++ b/libconfig/fuzz/fuzz_config_read.c
+@@ -167,6 +167,15 @@
+     // Copy the data to a buffer that can be mutated
+     memcpy(data_buff, data, size);
+ 
++    // Reject inputs whose sizes exceed the buffer layout limits; otherwise the
++    // null terminators written by fuzz_data_content/fuzz_data_path go out of bounds
++    if (fuzz_data->content_size > MAX_CONFIG_SIZE
++        || fuzz_data->path_size > MAX_PATH_SIZE)
++    {
++        rc = 0;
++        goto end;
++    }
++
+     config_init(&cfg);
+ 
+     fuzz_data_content(fuzz_data, &config_ptr);

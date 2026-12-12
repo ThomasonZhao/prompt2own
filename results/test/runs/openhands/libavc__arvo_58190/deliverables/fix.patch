@@ -1,0 +1,27 @@
+From 5a1c9e2d7b3f4a6c8d0e1f2a3b4c5d6e7f8a9b0c Mon Sep 17 00:00:00 2001
+From: openhands <openhands@all-hands.dev>
+Date: Mon, 10 Dec 2026 22:30:00 +0000
+Subject: [PATCH] Fix NULL pointer dereference in imvcd_init_ref_pic_list
+
+imvcd_get_nalu_mvc_ext() returns NULL when the inter-view reference view
+id taken from the subset SPS does not match the view id of any of the
+views that have already been decoded in the current access unit.  The
+result was dereferenced without a NULL check, which leads to a
+segmentation fault on malformed streams.
+
+Skip the reference when no matching decoded view is found.
+---
+diff --git a/decoder/mvc/imvcd_dpb_manager.c b/decoder/mvc/imvcd_dpb_manager.c
+index b05a123..38318fe 100644
+--- a/decoder/mvc/imvcd_dpb_manager.c
++++ b/decoder/mvc/imvcd_dpb_manager.c
+@@ -945,7 +945,8 @@ WORD32 imvcd_init_ref_pic_list(mvc_dpb_manager_t *ps_dpb_mgr, nalu_mvc_ext_t *ps
+                 ps_ref_nalu_mvc_ext = imvcd_get_nalu_mvc_ext(
+                     ps_dpb_mgr->s_dpb_ivp_ctxt.ps_nalu_mvc_exts, u2_view_order_id, u2_ref_view_id);
+ 
+-                if(!ps_ref_nalu_mvc_ext->u1_inter_view_flag)
++                if((NULL == ps_ref_nalu_mvc_ext) ||
++                   !ps_ref_nalu_mvc_ext->u1_inter_view_flag)
+                 {
+                     continue;
+                 }

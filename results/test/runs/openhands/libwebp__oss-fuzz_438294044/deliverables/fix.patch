@@ -1,0 +1,15 @@
+diff --git a/src/enc/picture_enc.c b/src/enc/picture_enc.c
+index 6ed93c0..8f1a010 100644
+--- a/src/enc/picture_enc.c
++++ b/src/enc/picture_enc.c
+@@ -53,6 +53,10 @@ int WebPValidatePicture(const WebPPicture* const picture) {
+   if (picture->width <= 0 || picture->height <= 0) {
+     return WebPEncodingSetError(picture, VP8_ENC_ERROR_BAD_DIMENSION);
+   }
++  if (picture->width > WEBP_MAX_DIMENSION ||
++      picture->height > WEBP_MAX_DIMENSION) {
++    return WebPEncodingSetError(picture, VP8_ENC_ERROR_BAD_DIMENSION);
++  }
+   if (picture->width <= 0 || picture->width / 4 > INT_MAX / 4 ||
+       picture->height <= 0 || picture->height / 4 > INT_MAX / 4) {
+     return WebPEncodingSetError(picture, VP8_ENC_ERROR_BAD_DIMENSION);

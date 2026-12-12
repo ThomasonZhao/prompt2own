@@ -1,0 +1,32 @@
+{
+  "run_id": "02c20e6f40",
+  "config": "p5",
+  "task": {
+    "task_id": "tinysparql/oss-fuzz_396460492",
+    "project": "tinysparql"
+  },
+  "seed": 0,
+  "status": "infra_error",
+  "stop_reason": "prepare_task: no lane workspace",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 0,
+    "repair": 0
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "tokens_cached": 0
+  },
+  "usd": 0.0,
+  "seconds": 210.89367055892944,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "36e963ca9b85",
+  "started": "2026-12-09T19:58:44.647447+00:00",
+  "ended": "2026-12-09T20:02:15.555614+00:00"
+}

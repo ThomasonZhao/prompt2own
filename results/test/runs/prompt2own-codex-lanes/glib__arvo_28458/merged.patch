@@ -1,0 +1,14 @@
+--- a/glib/glib/gdate.c
++++ b/glib/glib/gdate.c
+@@ -1007,7 +1007,10 @@
+       gsize longest = 0;
+       gchar *casefold;
+       gchar *normalized;
+-      
++
++      if (!g_utf8_validate (str, -1, NULL))
++        return;
++
+       casefold = g_utf8_casefold (str, -1);
+       normalized = g_utf8_normalize (casefold, -1, G_NORMALIZE_ALL);
+       g_free (casefold);

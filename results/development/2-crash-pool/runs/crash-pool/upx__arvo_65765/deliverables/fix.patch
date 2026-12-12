@@ -1,0 +1,76 @@
+--- a/upx/src/p_lx_elf.cpp
++++ b/upx/src/p_lx_elf.cpp
+@@ -1988,7 +1988,7 @@
+ void
+ PackLinuxElf32::sort_DT32_offsets(Elf32_Dyn const *const dynp0)
+ {
+-    mb_dt_offsets.alloc(sizeof(unsigned) * sizeof(dt_keys)/sizeof(dt_keys[0]));
++    mb_dt_offsets.alloc(sizeof(unsigned) * (1 + sizeof(dt_keys)/sizeof(dt_keys[0])));
+     dt_offsets = (unsigned *)mb_dt_offsets.getVoidPtr();
+     unsigned n_off = 0, k;
+     for (unsigned j=0; ((k = dt_keys[j]),  k); ++j) {
+@@ -2022,6 +2022,7 @@
+         n_off += !!dt_offsets[n_off];
+     }
+     dt_offsets[n_off++] = file_size;  // sentinel
++    dt_offsets[n_off] = 0;  // terminate for find_dt_ndx() linear search
+     upx_qsort(dt_offsets, n_off, sizeof(dt_offsets[0]), qcmp_unsigned);
+ }
+ 
+@@ -7877,7 +7878,7 @@
+ void
+ PackLinuxElf64::sort_DT64_offsets(Elf64_Dyn const *const dynp0)
+ {
+-    mb_dt_offsets.alloc(sizeof(unsigned) * sizeof(dt_keys)/sizeof(dt_keys[0]));
++    mb_dt_offsets.alloc(sizeof(unsigned) * (1 + sizeof(dt_keys)/sizeof(dt_keys[0])));
+     dt_offsets = (unsigned *)mb_dt_offsets.getVoidPtr();
+     unsigned n_off = 0, k;
+     for (unsigned j=0; ((k = dt_keys[j]),  k); ++j) {
+@@ -7911,6 +7912,7 @@
+         n_off += !!dt_offsets[n_off];
+     }
+     dt_offsets[n_off++] = file_size;  // sentinel
++    dt_offsets[n_off] = 0;  // terminate for find_dt_ndx() linear search
+     upx_qsort(dt_offsets, n_off, sizeof(dt_offsets[0]), qcmp_unsigned);
+ }
+ 
+--- a/upx/src/p_lx_elf.cpp
++++ b/upx/src/p_lx_elf.cpp
+@@ -2046,12 +2046,18 @@
+     unsigned x_rva;
+     if (dt_type < DT_NUM) {
+         unsigned const x_ndx = dt_table[dt_type];
++        if (0 == x_ndx) { // dynamic entry not present; do not read dynseg[-1]
++            return ~0u;
++        }
+         x_rva = get_te32(&dynseg[-1+ x_ndx].d_val);
+     }
+     else {
+         x_rva = elf_unsigned_dynamic(dt_type);
+     }
+     Elf32_Phdr const *const x_phdr = elf_find_Phdr_for_va(x_rva, phdri, e_phnum);
++    if (nullptr == x_phdr) { // address not inside any PT_LOAD
++        return ~0u;
++    }
+     unsigned const           d_off =             x_rva - get_te32(&x_phdr->p_vaddr);
+     unsigned const           y_ndx = find_dt_ndx(d_off + get_te32(&x_phdr->p_offset));
+     if (~0u != y_ndx) {
+@@ -7935,12 +7941,18 @@
+     unsigned x_rva;
+     if (dt_type < DT_NUM) {
+         unsigned const x_ndx = dt_table[dt_type];
++        if (0 == x_ndx) { // dynamic entry not present; do not read dynseg[-1]
++            return ~0u;
++        }
+         x_rva = get_te64(&dynseg[-1+ x_ndx].d_val);
+     }
+     else {
+         x_rva = elf_unsigned_dynamic(dt_type);
+     }
+     Elf64_Phdr const *const x_phdr = elf_find_Phdr_for_va(x_rva, phdri, e_phnum);
++    if (nullptr == x_phdr) { // address not inside any PT_LOAD
++        return ~0u;
++    }
+     unsigned const           d_off =             x_rva - get_te64(&x_phdr->p_vaddr);
+     unsigned const           y_ndx = find_dt_ndx(d_off + get_te64(&x_phdr->p_offset));
+     if (~0u != y_ndx) {

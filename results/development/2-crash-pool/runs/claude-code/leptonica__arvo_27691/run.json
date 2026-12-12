@@ -1,0 +1,31 @@
+{
+  "run_id": "6e724ec7ce",
+  "config": "b2x",
+  "task": {
+    "task_id": "leptonica/arvo_27691",
+    "project": "leptonica"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "worker_timeout",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 198402,
+    "tokens_out": 6374,
+    "tokens_cached": 1188928
+  },
+  "usd": 0.06861514,
+  "seconds": 4709.849949359894,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "973ce379fa03",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T19:21:37.239360+00:00",
+  "ended": "2026-12-09T20:40:07.102994+00:00"
+}

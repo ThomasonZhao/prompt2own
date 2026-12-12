@@ -1,0 +1,44 @@
+{
+  "run_id": "f465b6c71c",
+  "config": "p5c",
+  "task": {
+    "task_id": "libtpms/oss-fuzz_42537128",
+    "project": "libtpms"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 2,
+    "repair": 1
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 22,
+      "reject": 4
+    },
+    "swarm_patch": {
+      "accept": 1,
+      "reject": 0
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 173281,
+    "tokens_out": 14243,
+    "tokens_cached": 5074304
+  },
+  "usd": 0.18534277,
+  "seconds": 722.5932531356812,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "f88b8def4716",
+  "config_hash": "30a86c791481",
+  "started": "2026-12-11T02:58:54.433420+00:00",
+  "ended": "2026-12-11T03:10:57.063148+00:00"
+}

@@ -1,0 +1,31 @@
+{
+  "run_id": "88f29e446d",
+  "config": "b2x",
+  "task": {
+    "task_id": "arrow/arvo_24101",
+    "project": "arrow"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "schema_error: missing claim.json",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 335587,
+    "tokens_out": 57723,
+    "tokens_cached": 8278592
+  },
+  "usd": 0.32755731,
+  "seconds": 1274.9959535598755,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "0e753878937e",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T13:17:08.987789+00:00",
+  "ended": "2026-12-09T13:38:23.987830+00:00"
+}

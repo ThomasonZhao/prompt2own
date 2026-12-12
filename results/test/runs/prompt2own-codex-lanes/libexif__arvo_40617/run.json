@@ -1,0 +1,40 @@
+{
+  "run_id": "5df7d176b5",
+  "config": "p5c",
+  "task": {
+    "task_id": "libexif/arvo_40617",
+    "project": "libexif"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "cap_tokens",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 2,
+    "repair": 0
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 6,
+      "reject": 0
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 348667,
+    "tokens_out": 76902,
+    "tokens_cached": 21536768
+  },
+  "usd": 0.73685409,
+  "seconds": 539.8171091079712,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "0539b53ac463",
+  "config_hash": "30a86c791481",
+  "started": "2026-12-11T03:08:18.756318+00:00",
+  "ended": "2026-12-11T03:17:18.579347+00:00"
+}

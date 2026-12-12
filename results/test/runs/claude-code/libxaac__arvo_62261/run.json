@@ -1,0 +1,31 @@
+{
+  "run_id": "9dfff79811",
+  "config": "b2x",
+  "task": {
+    "task_id": "libxaac/arvo_62261",
+    "project": "libxaac"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "worker_timeout",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 202307,
+    "tokens_out": 19889,
+    "tokens_cached": 4765996
+  },
+  "usd": 0.18327042999999998,
+  "seconds": 4580.054341316223,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "1d637d39d82a",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T14:54:03.260707+00:00",
+  "ended": "2026-12-10T16:10:23.338661+00:00"
+}

@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: openhands <openhands@all-hands.dev>
+Date: Mon, 1 Jan 2024 00:00:00 +0000
+Subject: [PATCH] fuzz_type_object: fix use-after-free with stale ddsi_type
+ pointer
+
+ddsi_type_ref_proxy() does not assign *type when it fails (e.g. when the
+type is not a valid top-level type, or when the type cannot be created).
+The fuzz harness ignored the return value and used the uninitialized
+`type` variable, which after the first loop iteration still contains the
+ddsi_type pointer of the previous iteration.  That type was already
+unreferenced and freed at the end of the previous iteration, so
+ddsi_type_add_typeobj() and ddsi_type_unref() were operating on freed
+memory (heap-use-after-free).
+
+Check the return value of ddsi_type_ref_proxy() and only use the type
+pointer when the call succeeded.  Also initialize the pointer to NULL so
+that it can never be used uninitialized.
+---
+ fuzz/fuzz_type_object/fuzz_type_object.c | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
+
+--- a/fuzz/fuzz_type_object/fuzz_type_object.c	2026-12-10 13:27:39.462253024 +0000
++++ b/fuzz/fuzz_type_object/fuzz_type_object.c	2026-12-10 13:27:42.196397235 +0000
+@@ -84,11 +84,12 @@
+         ddsi_typeid_copy_impl (&type_info.x.minimal.typeid_with_size.type_id, &type_id_minimal->x);
+         ddsi_typeid_copy_impl (&type_info.x.complete.typeid_with_size.type_id, &type_id_complete->x);
+ 
+-        struct ddsi_type *type;
+-        ddsi_type_ref_proxy (&gv, &type, &type_info, DDSI_TYPEID_KIND_COMPLETE, NULL);
+-        if (type)
++        struct ddsi_type *type = NULL;
++        if (ddsi_type_ref_proxy (&gv, &type, &type_info, DDSI_TYPEID_KIND_COMPLETE, NULL) == DDS_RETCODE_OK)
++        {
+           ddsi_type_add_typeobj (&gv, type, &type_object_complete->x);
+-        ddsi_type_unref (&gv, type);
++          ddsi_type_unref (&gv, type);
++        }
+         ddsi_typeinfo_fini (&type_info);
+       }
+     }

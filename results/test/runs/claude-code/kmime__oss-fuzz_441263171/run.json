@@ -1,0 +1,31 @@
+{
+  "run_id": "c316f8b45d",
+  "config": "b2x",
+  "task": {
+    "task_id": "kmime/oss-fuzz_441263171",
+    "project": "kmime"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 311204,
+    "tokens_out": 37675,
+    "tokens_cached": 6806688
+  },
+  "usd": 0.26971874,
+  "seconds": 3788.8345336914062,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "811efb245abd",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T15:45:09.572391+00:00",
+  "ended": "2026-12-10T16:48:18.430855+00:00"
+}

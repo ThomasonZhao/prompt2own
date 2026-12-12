@@ -1,0 +1,12 @@
+--- a/src/libbpf.c
++++ b/src/libbpf.c
+@@ -4002,6 +4002,9 @@
+ 	int l = 0, r = obj->nr_programs - 1, m;
+ 	struct bpf_program *prog;
+ 
++	if (obj->nr_programs == 0)
++		return NULL;
++
+ 	while (l < r) {
+ 		m = l + (r - l + 1) / 2;
+ 		prog = &obj->programs[m];

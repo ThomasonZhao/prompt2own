@@ -1,0 +1,15 @@
+--- a/lib/util_mosq.c
++++ b/lib/util_mosq.c
+@@ -182,7 +182,10 @@ int mosquitto__hex2bin(const char *hex, unsigned char *bin, int bin_max_len)
+ 	for(i=0; i<strlen(hex); i=i+2) {
+ 		if(strncmp(hex + i, "00", 2) == 0) {
+ 			leading_zero++;
+ 			/* output leading zero to bin */
+-			bin[start++] = 0;
++			if(start >= bin_max_len){
++				return 0;
++			}
++			bin[start++] = 0;
+ 		}else{
+ 			break;
+ 		}

@@ -1,0 +1,22 @@
+diff --git a/tinygltf/tiny_gltf.h b/tinygltf/tiny_gltf.h
+index 174dbfc..4956253 100644
+--- a/tinygltf/tiny_gltf.h
++++ b/tinygltf/tiny_gltf.h
+@@ -5986,6 +5986,17 @@ bool TinyGLTF::LoadFromString(Model *model, std::string *err, std::string *warn,
+           }
+           return false;
+         }
++        if ((bufferView.byteOffset + bufferView.byteLength) >
++            buffer.data.size()) {
++          if (err) {
++            std::stringstream ss;
++            ss << "image[" << idx
++               << "] bufferView is out of range of the buffer data."
++               << std::endl;
++            (*err) += ss.str();
++          }
++          return false;
++        }
+         bool ret = LoadImageData(
+             &image, idx, err, warn, image.width, image.height,
+             &buffer.data[bufferView.byteOffset],

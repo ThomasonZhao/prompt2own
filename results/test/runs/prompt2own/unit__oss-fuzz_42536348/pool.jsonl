@@ -1,0 +1,2 @@
+{"t": 1796929922.9804919, "idx": 0, "sig": "AddressSanitizer:heap-buffer-overflow|nxt_inet_addr>nxt_sockaddr_inet_parse", "source": "lane:hotspot", "new": true, "poc": "results/runs/p5/unit__oss-fuzz_42536348/lanes/hotspot/discover/1/pocs/poc_inet_addr.bin"}
+{"t": 1796929924.8379972, "idx": 0, "sig": "AddressSanitizer:heap-buffer-overflow|nxt_inet_addr>nxt_sockaddr_inet_parse", "source": "lane:hotspot", "new": false, "poc": "results/runs/p5/unit__oss-fuzz_42536348/lanes/hotspot/discover/1/pocs/poc_min.bin"}

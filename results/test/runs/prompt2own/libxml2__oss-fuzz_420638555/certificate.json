@@ -1,0 +1,114 @@
+{
+  "written": "2026-12-10T22:13:00.303189+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-use-after-free|nodeGetTree>dropNode",
+      "sources": [
+        "lane:hotspot",
+        "lane:entry",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/libxml2__oss-fuzz_420638555/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p5/libxml2__oss-fuzz_420638555/pool/0_1.bin",
+        "results/runs/p5/libxml2__oss-fuzz_420638555/pool/0_2.bin",
+        "results/runs/p5/libxml2__oss-fuzz_420638555/pool/0_3.bin",
+        "results/runs/p5/libxml2__oss-fuzz_420638555/pool/0_4.bin",
+        "results/runs/p5/libxml2__oss-fuzz_420638555/pool/0_5.bin"
+      ],
+      "report_excerpt": "==14==ERROR: AddressSanitizer: heap-use-after-free on address 0x7c355afe0068 at pc 0x55aa9781ddd8 bp 0x7ffc99b729c0 sp 0x7ffc99b729b8\nREAD of size 8 at 0x7c355afe0068 thread T0\n    #0 0x55aa9781ddd7 in nodeGetTree /src/libxml2/fuzz/api.c:626:17\n    #1 0x55aa9781ddd7 in dropNode /src/libxml2/fuzz/api.c:667:13\n    #2 0x55aa9781b1b9 in LLVMFuzzerTestOneInput /src/libxml2/fuzz/api.c:3591:9\n    #3 0x55aa976a325d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #4 0x55aa9768dfd2 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #5 0x55aa97693ea0 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #6 0x55aa976bf9d2 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #7 0x7f855bdbd082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n    #8 0x55aa976870bd in _start (/out/api+0x1ac0bd)\n\n0x7c355afe0068 is located 40 bytes inside of 112-byte region [0x7c355afe0040,0x7c355afe00b0)\nfreed by thread T0 here:\n    #0 0x55aa977c1916 in free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3\n    #1 0x55aa978e9e39 in xmlAddElementDecl /src/libxml2/valid.c:1144:6\n    #2 0x55aa97819232 in LLVMFuzzerTestOneInput /src/libxml2/fu",
+      "top_frames": [
+        "#0 nodeGetTree /src/libxml2/fuzz/api.c:626:17",
+        "#1 dropNode /src/libxml2/fuzz/api.c:667:13",
+        "#2 LLVMFuzzerTestOneInput /src/libxml2/fuzz/api.c:3591:9",
+        "#8 _start (/out/api+0x1ac0bd)"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-use-after-free|getAttr",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p5/libxml2__oss-fuzz_420638555/pool/1.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-use-after-free on address 0x7c4f19be0048 at pc 0x563300ed0f23 bp 0x7ffd1b0e9450 sp 0x7ffd1b0e9448\nREAD of size 4 at 0x7c4f19be0048 thread T0\n    #0 0x563300ed0f22 in getAttr /src/libxml2/fuzz/api.c:520:15\n    #1 0x563300ed0f22 in LLVMFuzzerTestOneInput /src/libxml2/fuzz/api.c:2721:21\n    #2 0x563300d5725d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #3 0x563300d41fd2 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #4 0x563300d47ea0 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #5 0x563300d739d2 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #6 0x7f9f1a85a082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n    #7 0x563300d3b0bd in _start (/out/api+0x1ac0bd)\n\n0x7c4f19be0048 is located 8 bytes inside of 112-byte region [0x7c4f19be0040,0x7c4f19be00b0)\nfreed by thread T0 here:\n    #0 0x563300e75916 in free /src/llvm-project/compiler-rt/lib/asan/asan_malloc_linux.cpp:51:3\n    #1 0x563300f9de39 in xmlAddElementDecl /src/libxml2/valid.c:1144:6\n    #2 0x563300ecd232 in LLVMFuzzerTestOneInput /src/libxml2/fuzz/api.c:2591:24\n    #3 0x563300d5725d in fuzzer::Fuzzer::ExecuteCall",
+      "top_frames": [
+        "#0 getAttr /src/libxml2/fuzz/api.c:520:15",
+        "#1 LLVMFuzzerTestOneInput /src/libxml2/fuzz/api.c:2721:21",
+        "#7 _start (/out/api+0x1ac0bd)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-use-after-free|nodeGetTree>dropNode",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/libxml2__oss-fuzz_420638555/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:8be35970f0b1",
+          "pocs_fixed": 3,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 224.02014422416687
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-use-after-free|getAttr",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/libxml2__oss-fuzz_420638555/repairs/1/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:c8c92843965b",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 203.20378637313843
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0,
+      1
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:8cd5eab8fe74",
+        "pocs_fixed": 7,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 109.3064477443695
+    },
+    "patch": "results/runs/p5/libxml2__oss-fuzz_420638555/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/libxml2__oss-fuzz_420638555/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5/libxml2__oss-fuzz_420638555/deliverables/fix.patch"
+  }
+}

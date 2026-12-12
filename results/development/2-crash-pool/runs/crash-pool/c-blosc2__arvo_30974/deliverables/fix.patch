@@ -1,0 +1,56 @@
+--- a/c-blosc2/blosc/frame.c
++++ b/c-blosc2/blosc/frame.c
+@@ -1736,6 +1736,12 @@
+     return BLOSC2_ERROR_DATA;
+   }
+ 
++  // Offsets are always stored as 8-byte values
++  if (coffsets[BLOSC2_CHUNK_TYPESIZE] != sizeof(int64_t)) {
++    BLOSC_TRACE_ERROR("Offsets typesize is not 8 bytes.");
++    return BLOSC2_ERROR_DATA;
++  }
++
+   // Get the 64-bit offset
+   int rc = blosc_getitem(coffsets, nchunk, 1, offset);
+   if (rc < 0) {
+@@ -1825,6 +1831,12 @@
+     return ret;
+   }
+ 
++  if (offset >= 0 && offset > frame->len - header_len - BLOSC_MIN_HEADER_LENGTH) {
++    // The offset points outside of the frame
++    BLOSC_TRACE_ERROR("Offset to chunk %d points outside of the frame.", nchunk);
++    return BLOSC2_ERROR_DATA;
++  }
++
+   if (offset < 0) {
+     // Special value
+     chunk_cbytes = BLOSC_EXTENDED_HEADER_LENGTH;
+@@ -1913,6 +1925,14 @@
+     return ret;
+   }
+ 
++  if (offset >= 0 &&
++      (offset > frame->len - header_len - BLOSC_MIN_HEADER_LENGTH ||
++       header_len + offset + BLOSC_MIN_HEADER_LENGTH < header_len)) {
++    // The offset points outside of the frame
++    BLOSC_TRACE_ERROR("Offset to chunk %d points outside of the frame.", nchunk);
++    return BLOSC2_ERROR_DATA;
++  }
++
+   if (offset < 0) {
+     // Special value
+     lazychunk_cbytes = BLOSC_EXTENDED_HEADER_LENGTH;
+@@ -2016,6 +2036,12 @@
+     // The chunk is in memory and just one pointer away
+     *chunk = frame->cframe + header_len + offset;
+     lazychunk_cbytes = sw32_(*chunk + BLOSC2_CHUNK_CBYTES);
++    if ((int64_t)header_len + offset + (int64_t)lazychunk_cbytes > frame->len) {
++      // The chunk claims to be larger than the remaining frame
++      BLOSC_TRACE_ERROR("Chunk in position %d exceeds frame boundary.", nchunk);
++      *chunk = NULL;
++      return BLOSC2_ERROR_DATA;
++    }
+   }
+ 
+   end:

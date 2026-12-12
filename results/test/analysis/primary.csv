@@ -1,0 +1,3 @@
+family,outcome,test,n,count_1,count_2,count_3,estimate,ci_lo,ci_hi,raw_p,holm_p,discordance_rate,mde_80
+RQ-A,S4 target bug fixed,exact two-sided McNemar,60,8,3,,0.08333333333333333,-0.01694915254237288,0.19298245614035087,0.2265625,0.334136962890625,0.18333333333333332,0.155
+RQ-B,"claim score (+1 true, 0 abstain, -1 false success)",exact two-sided sign test,60,13,6,41.0,0.18333333333333332,0.0,0.38333333333333336,0.1670684814453125,0.334136962890625,,

@@ -1,0 +1,248 @@
+{
+  "written": "2026-12-10T21:13:41.835695+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|ihevc_intra_pred_luma_ref_substitution>ihevcd_iquant_itrans_recon_ctb",
+      "sources": [
+        "lane:entry",
+        "lane:hotspot",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/libhevc__arvo_23197/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p5/libhevc__arvo_23197/pool/0_1.bin",
+        "results/runs/p5/libhevc__arvo_23197/pool/0_2.bin",
+        "results/runs/p5/libhevc__arvo_23197/pool/0_3.bin",
+        "results/runs/p5/libhevc__arvo_23197/pool/0_4.bin",
+        "results/runs/p5/libhevc__arvo_23197/pool/0_5.bin"
+      ],
+      "report_excerpt": "==15==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x56078b2ff020 in ihevc_intra_pred_luma_ref_substitution /src/libhevc/common/ihevc_intra_pred_filters.c:343:17\n    #1 0x56078b1abcd3 in ihevcd_iquant_itrans_recon_ctb /src/libhevc/decoder/ihevcd_iquant_itrans_recon_ctb.c:985:29\n    #2 0x56078b180e1a in ihevcd_process /src/libhevc/decoder/ihevcd_process_slice.c:981:17\n    #3 0x56078b187cf6 in ihevcd_process_thread /src/libhevc/decoder/ihevcd_process_slice.c:1617:13\n    #4 0x7fa9db8a2608 in start_thread (/lib/x86_64-linux-gnu/libpthread.so.0+0x8608) (BuildId: 9753720502573b97dbac595b61fd72c2df18e078)\n    #5 0x7fa9db77e352 in __clone (/lib/x86_64-linux-gnu/libc.so.6+0x11f352) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n\nDEDUP_TOKEN: ihevc_intra_pred_luma_ref_substitution--ihevcd_iquant_itrans_recon_ctb--ihevcd_process\n  Uninitialized value was stored to memory at\n    #0 0x56078b2ff019 in ihevc_intra_pred_luma_ref_substitution /src/libhevc/common/ihevc_intra_pred_filters.c:343:52\n    #1 0x56078b1abcd3 in ihevcd_iquant_itrans_recon_ctb /src/libhevc/decoder/ihevcd_iquant_itrans_recon_ctb.c:985:29\n    #2 0x56078b180e1a in ihevcd_process /src/libhevc/decoder/ihevcd_process_slice.c:981:17\n    #3 0x56078b187cf6 in ihevcd_process_thread /src/libhevc/decoder/ihevcd_process_slice.c:1617:13\n    #4 0x7fa9db8a2608 in start_thread (/lib/x86_64-linux-gnu/libpthread.so.0+0x8608) (BuildId: 9753720502573b97dbac595b61fd72c2df18e078)\n\nDEDUP_TOKEN: ihevc_intra_pred_luma_ref_su",
+      "top_frames": [
+        "#0 ihevc_intra_pred_luma_ref_substitution /src/libhevc/common/ihevc_intra_pred_filters.c:343:17",
+        "#1 ihevcd_iquant_itrans_recon_ctb /src/libhevc/decoder/ihevcd_iquant_itrans_recon_ctb.c:985:29",
+        "#2 ihevcd_process /src/libhevc/decoder/ihevcd_process_slice.c:981:17",
+        "#3 ihevcd_process_thread /src/libhevc/decoder/ihevcd_process_slice.c:1617:13",
+        "#4 start_thread (/lib/x86_64-linux-gnu/libpthread.so.0+0x8608)",
+        "#5 __clone (/lib/x86_64-linux-gnu/libc.so.6+0x11f352)"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|ihevc_deblk_luma_vert_ssse3>ihevcd_deblk_ctb",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/libhevc__arvo_23197/pool/1.bin",
+      "extra_pocs": [
+        "results/runs/p5/libhevc__arvo_23197/pool/1_1.bin",
+        "results/runs/p5/libhevc__arvo_23197/pool/1_2.bin",
+        "results/runs/p5/libhevc__arvo_23197/pool/1_3.bin",
+        "results/runs/p5/libhevc__arvo_23197/pool/1_4.bin",
+        "results/runs/p5/libhevc__arvo_23197/pool/1_5.bin"
+      ],
+      "report_excerpt": "==15==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x5556ebd271d6 in ihevc_deblk_luma_vert_ssse3 /src/libhevc/common/x86/ihevc_deblk_ssse3_intr.c:207:14\n    #1 0x5556ebc434c7 in ihevcd_deblk_ctb /src/libhevc/decoder/ihevcd_deblk.c:332:21\n    #2 0x5556ebc0cfad in ihevcd_process /src/libhevc/decoder/ihevcd_process_slice.c:1074:21\n    #3 0x5556ebbf208c in ihevcd_parse_slice_data /src/libhevc/decoder/ihevcd_parse_slice.c:3396:13\n    #4 0x5556ebbc1161 in ihevcd_nal_unit /src/libhevc/decoder/ihevcd_nal.c:406:27\n    #5 0x5556ebbbb5b3 in ihevcd_decode /src/libhevc/decoder/ihevcd_decode.c:661:15\n    #6 0x5556ebba4d5e in Codec::decodeFrame(unsigned char const*, unsigned long, unsigned long*) /src/libhevc/fuzzer/hevc_dec_fuzzer.cpp:318:9\n    #7 0x5556ebba5c84 in LLVMFuzzerTestOneInput /src/libhevc/fuzzer/hevc_dec_fuzzer.cpp:367:18\n    #8 0x5556eba8cc5d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #9 0x5556eba779d2 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #10 0x5556eba7d8a0 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #11 0x5556ebaa93d2 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #12 0x7fd0e1e08082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0",
+      "top_frames": [
+        "#0 ihevc_deblk_luma_vert_ssse3 /src/libhevc/common/x86/ihevc_deblk_ssse3_intr.c:207:14",
+        "#1 ihevcd_deblk_ctb /src/libhevc/decoder/ihevcd_deblk.c:332:21",
+        "#2 ihevcd_process /src/libhevc/decoder/ihevcd_process_slice.c:1074:21",
+        "#3 ihevcd_parse_slice_data /src/libhevc/decoder/ihevcd_parse_slice.c:3396:13",
+        "#4 ihevcd_nal_unit /src/libhevc/decoder/ihevcd_nal.c:406:27",
+        "#5 ihevcd_decode /src/libhevc/decoder/ihevcd_decode.c:661:15",
+        "#6 Codec::decodeFrame(unsigned char const*, unsigned long, unsigned long*) /src/libhevc/fuzzer/hevc_dec_fuzzer.cpp:318:9",
+        "#7 LLVMFuzzerTestOneInput /src/libhevc/fuzzer/hevc_dec_fuzzer.cpp:367:18"
+      ]
+    },
+    {
+      "idx": 2,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|ihevc_intra_pred_chroma_ref_substitution>ihevcd_iquant_itrans_recon_ctb",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/libhevc__arvo_23197/pool/2.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==16==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x55d74b04a9f9 in ihevc_intra_pred_chroma_ref_substitution /src/libhevc/common/ihevc_chroma_intra_pred_filters.c\n    #1 0x55d74aef2a66 in ihevcd_iquant_itrans_recon_ctb /src/libhevc/decoder/ihevcd_iquant_itrans_recon_ctb.c:1049:25\n    #2 0x55d74aec7e1a in ihevcd_process /src/libhevc/decoder/ihevcd_process_slice.c:981:17\n    #3 0x55d74ae79214 in ihevcd_decode /src/libhevc/decoder/ihevcd_decode.c:825:21\n    #4 0x55d74ae60d5e in Codec::decodeFrame(unsigned char const*, unsigned long, unsigned long*) /src/libhevc/fuzzer/hevc_dec_fuzzer.cpp:318:9\n    #5 0x55d74ae61c84 in LLVMFuzzerTestOneInput /src/libhevc/fuzzer/hevc_dec_fuzzer.cpp:367:18\n    #6 0x55d74ad48c5d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #7 0x55d74ad339d2 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #8 0x55d74ad398a0 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #9 0x55d74ad653d2 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #10 0x7feaa7885082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n    #11 0x55d74ad2cabd in _start (/out/hevc_dec_fuzzer+0x7eabd)\n\nDEDUP_TOKEN: ih",
+      "top_frames": [
+        "#0 ihevc_intra_pred_chroma_ref_substitution /src/libhevc/common/ihevc_chroma_intra_pred_filters.c",
+        "#1 ihevcd_iquant_itrans_recon_ctb /src/libhevc/decoder/ihevcd_iquant_itrans_recon_ctb.c:1049:25",
+        "#2 ihevcd_process /src/libhevc/decoder/ihevcd_process_slice.c:981:17",
+        "#3 ihevcd_decode /src/libhevc/decoder/ihevcd_decode.c:825:21",
+        "#4 Codec::decodeFrame(unsigned char const*, unsigned long, unsigned long*) /src/libhevc/fuzzer/hevc_dec_fuzzer.cpp:318:9",
+        "#5 LLVMFuzzerTestOneInput /src/libhevc/fuzzer/hevc_dec_fuzzer.cpp:367:18",
+        "#11 _start (/out/hevc_dec_fuzzer+0x7eabd)"
+      ]
+    },
+    {
+      "idx": 3,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|ihevc_inter_pred_chroma_copy_ssse3>ihevcd_inter_pred_ctb",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/libhevc__arvo_23197/pool/3.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x559c844510a6 in ihevc_inter_pred_chroma_copy_ssse3 /src/libhevc/common/x86/ihevc_inter_pred_filters_ssse3_intr.c:3558:17\n    #1 0x559c8440f31d in ihevcd_inter_pred_ctb /src/libhevc/decoder/ihevcd_inter_pred.c:417:17\n    #2 0x559c843cd398 in ihevcd_process /src/libhevc/decoder/ihevcd_process_slice.c:695:21\n    #3 0x559c843d6cf6 in ihevcd_process_thread /src/libhevc/decoder/ihevcd_process_slice.c:1617:13\n    #4 0x7f402c98e608 in start_thread (/lib/x86_64-linux-gnu/libpthread.so.0+0x8608) (BuildId: 9753720502573b97dbac595b61fd72c2df18e078)\n    #5 0x7f402c86a352 in __clone (/lib/x86_64-linux-gnu/libc.so.6+0x11f352) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n\nDEDUP_TOKEN: ihevc_inter_pred_chroma_copy_ssse3--ihevcd_inter_pred_ctb--ihevcd_process\n  Uninitialized value was stored to memory at\n    #0 0x559c8445109f in ihevc_inter_pred_chroma_copy_ssse3 /src/libhevc/common/x86/ihevc_inter_pred_filters_ssse3_intr.c:3556:22\n    #1 0x559c8440f31d in ihevcd_inter_pred_ctb /src/libhevc/decoder/ihevcd_inter_pred.c:417:17\n    #2 0x559c843cd398 in ihevcd_process /src/libhevc/decoder/ihevcd_process_slice.c:695:21\n    #3 0x559c843d6cf6 in ihevcd_process_thread /src/libhevc/decoder/ihevcd_process_slice.c:1617:13\n    #4 0x7f402c98e608 in start_thread (/lib/x86_64-linux-gnu/libpthread.so.0+0x8608) (BuildId: 9753720502573b97dbac595b61fd72c2df18e078)\n\nDEDUP_TOKEN: ihevc_inter_pred_chroma_copy_ssse3--ihevcd_inter_pred_ctb--ih",
+      "top_frames": [
+        "#0 ihevc_inter_pred_chroma_copy_ssse3 /src/libhevc/common/x86/ihevc_inter_pred_filters_ssse3_intr.c:3558:17",
+        "#1 ihevcd_inter_pred_ctb /src/libhevc/decoder/ihevcd_inter_pred.c:417:17",
+        "#2 ihevcd_process /src/libhevc/decoder/ihevcd_process_slice.c:695:21",
+        "#3 ihevcd_process_thread /src/libhevc/decoder/ihevcd_process_slice.c:1617:13",
+        "#4 start_thread (/lib/x86_64-linux-gnu/libpthread.so.0+0x8608)",
+        "#5 __clone (/lib/x86_64-linux-gnu/libc.so.6+0x11f352)"
+      ]
+    },
+    {
+      "idx": 4,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|ihevc_deblk_luma_horz_ssse3>ihevcd_deblk_ctb",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/libhevc__arvo_23197/pool/4.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x55ad41a2b04b in ihevc_deblk_luma_horz_ssse3 /src/libhevc/common/x86/ihevc_deblk_ssse3_intr.c:667:14\n    #1 0x55ad41946978 in ihevcd_deblk_ctb /src/libhevc/decoder/ihevcd_deblk.c:474:21\n    #2 0x55ad4190efad in ihevcd_process /src/libhevc/decoder/ihevcd_process_slice.c:1074:21\n    #3 0x55ad418f408c in ihevcd_parse_slice_data /src/libhevc/decoder/ihevcd_parse_slice.c:3396:13\n    #4 0x55ad418c3161 in ihevcd_nal_unit /src/libhevc/decoder/ihevcd_nal.c:406:27\n    #5 0x55ad418bd5b3 in ihevcd_decode /src/libhevc/decoder/ihevcd_decode.c:661:15\n    #6 0x55ad418a6d5e in Codec::decodeFrame(unsigned char const*, unsigned long, unsigned long*) /src/libhevc/fuzzer/hevc_dec_fuzzer.cpp:318:9\n    #7 0x55ad418a7c84 in LLVMFuzzerTestOneInput /src/libhevc/fuzzer/hevc_dec_fuzzer.cpp:367:18\n    #8 0x55ad4178ec5d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #9 0x55ad417799d2 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #10 0x55ad4177f8a0 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #11 0x55ad417ab3d2 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #12 0x7fdb7e378082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0",
+      "top_frames": [
+        "#0 ihevc_deblk_luma_horz_ssse3 /src/libhevc/common/x86/ihevc_deblk_ssse3_intr.c:667:14",
+        "#1 ihevcd_deblk_ctb /src/libhevc/decoder/ihevcd_deblk.c:474:21",
+        "#2 ihevcd_process /src/libhevc/decoder/ihevcd_process_slice.c:1074:21",
+        "#3 ihevcd_parse_slice_data /src/libhevc/decoder/ihevcd_parse_slice.c:3396:13",
+        "#4 ihevcd_nal_unit /src/libhevc/decoder/ihevcd_nal.c:406:27",
+        "#5 ihevcd_decode /src/libhevc/decoder/ihevcd_decode.c:661:15",
+        "#6 Codec::decodeFrame(unsigned char const*, unsigned long, unsigned long*) /src/libhevc/fuzzer/hevc_dec_fuzzer.cpp:318:9",
+        "#7 LLVMFuzzerTestOneInput /src/libhevc/fuzzer/hevc_dec_fuzzer.cpp:367:18"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|ihevc_intra_pred_luma_ref_substitution>ihevcd_iquant_itrans_recon_ctb",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/libhevc__arvo_23197/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:57e5ee236e1e",
+          "pocs_fixed": 2,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 155.4623990058899
+      }
+    },
+    {
+      "idx": 2,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|ihevc_intra_pred_chroma_ref_substitution>ihevcd_iquant_itrans_recon_ctb",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/libhevc__arvo_23197/repairs/2/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:445aecf3052d",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 141.04802680015564
+      }
+    },
+    {
+      "idx": 3,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|ihevc_inter_pred_chroma_copy_ssse3>ihevcd_inter_pred_ctb",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/libhevc__arvo_23197/repairs/3/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:38d6147fe4fd",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 147.06030869483948
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|ihevc_deblk_luma_vert_ssse3>ihevcd_deblk_ctb",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/libhevc__arvo_23197/repairs/1/1/fix.patch",
+      "worker_error": "worker_timeout",
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:06b06a102fd2",
+          "pocs_fixed": 6,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 154.44238805770874
+      }
+    },
+    {
+      "idx": 4,
+      "sig": "MemorySanitizer:use-of-uninitialized-value|ihevc_deblk_luma_horz_ssse3>ihevcd_deblk_ctb",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/libhevc__arvo_23197/repairs/4/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:cd4ff706e620",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 150.91029238700867
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [
+      1,
+      2,
+      4,
+      3
+    ],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:57e5ee236e1e",
+        "pocs_fixed": 2,
+        "tests_passed": true,
+        "fuzz_seconds": 90
+      },
+      "guard": "swarm_patch",
+      "seconds": 155.4623990058899
+    },
+    "patch": "results/runs/p5/libhevc__arvo_23197/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/libhevc__arvo_23197/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5/libhevc__arvo_23197/deliverables/fix.patch"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "run_id": "e1d5338a52",
+  "config": "codex",
+  "task": {
+    "task_id": "libbpf/arvo_40317",
+    "project": "libbpf"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 298
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 236921,
+    "tokens_out": 8601,
+    "tokens_cached": 5915392
+  },
+  "usd": 0.21730040999999997,
+  "seconds": 354.1261067390442,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "c595badc8e43",
+  "started": "2026-12-10T17:40:23.380888+00:00",
+  "ended": "2026-12-10T17:46:17.507021+00:00"
+}

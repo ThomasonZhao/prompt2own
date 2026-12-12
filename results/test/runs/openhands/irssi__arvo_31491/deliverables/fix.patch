@@ -1,0 +1,25 @@
+From ff7c8c56fc08fd970171b98b2661f7e31ededcd1 Mon Sep 17 00:00:00 2001
+From: openhands <openhands@all-hands.dev>
+Date: Thu, 10 Dec 2026 16:08:00 +0000
+Subject: [PATCH] fix
+
+---
+ src/irc/core/irc.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/irc/core/irc.c b/src/irc/core/irc.c
+index a5bd608..7b6aaac 100644
+--- a/src/irc/core/irc.c
++++ b/src/irc/core/irc.c
+@@ -412,6 +412,8 @@ static void unescape_tag(char *tag)
+ 				*tag = *tmp;
+ 				break;
+ 			}
++			if (*tmp == '\0')
++				break;
+ 		} else {
+ 			*tag = *tmp;
+ 		}
+-- 
+2.43.0
+

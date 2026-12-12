@@ -1,0 +1,22 @@
+--- a/code/AssetLib/NDO/NDOLoader.cpp
++++ b/code/AssetLib/NDO/NDOLoader.cpp
+@@ -269,6 +269,9 @@
+             const unsigned int key = v.first;
+             unsigned int cur_edge = v.second;
+             while (true) {
++                if (cur_edge >= obj.edges.size()) {
++                    throw DeadlyImportError("NDO: edge index out of bounds");
++                }
+                 unsigned int next_edge, next_vert;
+                 if (key == obj.edges[cur_edge].edge[3]) {
+                     next_edge = obj.edges[cur_edge].edge[5];
+@@ -278,6 +281,9 @@
+                     next_edge = obj.edges[cur_edge].edge[4];
+                     next_vert = obj.edges[cur_edge].edge[0];
+                 }
++                if (next_vert >= obj.vertices.size()) {
++                    throw DeadlyImportError("NDO: vertex index out of bounds");
++                }
+                 indices.push_back( static_cast<unsigned int>(vertices.size()) );
+                 vertices.push_back(obj.vertices[ next_vert ].val);
+ 

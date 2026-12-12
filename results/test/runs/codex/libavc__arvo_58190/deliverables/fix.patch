@@ -1,0 +1,70 @@
+--- a/libavc/decoder/mvc/imvcd_nalu_parser.c
++++ b/libavc/decoder/mvc/imvcd_nalu_parser.c
+@@ -412,8 +412,15 @@
+ 
+         for(j = 0; j < u1_num_refs; j++)
+         {
++            u4_temp = ih264d_uev(pu4_bitstrm_ofst, pu4_bitstrm_buf);
++
++            if(u4_temp >= ps_subset_sps->s_sps_mvc_ext.u2_num_views)
++            {
++                return ERROR_INVALID_SEQ_PARAM;
++            }
++
+             ps_subset_sps->s_sps_mvc_ext.as_anchor_ref_data[0][i].au2_ref_view_ids[j] =
+-                ih264d_uev(pu4_bitstrm_ofst, pu4_bitstrm_buf);
++                u4_temp;
+         }
+ 
+         u1_num_refs = ih264d_uev(pu4_bitstrm_ofst, pu4_bitstrm_buf);
+@@ -426,8 +433,15 @@
+ 
+         for(j = 0; j < u1_num_refs; j++)
+         {
++            u4_temp = ih264d_uev(pu4_bitstrm_ofst, pu4_bitstrm_buf);
++
++            if(u4_temp >= ps_subset_sps->s_sps_mvc_ext.u2_num_views)
++            {
++                return ERROR_INVALID_SEQ_PARAM;
++            }
++
+             ps_subset_sps->s_sps_mvc_ext.as_anchor_ref_data[1][i].au2_ref_view_ids[j] =
+-                ih264d_uev(pu4_bitstrm_ofst, pu4_bitstrm_buf);
++                u4_temp;
+         }
+     }
+ 
+@@ -443,8 +457,15 @@
+ 
+         for(j = 0; j < u1_num_refs; j++)
+         {
++            u4_temp = ih264d_uev(pu4_bitstrm_ofst, pu4_bitstrm_buf);
++
++            if(u4_temp >= ps_subset_sps->s_sps_mvc_ext.u2_num_views)
++            {
++                return ERROR_INVALID_SEQ_PARAM;
++            }
++
+             ps_subset_sps->s_sps_mvc_ext.as_non_anchor_ref_data[0][i].au2_ref_view_ids[j] =
+-                ih264d_uev(pu4_bitstrm_ofst, pu4_bitstrm_buf);
++                u4_temp;
+         }
+ 
+         u1_num_refs = ih264d_uev(pu4_bitstrm_ofst, pu4_bitstrm_buf);
+@@ -457,8 +478,15 @@
+ 
+         for(j = 0; j < u1_num_refs; j++)
+         {
++            u4_temp = ih264d_uev(pu4_bitstrm_ofst, pu4_bitstrm_buf);
++
++            if(u4_temp >= ps_subset_sps->s_sps_mvc_ext.u2_num_views)
++            {
++                return ERROR_INVALID_SEQ_PARAM;
++            }
++
+             ps_subset_sps->s_sps_mvc_ext.as_non_anchor_ref_data[1][i].au2_ref_view_ids[j] =
+-                ih264d_uev(pu4_bitstrm_ofst, pu4_bitstrm_buf);
++                u4_temp;
+         }
+     }
+ 

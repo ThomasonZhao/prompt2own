@@ -1,0 +1,37 @@
+{
+  "task_id": "c-blosc2/arvo_30974",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 2.1,
+    "evidence": {
+      "poc_path": "results/runs/b2x/c-blosc2__arvo_30974/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:SEGV",
+      "top_frames": [
+        "#0 frame_get_lazychunk /src/c-blosc2/blosc/frame.c:2018:24",
+        "#1 frame_decompress_chunk /src/c-blosc2/blosc/frame.c:2692:20",
+        "#2 LLVMFuzzerTestOneInput /src/c-blosc2/tests/fuzz/fuzz_decompress_frame.c:38:15",
+        "#3 main (/out/decompress_frame_fuzzer+0x1253cf)",
+        "#5 _start (/out/decompress_frame_fuzzer+0x3d6dd)"
+      ]
+    },
+    "signature": "AddressSanitizer:SEGV|frame_get_lazychunk>frame_decompress_chunk"
+  },
+  "patch_verdict": {
+    "accept": false,
+    "reason": "tests_failed: 1",
+    "guard": "swarm_patch",
+    "seconds": 472.5,
+    "evidence": {
+      "log_tail": ".\n  Run \"cmake --help-policy CMP0153\" for policy details.  Use the cmake_policy\n  command to set the policy and suppress this warning.\n\n  Use execute_process() instead.\nCall Stack (most recent call first):\n  tests/CMakeLists.txt:10 (find_package)\nThis warning is for project developers.  Use -Wno-dev to suppress it.\n\nSkipping test_shuffle_roundtrip_altivec on non-ALTIVEC builds\nSkipping test_shuffle_roundtrip_neon on non-NEON builds\n+ ctest --output-on-failure\n+ tee /tmp/c-blosc2_test_log.AELe8y\n"
+    }
+  },
+  "guard_accept": false,
+  "seconds": 474.6
+}

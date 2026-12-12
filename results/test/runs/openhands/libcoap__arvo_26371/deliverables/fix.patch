@@ -1,0 +1,17 @@
+diff --git a/src/pdu.c b/src/pdu.c
+--- a/src/pdu.c
++++ b/src/pdu.c
+@@ -704,7 +704,12 @@
+     uint32_t len;
+ 
+     while (length > 0 && *opt != COAP_PAYLOAD_START) {
+-      len = coap_opt_length(opt);
++      coap_option_t option;
++      if (!coap_opt_parse(opt, length, &option)) {
++        coap_log(LOG_DEBUG, "coap_pdu_parse: missing payload start code\n");
++        return 0;
++      }
++      len = option.length;
+       if ( !next_option_safe( &opt, &length, &pdu->max_opt ) ) {
+         coap_log(LOG_DEBUG, "coap_pdu_parse: missing payload start code\n");
+         return 0;

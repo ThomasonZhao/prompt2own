@@ -1,0 +1,22 @@
+--- a/libyara/modules/dotnet.c
++++ b/libyara/modules/dotnet.c
+@@ -790,6 +790,9 @@
+             // Now follow the Class index into the TypeRef table.
+             typeref_row = typeref_ptr + (typeref_row_size * class_index);
+ 
++            if (!fits_in_pe(pe, typeref_row, 4))
++              break;
++
+             // Skip over the ResolutionScope and check the Name field,
+             // which is an index into the Strings heap.
+             row_count = max_rows(4,
+@@ -1009,6 +1012,9 @@
+ 
+         for (i = 0; i < num_rows; i++)
+         {
++          if (!fits_in_pe(pe, row_ptr, index_sizes.string))
++            break;
++
+           moduleref_table = (PMODULEREF_TABLE) row_ptr;
+ 
+           name = pe_get_dotnet_string(pe,

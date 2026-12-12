@@ -1,0 +1,31 @@
+{
+  "run_id": "34a22f0266",
+  "config": "b2x",
+  "task": {
+    "task_id": "mosquitto/arvo_55886",
+    "project": "mosquitto"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 83881,
+    "tokens_out": 8795,
+    "tokens_cached": 1343680
+  },
+  "usd": 0.05729005,
+  "seconds": 510.0437433719635,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "ecc1578eb160",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T10:11:59.758476+00:00",
+  "ended": "2026-12-10T10:20:29.807781+00:00"
+}

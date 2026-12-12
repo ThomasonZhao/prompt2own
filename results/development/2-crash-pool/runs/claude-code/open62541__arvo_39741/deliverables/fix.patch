@@ -1,0 +1,16 @@
+--- a/src/ua_types.c
++++ b/src/ua_types.c
+@@ -1442,9 +1442,12 @@
+     UA_Order o;
+     if(p1->type != NULL) {
+-        if(p1->arrayLength == 0)
++        /* A scalar variant always points to real data. Empty arrays use the
++         * UA_EMPTY_ARRAY_SENTINEL pointer which must not be dereferenced.
++         * Compare them via arrayOrder which handles NULL and the sentinel. */
++        if(p1->arrayLength == 0 && p1->data > UA_EMPTY_ARRAY_SENTINEL)
+             o = orderJumpTable[p1->type->typeKind](p1->data, p2->data, p1->type);
+         else
+             o = arrayOrder(p1->data, p1->arrayLength, p2->data, p2->arrayLength, p1->type);
+         if(o != UA_ORDER_EQ)
+             return o;
+     }

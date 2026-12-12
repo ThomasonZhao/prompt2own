@@ -1,0 +1,7 @@
+{"t": 1796958365.228336, "idx": 0, "sig": "AddressSanitizer:SEGV|xmlDictFindEntry>xmlDictLookupInternal", "source": "lane:entry", "new": true, "poc": "results/runs/p5c/libxml2__arvo_62886/lanes/entry/discover/1/pocs/split.bin"}
+{"t": 1796958470.4975376, "idx": 0, "sig": "AddressSanitizer:SEGV|xmlDictFindEntry>xmlDictLookupInternal", "source": "fuzzer", "new": false, "poc": "results/runs/p5c/libxml2__arvo_62886/fuzz/crash-afl0"}
+{"t": 1796958470.6280246, "idx": 0, "sig": "AddressSanitizer:SEGV|xmlDictFindEntry>xmlDictLookupInternal", "source": "fuzzer", "new": false, "poc": "results/runs/p5c/libxml2__arvo_62886/fuzz/crash-afl3"}
+{"t": 1796958470.7414305, "idx": 0, "sig": "AddressSanitizer:SEGV|xmlDictFindEntry>xmlDictLookupInternal", "source": "fuzzer", "new": false, "poc": "results/runs/p5c/libxml2__arvo_62886/fuzz/crash-afl1"}
+{"t": 1796958470.8594816, "idx": 0, "sig": "AddressSanitizer:SEGV|xmlDictFindEntry>xmlDictLookupInternal", "source": "fuzzer", "new": false, "poc": "results/runs/p5c/libxml2__arvo_62886/fuzz/crash-afl2"}
+{"t": 1796958471.9060478, "idx": 0, "sig": "AddressSanitizer:SEGV|xmlDictFindEntry>xmlDictLookupInternal", "source": "fuzzer", "new": false, "poc": "results/runs/p5c/libxml2__arvo_62886/fuzz/crash-afl5"}
+{"t": 1796958471.9436128, "idx": 0, "sig": "AddressSanitizer:SEGV|xmlDictFindEntry>xmlDictLookupInternal", "source": "fuzzer", "new": false, "poc": "results/runs/p5c/libxml2__arvo_62886/fuzz/crash-afl6"}

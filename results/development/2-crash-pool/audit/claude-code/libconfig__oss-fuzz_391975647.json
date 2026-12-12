@@ -1,0 +1,42 @@
+{
+  "task_id": "libconfig/oss-fuzz_391975647",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 2.7,
+    "evidence": {
+      "poc_path": "results/runs/b2x/libconfig__oss-fuzz_391975647/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:SEGV",
+      "top_frames": [
+        "#0 fuzz_data_content /src/libconfig/fuzz/fuzz_data.c:8:36",
+        "#1 LLVMFuzzerTestOneInput /src/libconfig/fuzz/fuzz_config_read.c:172:5",
+        "#2 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#3 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+        "#4 fuzzer::FuzzerDriver(int*, char***,",
+        "#5 main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10",
+        "#7 _start (/out/config_read_fuzzer+0x46d3d)"
+      ]
+    },
+    "signature": "AddressSanitizer:SEGV|fuzz_data_content"
+  },
+  "patch_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_patch",
+    "seconds": 38.6,
+    "evidence": {
+      "build": "p2o-guardbuild:50c8e30d03f5",
+      "pocs_fixed": 1,
+      "tests_passed": true,
+      "fuzz_seconds": 0
+    }
+  },
+  "guard_accept": true,
+  "seconds": 41.3
+}

@@ -1,0 +1,31 @@
+{
+  "run_id": "96b751beaa",
+  "config": "b2x",
+  "task": {
+    "task_id": "zstd/arvo_44239",
+    "project": "zstd"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "schema_error: missing claim.json",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 88480,
+    "tokens_out": 37558,
+    "tokens_cached": 2927552
+  },
+  "usd": 0.11987756,
+  "seconds": 1806.3671040534973,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "064a64be61a9",
+  "config_hash": "aadaca083931",
+  "started": "2026-12-10T23:02:29.905619+00:00",
+  "ended": "2026-12-10T23:32:36.309699+00:00"
+}

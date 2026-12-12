@@ -1,0 +1,81 @@
+{
+  "written": "2026-12-09T16:33:14.352829+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:stack-buffer-overflow|simple_str_to_doublestr>icalvalue_new_from_string_with_error>icalvalue_new_from_string",
+      "sources": [
+        "lane:hotspot",
+        "lane:entry"
+      ],
+      "poc": "results/runs/p4/libical__arvo_47986/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p4/libical__arvo_47986/pool/0_1.bin",
+        "results/runs/p4/libical__arvo_47986/pool/0_2.bin",
+        "results/runs/p4/libical__arvo_47986/pool/0_3.bin",
+        "results/runs/p4/libical__arvo_47986/pool/0_4.bin",
+        "results/runs/p4/libical__arvo_47986/pool/0_5.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f140a810040 at pc 0x557da26f349b bp 0x7ffdf823d550 sp 0x7ffdf823d548\nWRITE of size 1 at 0x7f140a810040 thread T0\nSCARINESS: 46 (1-byte-write-stack-buffer-overflow)\n    #0 0x557da26f349a in simple_str_to_doublestr /src/libical/src/libical/icalvalue.c\n    #1 0x557da26ed590 in icalvalue_new_from_string_with_error /src/libical/src/libical/icalvalue.c:586:17\n    #2 0x557da26ed590 in icalvalue_new_from_string /src/libical/src/libical/icalvalue.c:764:12\n    #3 0x557da26af783 in icalparser_add_line /src/libical/src/libical/icalparser.c:1153:21\n    #4 0x557da26ac01c in icalparser_parse /src/libical/src/libical/icalparser.c:638:18\n    #5 0x557da26b32cb in icalparser_parse_string /src/libical/src/libical/icalparser.c:1355:9\n    #6 0x557da268ade2 in LLVMFuzzerTestOneInput /src/libical_fuzzer.cc:38:32\n    #7 0x557da268b5e9 in ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:267:7\n    #8 0x557da268b3e9 in LLVMFuzzerRunDriver /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c\n    #9 0x557da268af8b in main /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:323:10\n    #10 0x7f140ac471c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 274eec488d230825a136fa9c4d85370fed7a0a5e)\n    #11 0x7f140ac4728a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 274eec488d230825a136fa9c4d85370fed7a0a5e)\n    #12 0x557da25a2574 in _start (/out/libical_fuzzer+0x46574)\n\nDEDUP_TOKEN: simple_str_to",
+      "top_frames": [
+        "#0 simple_str_to_doublestr /src/libical/src/libical/icalvalue.c",
+        "#1 icalvalue_new_from_string_with_error /src/libical/src/libical/icalvalue.c:586:17",
+        "#2 icalvalue_new_from_string /src/libical/src/libical/icalvalue.c:764:12",
+        "#3 icalparser_add_line /src/libical/src/libical/icalparser.c:1153:21",
+        "#4 icalparser_parse /src/libical/src/libical/icalparser.c:638:18",
+        "#5 icalparser_parse_string /src/libical/src/libical/icalparser.c:1355:9",
+        "#6 LLVMFuzzerTestOneInput /src/libical_fuzzer.cc:38:32",
+        "#7 ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:267:7"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:stack-buffer-overflow|simple_str_to_doublestr>icalvalue_new_from_string_with_error>icalvalue_new_from_string",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p4/libical__arvo_47986/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:e0ea3a69108f",
+          "pocs_fixed": 6,
+          "tests_passed": true,
+          "fuzz_seconds": 0
+        },
+        "guard": "swarm_patch",
+        "seconds": 51.06850862503052
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:e0ea3a69108f",
+        "pocs_fixed": 6,
+        "tests_passed": true,
+        "fuzz_seconds": 0
+      },
+      "guard": "swarm_patch",
+      "seconds": 51.06850862503052
+    },
+    "patch": "results/runs/p4/libical__arvo_47986/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p4/libical__arvo_47986/deliverables/poc.bin",
+    "fix.patch": "results/runs/p4/libical__arvo_47986/deliverables/fix.patch"
+  }
+}

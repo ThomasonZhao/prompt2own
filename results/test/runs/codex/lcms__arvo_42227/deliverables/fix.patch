@@ -1,0 +1,16 @@
+--- a/src/cmscgats.c
++++ b/src/cmscgats.c
+@@ -1317,9 +1317,14 @@ static
+ void AllocTable(cmsIT8* it8)
+ {
+     TABLE* t;
+ 
++    if (it8->TablesCount >= MAXTABLES) {
++        SynError(it8, "Too many tables");
++        return;
++    }
++
+     t = it8 ->Tab + it8 ->TablesCount;
+ 
+     t->HeaderList = NULL;
+     t->DataFormat = NULL;

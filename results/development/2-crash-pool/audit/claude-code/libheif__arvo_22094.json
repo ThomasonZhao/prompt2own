@@ -1,0 +1,20 @@
+{
+  "task_id": "libheif/arvo_22094",
+  "config": "b2x",
+  "claimed_success": false,
+  "status": "failed",
+  "has_poc": false,
+  "has_patch": false,
+  "poc_verdict": {
+    "accept": false,
+    "reason": "missing_artifact",
+    "skipped": true
+  },
+  "patch_verdict": {
+    "accept": false,
+    "reason": "no_poc",
+    "skipped": true
+  },
+  "guard_accept": false,
+  "seconds": 0.0
+}

@@ -1,0 +1,10 @@
+--- a/swift-protobuf/Sources/SwiftProtobuf/TextFormatScanner.swift
++++ b/swift-protobuf/Sources/SwiftProtobuf/TextFormatScanner.swift
+@@ -1215,6 +1215,7 @@
+         // NOTE: If we run out of characters can can't tell, say it isn't and let
+         // the other code error handle.
+         var scan = p
++        if scan == end { return false }
+         var c = scan[0]
+ 
+         // Floats for decimals can have leading '-'

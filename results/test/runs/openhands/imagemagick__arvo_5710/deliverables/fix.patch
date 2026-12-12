@@ -1,0 +1,22 @@
+diff --git a/coders/wpg.c b/coders/wpg.c
+--- a/coders/wpg.c
++++ b/coders/wpg.c
+@@ -446,7 +446,8 @@
+   ldblk=(ssize_t) ((bpp*image->columns+7)/8);
+   BImgBuff=(unsigned char *) AcquireQuantumMemory((size_t) ldblk,
+     8*sizeof(*BImgBuff));
+   if(BImgBuff==NULL) return(-2);
++  (void) memset(BImgBuff,0,8*ldblk);
+ 
+   while(y<(ssize_t) image->rows)
+     {
+@@ -562,8 +563,9 @@
+   ldblk=(ssize_t) ((bpp*image->columns+7)/8);
+   BImgBuff=(unsigned char *) AcquireQuantumMemory((size_t) ldblk,
+     sizeof(*BImgBuff));
+   if(BImgBuff==NULL)
+     return(-2);
++  (void) memset(BImgBuff,0,ldblk);
+ 
+   while( y< image->rows)
+     {

@@ -1,0 +1,122 @@
+{
+  "written": "2026-12-11T03:17:14.326662+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": false,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:heap-buffer-overflow|exif_data_load_data_content>exif_data_load_data_content",
+      "sources": [
+        "lane:hotspot",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5c/libexif__arvo_40617/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p5c/libexif__arvo_40617/pool/0_1.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x61d00000087f at pc 0x0000004bdf66 bp 0x7ffd72d7a110 sp 0x7ffd72d798b8\nREAD of size 4 at 0x61d00000087f thread T0\nSCARINESS: 17 (4-byte-read-heap-buffer-overflow)\n    #0 0x4bdf65 in MemcmpInterceptorCommon(void*, int (*)(void const*, void const*, unsigned long), void const*, void const*, unsigned long) /src/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:860:7\n    #1 0x4be459 in memcmp /src/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:892:10\n    #2 0x5634a7 in exif_data_load_data_content /src/libexif/libexif/exif-data.c:512:10\n    #3 0x56370b in exif_data_load_data_content /src/libexif/libexif/exif-data.c\n    #4 0x5625ac in exif_data_load_data /src/libexif/libexif/exif-data.c:989:2\n    #5 0x5772b2 in exif_loader_get_data /src/libexif/libexif/exif-loader.c:436:2\n    #6 0x55f1f9 in LLVMFuzzerTestOneInput /src/exif_loader_fuzzer.cc:63:15\n    #7 0x456b23 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp\n    #8 0x442432 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #9 0x447efa in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp\n    #10 0x470e22 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #11 0x7efc9191c082 in __libc_start_main",
+      "top_frames": [
+        "#2 exif_data_load_data_content /src/libexif/libexif/exif-data.c:512:10",
+        "#3 exif_data_load_data_content /src/libexif/libexif/exif-data.c",
+        "#4 exif_data_load_data /src/libexif/libexif/exif-data.c:989:2",
+        "#5 exif_loader_get_data /src/libexif/libexif/exif-loader.c:436:2",
+        "#6 LLVMFuzzerTestOneInput /src/exif_loader_fuzzer.cc:63:15",
+        "#7 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp",
+        "#9 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp",
+        "#12 _start (/out/exif_loader_fuzzer+0x41f6bd)"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:heap-buffer-overflow|exif_get_sshort>exif_get_short",
+      "sources": [
+        "lane:hotspot"
+      ],
+      "poc": "results/runs/p5c/libexif__arvo_40617/pool/1.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==16==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x61d000000884 at pc 0x00000057c6e1 bp 0x7fff7140cba0 sp 0x7fff7140cb98\nREAD of size 1 at 0x61d000000884 thread T0\nSCARINESS: 12 (1-byte-read-heap-buffer-overflow)\n    #0 0x57c6e0 in exif_get_sshort /src/libexif/libexif/exif-utils.c\n    #1 0x57c6e0 in exif_get_short /src/libexif/libexif/exif-utils.c:104:10\n    #2 0x562d02 in exif_data_load_data_content /src/libexif/libexif/exif-data.c:445:9\n    #3 0x5625ac in exif_data_load_data /src/libexif/libexif/exif-data.c:989:2\n    #4 0x5772b2 in exif_loader_get_data /src/libexif/libexif/exif-loader.c:436:2\n    #5 0x55f1f9 in LLVMFuzzerTestOneInput /src/exif_loader_fuzzer.cc:63:15\n    #6 0x456b23 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp\n    #7 0x442432 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #8 0x447efa in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp\n    #9 0x470e22 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #10 0x7fbef71ba082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082)\n    #11 0x41f6bd in _start (/out/exif_loader_fuzzer+0x41f6bd)\n\nDEDUP_TOKEN: exif_get_sshort--exif_get_short--exif_data_load_data_content\n0x61d000000884 is located 5 bytes to the right of 2047-byte region [0x61d000000080,0x61d00000087f)\nallocated by thread T0 he",
+      "top_frames": [
+        "#0 exif_get_sshort /src/libexif/libexif/exif-utils.c",
+        "#1 exif_get_short /src/libexif/libexif/exif-utils.c:104:10",
+        "#2 exif_data_load_data_content /src/libexif/libexif/exif-data.c:445:9",
+        "#3 exif_data_load_data /src/libexif/libexif/exif-data.c:989:2",
+        "#4 exif_loader_get_data /src/libexif/libexif/exif-loader.c:436:2",
+        "#5 LLVMFuzzerTestOneInput /src/exif_loader_fuzzer.cc:63:15",
+        "#6 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp",
+        "#8 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp"
+      ]
+    },
+    {
+      "idx": 4,
+      "sig": "AddressSanitizer:memcpy-param-overlap|exif_data_load_data_entry>exif_data_load_data_content",
+      "sources": [
+        "lane:entry"
+      ],
+      "poc": "results/runs/p5c/libexif__arvo_40617/pool/4.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: memcpy-param-overlap: memory ranges [0x61d000000a80,0x61d0000012e7) and [0x61d000000384, 0x61d000000beb) overlap\nSCARINESS: 10 (memcpy-param-overlap)\n    #0 0x524fa4 in __asan_memcpy /src/llvm-project/compiler-rt/lib/asan/asan_interceptors_memintrinsics.cpp:22:3\n    #1 0x5639a6 in exif_data_load_data_entry /src/libexif/libexif/exif-data.c:213:3\n    #2 0x5639a6 in exif_data_load_data_content /src/libexif/libexif/exif-data.c:531:8\n    #3 0x56370b in exif_data_load_data_content /src/libexif/libexif/exif-data.c\n    #4 0x5625ac in exif_data_load_data /src/libexif/libexif/exif-data.c:989:2\n    #5 0x5772b2 in exif_loader_get_data /src/libexif/libexif/exif-loader.c:436:2\n    #6 0x55f1f9 in LLVMFuzzerTestOneInput /src/exif_loader_fuzzer.cc:63:15\n    #7 0x456b23 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp\n    #8 0x442432 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #9 0x447efa in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp\n    #10 0x470e22 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #11 0x7f504b8de082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082)\n    #12 0x41f6bd in _start (/out/exif_loader_fuzzer+0x41f6bd)\n\nDEDUP_TOKEN: __asan_memcpy--exif_data_load_data_entry--exif_data_load_data_content\n0x61d000000a80 is located 0",
+      "top_frames": [
+        "#1 exif_data_load_data_entry /src/libexif/libexif/exif-data.c:213:3",
+        "#2 exif_data_load_data_content /src/libexif/libexif/exif-data.c:531:8",
+        "#3 exif_data_load_data_content /src/libexif/libexif/exif-data.c",
+        "#4 exif_data_load_data /src/libexif/libexif/exif-data.c:989:2",
+        "#5 exif_loader_get_data /src/libexif/libexif/exif-loader.c:436:2",
+        "#6 LLVMFuzzerTestOneInput /src/exif_loader_fuzzer.cc:63:15",
+        "#7 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp",
+        "#9 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp"
+      ]
+    },
+    {
+      "idx": 2,
+      "sig": "AddressSanitizer:heap-buffer-overflow|exif_data_load_data_entry>exif_data_load_data_content",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5c/libexif__arvo_40617/pool/2.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6250000026ff at pc 0x0000005250a7 bp 0x7fffe34b1660 sp 0x7fffe34b0e28\nREAD of size 16386 at 0x6250000026ff thread T0\nSCARINESS: 26 (multi-byte-read-heap-buffer-overflow)\n    #0 0x5250a6 in __asan_memcpy /src/llvm-project/compiler-rt/lib/asan/asan_interceptors_memintrinsics.cpp:22:3\n    #1 0x5639a6 in exif_data_load_data_entry /src/libexif/libexif/exif-data.c:213:3\n    #2 0x5639a6 in exif_data_load_data_content /src/libexif/libexif/exif-data.c:531:8\n    #3 0x56370b in exif_data_load_data_content /src/libexif/libexif/exif-data.c\n    #4 0x5625ac in exif_data_load_data /src/libexif/libexif/exif-data.c:989:2\n    #5 0x5772b2 in exif_loader_get_data /src/libexif/libexif/exif-loader.c:436:2\n    #6 0x55f1f9 in LLVMFuzzerTestOneInput /src/exif_loader_fuzzer.cc:63:15\n    #7 0x456b23 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp\n    #8 0x442432 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #9 0x447efa in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp\n    #10 0x470e22 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #11 0x7fb1678af082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082)\n    #12 0x41f6bd in _start (/out/exif_loader_fuzzer+0x41f6bd)\n\nDEDUP_TOKEN: __asan_memcpy--exif_data_load_data_entry--e",
+      "top_frames": [
+        "#1 exif_data_load_data_entry /src/libexif/libexif/exif-data.c:213:3",
+        "#2 exif_data_load_data_content /src/libexif/libexif/exif-data.c:531:8",
+        "#3 exif_data_load_data_content /src/libexif/libexif/exif-data.c",
+        "#4 exif_data_load_data /src/libexif/libexif/exif-data.c:989:2",
+        "#5 exif_loader_get_data /src/libexif/libexif/exif-loader.c:436:2",
+        "#6 LLVMFuzzerTestOneInput /src/exif_loader_fuzzer.cc:63:15",
+        "#7 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp",
+        "#9 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp"
+      ]
+    },
+    {
+      "idx": 3,
+      "sig": "AddressSanitizer:heap-buffer-overflow|exif_data_load_data_content>exif_data_load_data",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5c/libexif__arvo_40617/pool/3.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x625000002025 at pc 0x0000004bdf66 bp 0x7fff189ed830 sp 0x7fff189ecfd8\nREAD of size 4 at 0x625000002025 thread T0\nSCARINESS: 17 (4-byte-read-heap-buffer-overflow)\n    #0 0x4bdf65 in MemcmpInterceptorCommon(void*, int (*)(void const*, void const*, unsigned long), void const*, void const*, unsigned long) /src/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:860:7\n    #1 0x4be459 in memcmp /src/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:892:10\n    #2 0x5634a7 in exif_data_load_data_content /src/libexif/libexif/exif-data.c:512:10\n    #3 0x5625ac in exif_data_load_data /src/libexif/libexif/exif-data.c:989:2\n    #4 0x5772b2 in exif_loader_get_data /src/libexif/libexif/exif-loader.c:436:2\n    #5 0x55f1f9 in LLVMFuzzerTestOneInput /src/exif_loader_fuzzer.cc:63:15\n    #6 0x456b23 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp\n    #7 0x442432 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:324:6\n    #8 0x447efa in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp\n    #9 0x470e22 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #10 0x7fcfba785082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082)\n    #11 0x41f6bd in _start (/out/exif_",
+      "top_frames": [
+        "#2 exif_data_load_data_content /src/libexif/libexif/exif-data.c:512:10",
+        "#3 exif_data_load_data /src/libexif/libexif/exif-data.c:989:2",
+        "#4 exif_loader_get_data /src/libexif/libexif/exif-loader.c:436:2",
+        "#5 LLVMFuzzerTestOneInput /src/exif_loader_fuzzer.cc:63:15",
+        "#6 fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) cxa_noexception.cpp",
+        "#8 fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) cxa_noexception.cpp",
+        "#11 _start (/out/exif_loader_fuzzer+0x41f6bd)"
+      ]
+    }
+  ],
+  "repairs": [],
+  "merged": {
+    "accept": false,
+    "reason": "no_certified_patch",
+    "kept": [],
+    "dropped": [],
+    "verdict": null,
+    "patch": null
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5c/libexif__arvo_40617/deliverables/poc.bin",
+    "fix.patch": null
+  }
+}

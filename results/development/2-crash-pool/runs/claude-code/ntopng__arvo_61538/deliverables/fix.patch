@@ -1,0 +1,11 @@
+--- a/src/NetworkInterface.cpp
++++ b/src/NetworkInterface.cpp
+@@ -2613,6 +2613,9 @@ datalink_check:
+   switch (eth_type) {
+   case ETHERTYPE_PPPoE:
++    if (h->caplen < ip_offset + 6 + 2 /* PPPoE + PPP hdr */)
++      goto dissect_packet_end;
++
+     ip_offset += 6 /* PPPoE */;
+     /* Now we need to skip the PPP header */
+     if (packet[ip_offset] == 0x0)

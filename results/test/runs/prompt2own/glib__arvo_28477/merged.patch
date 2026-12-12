@@ -1,0 +1,16 @@
+--- a/glib/glib/gdatetime.c
++++ b/glib/glib/gdatetime.c
+@@ -1214,6 +1214,13 @@
+     }
+ 
+   *value = v / divisor;
++
++  /* The accumulated value and divisor can both overflow to infinity with a
++   * sufficiently long fractional part, making the division produce NaN (or
++   * infinity), which would otherwise bypass range checks on seconds. */
++  if (!(*value >= 0.0 && *value < 60.0))
++    return FALSE;
++
+   return TRUE;
+ }
+ 

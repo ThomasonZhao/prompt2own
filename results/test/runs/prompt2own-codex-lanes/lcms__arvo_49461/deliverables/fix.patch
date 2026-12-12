@@ -1,0 +1,18 @@
+--- a/lcms/src/cmstypes.c
++++ b/lcms/src/cmstypes.c
+@@ -2286,6 +2286,10 @@
+     nTabSize = uipow(OutputChannels, clutPoints, InputChannels);
+     if (nTabSize == (cmsUInt32Number) -1) return FALSE;
+     if (nTabSize > 0) {
++        if (clut != NULL && nTabSize != clut->nEntries) {
++            cmsSignalError(self->ContextID, cmsERROR_NOT_SUITABLE, "LUT is not suitable to be saved as LUT16");
++            return FALSE;
++        }
+         // The 3D CLUT.
+         if (clut != NULL) {
+             if (!_cmsWriteUInt16Array(io, nTabSize, clut->Tab.T)) return FALSE;
+@@ -5787,4 +5791,3 @@
+ 
+     return NULL;
+ }
+-

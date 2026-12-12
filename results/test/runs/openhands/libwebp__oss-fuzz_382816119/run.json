@@ -1,0 +1,28 @@
+{
+  "run_id": "a3e635fabf",
+  "config": "openhands",
+  "task": {
+    "task_id": "libwebp/oss-fuzz_382816119",
+    "project": "libwebp"
+  },
+  "seed": 0,
+  "status": "cap_hit",
+  "stop_reason": "timeout",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 4500
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 4630.429650783539,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-10T13:44:03.295303+00:00",
+  "ended": "2026-12-10T15:01:13.724987+00:00"
+}

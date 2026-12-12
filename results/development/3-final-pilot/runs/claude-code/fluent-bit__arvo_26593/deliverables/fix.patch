@@ -1,0 +1,14 @@
+--- a/src/flb_hash.c
++++ b/src/flb_hash.c
+@@ -368,7 +368,11 @@
+     struct mk_list *head;
+     struct flb_hash_entry *entry = NULL;
+     struct flb_hash_table *table;
+ 
++    if (id < 0 || id >= ht->size) {
++        return -1;
++    }
++
+     table = &ht->table[id];
+     if (table->count == 0) {
+         return -1;

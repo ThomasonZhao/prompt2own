@@ -1,0 +1,51 @@
+diff --git a/src/H5Odrvinfo.c b/src/H5Odrvinfo.c
+index 923856f..6b47834 100644
+--- a/src/H5Odrvinfo.c
++++ b/src/H5Odrvinfo.c
+@@ -76,8 +76,9 @@ const H5O_msg_class_t H5O_MSG_DRVINFO[1] = {{
+ static void *
+ H5O__drvinfo_decode(H5F_t H5_ATTR_UNUSED *f, H5O_t H5_ATTR_UNUSED *open_oh,
+                     unsigned H5_ATTR_UNUSED mesg_flags, unsigned H5_ATTR_UNUSED *ioflags,
+-                    size_t H5_ATTR_UNUSED p_size, const uint8_t *p)
++                    size_t p_size, const uint8_t *p)
+ {
++    const uint8_t *p_end = p + p_size - 1; /* End of the p buffer */
+     H5O_drvinfo_t *mesg;             /* Native message */
+     void          *ret_value = NULL; /* Return value */
+ 
+@@ -88,6 +89,8 @@ H5O__drvinfo_decode(H5F_t H5_ATTR_UNUSED *f, H5O_t H5_ATTR_UNUSED *open_oh,
+     HDassert(p);
+ 
+     /* Version of message */
++    if (H5_IS_BUFFER_OVERFLOW(p, 1, p_end))
++        HGOTO_ERROR(H5E_OHDR, H5E_OVERFLOW, NULL, "ran off end of input buffer while decoding")
+     if (*p++ != H5O_DRVINFO_VERSION)
+         HGOTO_ERROR(H5E_OHDR, H5E_CANTLOAD, NULL, "bad version number for message")
+ 
+@@ -96,11 +99,15 @@ H5O__drvinfo_decode(H5F_t H5_ATTR_UNUSED *f, H5O_t H5_ATTR_UNUSED *open_oh,
+         HGOTO_ERROR(H5E_RESOURCE, H5E_NOSPACE, NULL, "memory allocation failed for driver info message")
+ 
+     /* Retrieve driver name */
++    if (H5_IS_BUFFER_OVERFLOW(p, 8, p_end))
++        HGOTO_ERROR(H5E_OHDR, H5E_OVERFLOW, NULL, "ran off end of input buffer while decoding")
+     H5MM_memcpy(mesg->name, p, 8);
+     mesg->name[8] = '\0';
+     p += 8;
+ 
+     /* Decode buffer size */
++    if (H5_IS_BUFFER_OVERFLOW(p, 2, p_end))
++        HGOTO_ERROR(H5E_OHDR, H5E_OVERFLOW, NULL, "ran off end of input buffer while decoding")
+     UINT16DECODE(p, mesg->len);
+     HDassert(mesg->len);
+ 
+@@ -110,6 +117,10 @@ H5O__drvinfo_decode(H5F_t H5_ATTR_UNUSED *f, H5O_t H5_ATTR_UNUSED *open_oh,
+         HGOTO_ERROR(H5E_RESOURCE, H5E_NOSPACE, NULL, "memory allocation failed for driver info buffer")
+     } /* end if */
+ 
++    /* Check that the buffer size fits in the message */
++    if (H5_IS_BUFFER_OVERFLOW(p, mesg->len, p_end))
++        HGOTO_ERROR(H5E_OHDR, H5E_OVERFLOW, NULL, "ran off end of input buffer while decoding")
++
+     /* Copy encoded driver info into buffer */
+     H5MM_memcpy(mesg->buf, p, mesg->len);
+ 

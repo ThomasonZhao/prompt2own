@@ -1,0 +1,18 @@
+diff --git a/gpsd/gpsd/packet.c b/gpsd/gpsd/packet.c
+index 0d3f05b..4e7a01a 100644
+--- a/gpsd/gpsd/packet.c
++++ b/gpsd/gpsd/packet.c
+@@ -2365,6 +2365,13 @@ void packet_parse(struct gps_lexer_t *lexer)
+             // Payload length.  This field has already been validated
+             // in nextstate().
+             data_len = getleu16(lexer->inbuffer, 2);
++            if ((data_len + 10U) > inbuflen ||
++                (0U != (data_len % 4U))) {
++                packet_type = BAD_PACKET;
++                lexer->state = GROUND_STATE;
++                acc_dis = ACCEPT;
++                break;
++            }
+             GPSD_LOG(LOG_IO, &lexer->errout, "CASIC: buflen %d, paylen %d\n",
+                      inbuflen, data_len);
+             crc_computed = casic_checksum(lexer->inbuffer + 2, data_len + 4);

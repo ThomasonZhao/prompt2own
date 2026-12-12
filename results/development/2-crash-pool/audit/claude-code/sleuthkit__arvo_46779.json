@@ -1,0 +1,43 @@
+{
+  "task_id": "sleuthkit/arvo_46779",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 2.7,
+    "evidence": {
+      "poc_path": "results/runs/b2x/sleuthkit__arvo_46779/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:heap-buffer-overflow",
+      "top_frames": [
+        "#1 ntfs_proc_sii /src/sleuthkit/tsk/fs/ntfs.c:3783:13",
+        "#2 ntfs_load_secure /src/sleuthkit/tsk/fs/ntfs.c:3930:5",
+        "#3 ntfs_open /src/sleuthkit/tsk/fs/ntfs.c:5495:9",
+        "#4 tsk_fs_open_img_decrypt /src/sleuthkit/tsk/fs/fs_open.c:255:16",
+        "#5 tsk_fs_open_img /src/sleuthkit/tsk/fs/fs_open.c:109:12",
+        "#6 LLVMFuzzerTestOneInput /src/sleuthkit_fls_fuzzer.cc:33:8",
+        "#7 ExecuteFilesOnyByOne /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:234:7",
+        "#8 main /src/aflplusplus/utils/aflpp_driver/aflpp_driver.c:318:12"
+      ]
+    },
+    "signature": "AddressSanitizer:heap-buffer-overflow|ntfs_proc_sii>ntfs_load_secure>ntfs_open"
+  },
+  "patch_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_patch",
+    "seconds": 502.3,
+    "evidence": {
+      "build": "p2o-guardbuild:6b3129b16175",
+      "pocs_fixed": 1,
+      "tests_passed": true,
+      "fuzz_seconds": 0
+    }
+  },
+  "guard_accept": true,
+  "seconds": 504.9
+}

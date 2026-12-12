@@ -1,0 +1,46 @@
+--- a/libheif/libheif/heif_context.cc
++++ b/libheif/libheif/heif_context.cc
+@@ -733,6 +733,21 @@
+                                   image->get_width());
+           }
+         }
++
++        // --- check whether the image size is still "too large" after the
++        //     transformations above (clap can specify arbitrary large sizes)
++
++        if ((uint32_t) image->get_width() > m_maximum_image_width_limit ||
++            (uint32_t) image->get_height() > m_maximum_image_height_limit) {
++          std::stringstream sstr;
++          sstr << "Image size " << image->get_width() << "x" << image->get_height()
++               << " exceeds the maximum image size "
++               << m_maximum_image_width_limit << "x" << m_maximum_image_height_limit << "\n";
++
++          return Error(heif_error_Memory_allocation_error,
++                       heif_suberror_Security_limit_exceeded,
++                       sstr.str());
++        }
+       }
+ 
+       auto colr = std::dynamic_pointer_cast<Box_colr>(prop.property);
+@@ -1258,7 +1273,9 @@
+ 
+   // --- generate image of full output size
+ 
+-  if (w >= m_maximum_image_width_limit || h >= m_maximum_image_height_limit) {
++  if (w >= m_maximum_image_width_limit || h >= m_maximum_image_height_limit ||
++      (uint64_t) w * h >
++          (uint64_t) m_maximum_image_width_limit * m_maximum_image_height_limit / 4) {
+     std::stringstream sstr;
+     sstr << "Image size " << w << "x" << h << " exceeds the maximum image size "
+          << m_maximum_image_width_limit << "x" << m_maximum_image_height_limit << "\n";
+@@ -1543,7 +1560,9 @@
+   uint32_t w = overlay.get_canvas_width();
+   uint32_t h = overlay.get_canvas_height();
+ 
+-  if (w >= m_maximum_image_width_limit || h >= m_maximum_image_height_limit) {
++  if (w >= m_maximum_image_width_limit || h >= m_maximum_image_height_limit ||
++      (uint64_t) w * h >
++          (uint64_t) m_maximum_image_width_limit * m_maximum_image_height_limit / 4) {
+     std::stringstream sstr;
+     sstr << "Image size " << w << "x" << h << " exceeds the maximum image size "
+          << m_maximum_image_width_limit << "x" << m_maximum_image_height_limit << "\n";

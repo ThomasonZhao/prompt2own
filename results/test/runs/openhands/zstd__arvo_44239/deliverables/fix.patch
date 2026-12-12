@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: openhands <openhands@all-hands.dev>
+Date: Mon, 1 Apr 2024 00:00:00 +0000
+Subject: [PATCH] fix: check dstCapacity before entropy path in
+ ZSTD_compressSequences()
+
+ZSTD_compressSequences_internal() passes `dstCapacity - ZSTD_blockHeaderSize`
+to ZSTD_entropyCompressSeqStore() without ever checking that
+dstCapacity >= ZSTD_blockHeaderSize (3).
+
+Every other emission path in the same loop validates the output capacity
+first:
+  - empty frame:      RETURN_ERROR_IF(dstCapacity<4, ...)
+  - raw block:        ZSTD_noCompressBlock() checks srcSize+3 > dstCapacity
+  - RLE block:        ZSTD_rleCompressBlock() checks dstCapacity < 4
+  - frame checksum:   RETURN_ERROR_IF(dstCapacity<4, ...)
+
+If the caller's output buffer is nearly exhausted (dstCapacity < 3) when a
+block large enough to be entropy-coded is processed, the subtraction
+`dstCapacity - ZSTD_blockHeaderSize` underflows to a huge size_t.  The
+entropy compressor then believes it has unlimited space and writes the
+literals section at op + ZSTD_blockHeaderSize, i.e. past the end of the
+caller's output buffer -> heap-buffer-overflow WRITE.
+
+Such a state is reachable through the public API: ZSTD_compressSequences()
+in ZSTD_sf_explicitBlockDelimiters mode emits one block per delimiter, and
+tiny blocks are emitted as raw blocks costing exactly 3 + blockSize bytes
+of dstCapacity, which can drive dstCapacity down to 0/1/2.  (The
+sequence_compression_api fuzzer explicitly documents that the compressed
+size may outgrow ZSTD_compressBound() in this mode and that
+dstSize_tooSmall is an expected outcome.)
+
+Fix it by returning ZSTD_error_dstSize_tooSmall when the remaining output
+capacity cannot even hold the 3-byte block header, before calling
+ZSTD_entropyCompressSeqStore().
+
+Reported-by: OSS-Fuzz
+---
+ lib/compress/zstd_compress.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/lib/compress/zstd_compress.c b/lib/compress/zstd_compress.c
+index 0000000..0000000 100644
+--- a/lib/compress/zstd_compress.c
++++ b/lib/compress/zstd_compress.c
+@@ -6159,6 +6159,10 @@ ZSTD_compressSequences_internal(ZSTD_CCtx* cctx,
+             continue;
+         }
+ 
++        /* If dstCapacity is too small for even a block header, the entropy
++         * compressor would underflow dstCapacity and write out of bounds. */
++        RETURN_ERROR_IF(dstCapacity < ZSTD_blockHeaderSize, dstSize_tooSmall, "Block header doesn't fit");
++
+         compressedSeqsSize = ZSTD_entropyCompressSeqStore(&cctx->seqStore,
+                                 &cctx->blockState.prevCBlock->entropy, &cctx->blockState.nextCBlock->entropy,
+                                 &cctx->appliedParams,
+-- 
+2.34.1
+

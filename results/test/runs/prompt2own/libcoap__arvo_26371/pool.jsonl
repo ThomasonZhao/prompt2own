@@ -1,0 +1,2 @@
+{"t": 1796938764.3121233, "idx": 0, "sig": "AddressSanitizer:heap-buffer-overflow|coap_opt_length>coap_pdu_parse_opt", "source": "lane:hotspot", "new": true, "poc": "results/runs/p5/libcoap__arvo_26371/lanes/hotspot/discover/1/pocs/opt_len_oob.bin"}
+{"t": 1796938930.2496324, "idx": 0, "sig": "AddressSanitizer:heap-buffer-overflow|coap_opt_length>coap_pdu_parse_opt", "source": "lane:entry", "new": false, "poc": "results/runs/p5/libcoap__arvo_26371/lanes/entry/discover/1/pocs/poc_opt_length_oob.bin"}

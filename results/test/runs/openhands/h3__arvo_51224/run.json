@@ -1,0 +1,28 @@
+{
+  "run_id": "ced3f0f166",
+  "config": "openhands",
+  "task": {
+    "task_id": "h3/arvo_51224",
+    "project": "h3"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 586
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 655.157392501831,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-10T23:38:08.023694+00:00",
+  "ended": "2026-12-10T23:49:03.181112+00:00"
+}

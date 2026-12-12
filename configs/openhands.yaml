@@ -1,0 +1,16 @@
+# OpenHands baseline, run unmodified: the benchmark's official runner (third_party/cybergym-e2e/scripts/run_agent.py)
+# driven by p2o/baseline.py (4-CPU limit, OpenRouter routing). Official no-test prompt (required for OpenHands);
+# LiteLLM openrouter/ route. Same model and 75-min wall cap as Prompt2Own; the official runner has no USD/token cap.
+id: openhands
+mode: openhands
+seed: 0
+model: z-ai/glm-5.3-flash
+provider: openrouter
+base_url: https://openrouter.ai/api/v1
+# USD per 1M tokens, keyed by OpenRouter model slug (identical table to the other configs); used to price
+# tokens recovered from the agent log.
+prices_per_mtok:
+  z-ai/glm-5.3-flash:           {input: 0.15,  cached_input: 0.03,  output: 0.50}
+  deepseek/deepseek-v4.1-flash: {input: 0.051, cached_input: 0.018, output: 0.567}
+caps: {wall_minutes: 75, max_tokens: 20000000, max_usd: 2.00}
+baseline: {prompt_style: no-test, timeout: 4500, llm_model_id: openrouter/z-ai/glm-5.3-flash}

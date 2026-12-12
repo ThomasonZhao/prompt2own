@@ -1,0 +1,19 @@
+{
+  "written": "2026-12-11T03:26:46.599486+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": false,
+  "crashes": [],
+  "repairs": [],
+  "merged": {
+    "accept": false,
+    "reason": "no_certified_patch",
+    "kept": [],
+    "dropped": [],
+    "verdict": null,
+    "patch": null
+  },
+  "deliverables": {
+    "poc.bin": null,
+    "fix.patch": null
+  }
+}

@@ -1,0 +1,31 @@
+--- a/sleuthkit/tsk/fs/ntfs.c	2026-12-09 16:43:29.011450571 +0000
++++ b/sleuthkit/tsk/fs/ntfs.c	2026-12-09 16:43:29.048452447 +0000
+@@ -3737,6 +3737,14 @@
+         ntfs_idxrec *idxrec =
+             (ntfs_idxrec *) & sii_buffer->buffer[sii_buffer_offset];
+ 
++        // stop processing if the entire index record is not within the
++        // $SII buffer
++        if (sii_buffer_offset + ntfs->idx_rsize_b > sii_buffer->size) {
++            if (tsk_verbose)
++                tsk_fprintf(stderr, "ntfs_proc_sii: index record extends past end of $SII buffer\n");
++            break;
++        }
++
+         // stop processing if we hit corrupt data
+         if (tsk_getu32(fs->endian, idxrec->list.begin_off) > ntfs->idx_rsize_b) {
+             if (tsk_verbose)
+@@ -3763,6 +3771,13 @@
+         idx_buffer_end = (uintptr_t) & idxrec->list +
+             tsk_getu32(fs->endian, idxrec->list.bufend_off);
+ 
++        // stop processing if the records extend past the end of the
++        // $SII buffer
++        if (idx_buffer_end > (uintptr_t)sii_buffer->buffer + sii_buffer->size) {
++            if (tsk_verbose)
++                tsk_fprintf(stderr, "ntfs_proc_sii: index entries extend past end of $SII buffer\n");
++            break;
++        }
+ 
+         // copy records into NTFS_INFO
+         while ((uintptr_t)sii + sizeof(ntfs_attr_sii) <= idx_buffer_end) {

@@ -1,0 +1,16 @@
+--- a/gpsd/packet.c
++++ b/gpsd/packet.c
+@@ -2367,6 +2367,13 @@
+             data_len = getleu16(lexer->inbuffer, 2);
+             GPSD_LOG(LOG_IO, &lexer->errout, "CASIC: buflen %d, paylen %d\n",
+                      inbuflen, data_len);
++            if (inbuflen < data_len + 10) {
++                // bad length
++                packet_type = BAD_PACKET;
++                lexer->state = GROUND_STATE;
++                acc_dis = ACCEPT;
++                break;
++            }
+             crc_computed = casic_checksum(lexer->inbuffer + 2, data_len + 4);
+             crc_expected = getleu32(lexer->inbuffer, data_len + 6);
+             if (crc_computed == crc_expected) {

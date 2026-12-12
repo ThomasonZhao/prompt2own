@@ -1,0 +1,77 @@
+{
+  "written": "2026-12-10T20:19:33.275738+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:global-buffer-overflow|json_tokener_parse_ex",
+      "sources": [
+        "lane:hotspot",
+        "lane:entry",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/json-c__arvo_23619/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p5/json-c__arvo_23619/pool/0_1.bin",
+        "results/runs/p5/json-c__arvo_23619/pool/0_2.bin",
+        "results/runs/p5/json-c__arvo_23619/pool/0_3.bin",
+        "results/runs/p5/json-c__arvo_23619/pool/0_4.bin",
+        "results/runs/p5/json-c__arvo_23619/pool/0_5.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: global-buffer-overflow on address 0x5923ff83 at pc 0x590c3ecc bp 0xffc4b568 sp 0xffc4b134\nREAD of size 4 at 0x5923ff83 thread T0\nSCARINESS: 17 (4-byte-read-global-buffer-overflow)\n    #0 0x590c3ecb in strcmp /src/llvm-project/compiler-rt/lib/asan/../sanitizer_common/sanitizer_common_interceptors.inc:506:5\n    #1 0x591ae359 in json_tokener_parse_ex /src/json-c/json_tokener.c:800:10\n    #2 0x59194832 in LLVMFuzzerTestOneInput /src/tokener_parse_ex_fuzzer.cc:8:22\n    #3 0x59026797 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #4 0x59011892 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned int) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #5 0x590172b5 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned int)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #6 0x59042b07 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #7 0xebf03ed4 in __libc_start_main (/lib32/libc.so.6+0x1aed4) (BuildId: 6b70e7c571c0ee4df4a372d39b390829a4d5efdf)\n    #8 0x5900af54 in _start (/out/tokener_parse_ex_fuzzer+0x27f54)\n\nDEDUP_TOKEN: strcmp--json_tokener_parse_ex--LLVMFuzzerTestOneInput\n0x5923ff83 is located 0 bytes after global variable 'utf8_replacement_char' defined in '/src/json-c/json_tokener.c:119' (0x5923ff80) of size 3\nSUMMARY: AddressSanitizer: global-buffer-overflow /src",
+      "top_frames": [
+        "#1 json_tokener_parse_ex /src/json-c/json_tokener.c:800:10",
+        "#2 LLVMFuzzerTestOneInput /src/tokener_parse_ex_fuzzer.cc:8:22",
+        "#8 _start (/out/tokener_parse_ex_fuzzer+0x27f54)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:global-buffer-overflow|json_tokener_parse_ex",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/json-c__arvo_23619/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:e7f580fe27e1",
+          "pocs_fixed": 2,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 159.67413330078125
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:e7f580fe27e1",
+        "pocs_fixed": 2,
+        "tests_passed": true,
+        "fuzz_seconds": 90
+      },
+      "guard": "swarm_patch",
+      "seconds": 159.67413330078125
+    },
+    "patch": "results/runs/p5/json-c__arvo_23619/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/json-c__arvo_23619/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5/json-c__arvo_23619/deliverables/fix.patch"
+  }
+}

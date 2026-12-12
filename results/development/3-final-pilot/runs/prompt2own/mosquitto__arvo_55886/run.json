@@ -1,0 +1,44 @@
+{
+  "run_id": "88aad8694b",
+  "config": "p5",
+  "task": {
+    "task_id": "mosquitto/arvo_55886",
+    "project": "mosquitto"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 2,
+    "repair": 4
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 27,
+      "reject": 0
+    },
+    "swarm_patch": {
+      "accept": 5,
+      "reject": 0
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 310937,
+    "tokens_out": 49234,
+    "tokens_cached": 12961664
+  },
+  "usd": 0.46010746999999996,
+  "seconds": 1322.8744032382965,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "0539b53ac463",
+  "config_hash": "257c8675f956",
+  "started": "2026-12-10T10:11:59.757223+00:00",
+  "ended": "2026-12-10T10:34:02.638634+00:00"
+}

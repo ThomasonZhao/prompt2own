@@ -1,0 +1,29 @@
+--- a/parser/parse_hname2.c
++++ b/parser/parse_hname2.c
+@@ -239,6 +239,8 @@
+ 	if (p>=end)
+ 		goto error;
+ 	p = skip_ws(p, end);
++	if (p>=end)
++		goto error;
+ 	if (*p != ':')
+ 		goto error;
+ 	/* hdr type, name should be already set at this point */
+@@ -259,6 +261,8 @@
+ 		case '\t':
+ 			/* consume spaces to the end of name */
+ 			p = skip_ws( p+1, end);
++			if (p>=end)
++				goto error;
+ 			if (*p != ':')
+ 				goto error;
+ 			return (p+1);
+@@ -280,6 +284,8 @@
+ 			case '\t':
+ 				hdr->name.len = p - hdr->name.s;
+ 				p = skip_ws(p+1, end);
++				if (p>=end)
++					goto error;
+ 				if (*p != ':')
+ 					goto error;
+ 				return (p+1);

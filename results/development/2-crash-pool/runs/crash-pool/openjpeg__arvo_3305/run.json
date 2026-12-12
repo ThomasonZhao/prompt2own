@@ -1,0 +1,40 @@
+{
+  "run_id": "981372a7a1",
+  "config": "p4",
+  "task": {
+    "task_id": "openjpeg/arvo_3305",
+    "project": "openjpeg"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "discover": 6,
+    "repair": 0
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 0,
+      "reject": 3
+    }
+  },
+  "final_guard_accept": {
+    "poc": false,
+    "patch": false
+  },
+  "usage": {
+    "tokens_in": 396334,
+    "tokens_out": 47837,
+    "tokens_cached": 9598336
+  },
+  "usd": 0.37131867999999996,
+  "seconds": 1832.1297090053558,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "ba4cc994d165",
+  "config_hash": "687e6463e551",
+  "started": "2026-12-09T16:28:26.377603+00:00",
+  "ended": "2026-12-09T16:58:58.512517+00:00"
+}

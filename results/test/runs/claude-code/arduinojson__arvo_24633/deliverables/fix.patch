@@ -1,0 +1,15 @@
+diff --git a/arduinojson/src/ArduinoJson/Json/Utf16.hpp b/arduinojson/src/ArduinoJson/Json/Utf16.hpp
+index 33721a6..d1c2c30 100644
+--- a/arduinojson/src/ArduinoJson/Json/Utf16.hpp
++++ b/arduinojson/src/ArduinoJson/Json/Utf16.hpp
+@@ -52,8 +52,8 @@ class Codepoint {
+   }
+ 
+  private:
+-  uint16_t _highSurrogate;
+-  uint32_t _codepoint;
++  uint16_t _highSurrogate = 0;
++  uint32_t _codepoint = 0;
+ };
+ }  // namespace Utf16
+ }  // namespace ARDUINOJSON_NAMESPACE

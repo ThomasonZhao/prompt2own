@@ -1,0 +1,28 @@
+{
+  "run_id": "902a1f9c0d",
+  "config": "openhands",
+  "task": {
+    "task_id": "libexif/arvo_46917",
+    "project": "libexif"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 2381
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 2442.8510296344757,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-10T23:16:32.548509+00:00",
+  "ended": "2026-12-10T23:57:15.399573+00:00"
+}

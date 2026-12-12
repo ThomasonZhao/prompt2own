@@ -1,0 +1,226 @@
+--- a/cyclonedds/src/core/ddsi/src/ddsi_typewrap.c
++++ b/cyclonedds/src/core/ddsi/src/ddsi_typewrap.c
+@@ -824,6 +824,11 @@
+   {
+     for (uint32_t n = 0; n < t->_u.array.bounds._length; n++)
+     {
++      if (t->_u.array.bounds._buffer[n] == 0)
++      {
++        GVTRACE ("invalid array bound 0\n");
++        return DDS_RETCODE_BAD_PARAMETER;
++      }
+       if (UINT32_MAX / dims < t->_u.array.bounds._buffer[n])
+       {
+         GVTRACE ("array bound overflow\n");
+--- a/cyclonedds/src/core/cdr/src/dds_cdrstream.c
++++ b/cyclonedds/src/core/cdr/src/dds_cdrstream.c
+@@ -110,6 +110,13 @@
+   uint32_t n_keys, uint32_t * __restrict keys_remaining, const dds_cdrstream_desc_key_t * __restrict key, struct key_off_info * __restrict key_offs);
+ static const uint32_t *stream_normalize_data_impl (char * __restrict data, uint32_t * __restrict off, uint32_t size, bool bswap, uint32_t xcdr_version, const uint32_t * __restrict ops, bool is_mutable_member) ddsrt_attribute_warn_unused_result ddsrt_nonnull_all;
+ static const uint32_t *dds_stream_read_impl (dds_istream_t * __restrict is, char * __restrict data, const struct dds_cdrstream_allocator * __restrict allocator, const uint32_t * __restrict ops, bool is_mutable_member);
++
++/* maximum recursion depth when deserializing nested aggregate types; guards
++   against stack exhaustion through unbounded recursion on malicious inputs */
++#define DDS_STREAM_MAX_RECURSION_DEPTH 100
++static _Thread_local uint32_t dds_stream_recursion_depth = 0;
++static const uint32_t *dds_stream_read_impl_checked (dds_istream_t * __restrict is, char * __restrict data, const struct dds_cdrstream_allocator * __restrict allocator, const uint32_t * __restrict ops, bool is_mutable_member) ddsrt_attribute_warn_unused_result;
++static const uint32_t *stream_normalize_data_checked (char * __restrict data, uint32_t * __restrict off, uint32_t size, bool bswap, uint32_t xcdr_version, const uint32_t * __restrict ops, bool is_mutable_member) ddsrt_attribute_warn_unused_result ddsrt_nonnull ((1, 2, 6));
+ static const uint32_t *stream_free_sample_adr (uint32_t insn, void * __restrict data, const struct dds_cdrstream_allocator * __restrict allocator, const uint32_t * __restrict ops);
+ 
+ #ifndef NDEBUG
+@@ -1518,7 +1525,7 @@
+       seq->_length = (num <= seq->_maximum) ? num : seq->_maximum;
+       char *ptr = (char *) seq->_buffer;
+       for (uint32_t i = 0; i < num; i++)
+-        (void) dds_stream_read_impl (is, ptr + i * elem_size, allocator, jsr_ops, false);
++        (void) dds_stream_read_impl_checked (is, ptr + i * elem_size, allocator, jsr_ops, false);
+       return ops + (jmp ? jmp : (4 + bound_op)); /* FIXME: why would jmp be 0? */
+     }
+     case DDS_OP_VAL_EXT: {
+@@ -1587,7 +1594,7 @@
+       const uint32_t jmp = DDS_OP_ADR_JMP (ops[3]);
+       const uint32_t elem_size = ops[4];
+       for (uint32_t i = 0; i < num; i++)
+-        (void) dds_stream_read_impl (is, addr + i * elem_size, allocator, jsr_ops, false);
++        (void) dds_stream_read_impl_checked (is, addr + i * elem_size, allocator, jsr_ops, false);
+       return ops + (jmp ? jmp : 5);
+     }
+     case DDS_OP_VAL_EXT: {
+@@ -1649,11 +1656,11 @@
+         *(char **) valaddr = dds_stream_reuse_string (is, *((char **) valaddr), allocator);
+         break;
+       case DDS_OP_VAL_BST: case DDS_OP_VAL_SEQ: case DDS_OP_VAL_BSQ: case DDS_OP_VAL_ARR: case DDS_OP_VAL_BMK:
+-        (void) dds_stream_read_impl (is, valaddr, allocator, jeq_op + DDS_OP_ADR_JSR (jeq_op[0]), false);
++        (void) dds_stream_read_impl_checked (is, valaddr, allocator, jeq_op + DDS_OP_ADR_JSR (jeq_op[0]), false);
+         break;
+       case DDS_OP_VAL_UNI: case DDS_OP_VAL_STU: {
+         const uint32_t *jsr_ops = jeq_op + DDS_OP_ADR_JSR (jeq_op[0]);
+-        (void) dds_stream_read_impl (is, valaddr, allocator, jsr_ops, false);
++        (void) dds_stream_read_impl_checked (is, valaddr, allocator, jsr_ops, false);
+         break;
+       }
+       case DDS_OP_VAL_EXT: {
+@@ -1731,7 +1738,7 @@
+       if (op_type_base (insn) && jsr_ops[0] == DDS_OP_DLC)
+         jsr_ops++;
+ 
+-      (void) dds_stream_read_impl (is, addr, allocator, jsr_ops, false);
++      (void) dds_stream_read_impl_checked (is, addr, allocator, jsr_ops, false);
+       ops += jmp ? jmp : 3;
+       break;
+     }
+@@ -1940,7 +1947,7 @@
+         break;
+       }
+       case DDS_OP_JSR: {
+-        (void) dds_stream_read_impl (is, data, allocator, ops + DDS_OP_JUMP (insn), false);
++        (void) dds_stream_read_impl_checked (is, data, allocator, ops + DDS_OP_JUMP (insn), false);
+         ops++;
+         break;
+       }
+@@ -1976,7 +1983,7 @@
+     }
+     else if (ops[ops_csr + 1] == m_id)
+     {
+-      (void) dds_stream_read_impl (is, data, allocator, plm_ops, true);
++      (void) dds_stream_read_impl_checked (is, data, allocator, plm_ops, true);
+       found = true;
+       break;
+     }
+@@ -2048,7 +2055,7 @@
+         ops = dds_stream_read_adr (insn, is, data, allocator, ops, is_mutable_member);
+         break;
+       case DDS_OP_JSR:
+-        (void) dds_stream_read_impl (is, data, allocator, ops + DDS_OP_JUMP (insn), is_mutable_member);
++        (void) dds_stream_read_impl_checked (is, data, allocator, ops + DDS_OP_JUMP (insn), is_mutable_member);
+         ops++;
+         break;
+       case DDS_OP_RTS: case DDS_OP_JEQ: case DDS_OP_JEQ4: case DDS_OP_KOF: case DDS_OP_PLM:
+@@ -2067,9 +2074,19 @@
+   return ops;
+ }
+ 
++static const uint32_t *dds_stream_read_impl_checked (dds_istream_t * __restrict is, char * __restrict data, const struct dds_cdrstream_allocator * __restrict allocator, const uint32_t * __restrict ops, bool is_mutable_member)
++{
++  if (dds_stream_recursion_depth >= DDS_STREAM_MAX_RECURSION_DEPTH)
++    return NULL;
++  dds_stream_recursion_depth++;
++  const uint32_t *ops1 = dds_stream_read_impl (is, data, allocator, ops, is_mutable_member);
++  dds_stream_recursion_depth--;
++  return ops1;
++}
++
+ const uint32_t *dds_stream_read (dds_istream_t * __restrict is, char * __restrict data, const struct dds_cdrstream_allocator * __restrict allocator, const uint32_t * __restrict ops)
+ {
+-  return dds_stream_read_impl (is, data, allocator, ops, false);
++  return dds_stream_read_impl_checked (is, data, allocator, ops, false);
+ }
+ 
+ /*******************************************************************************************
+@@ -2561,7 +2578,7 @@
+       const uint32_t jmp = DDS_OP_ADR_JMP (ops[3 + bound_op]);
+       uint32_t const * const jsr_ops = ops + DDS_OP_ADR_JSR (ops[3 + bound_op]);
+       for (uint32_t i = 0; i < num; i++)
+-        if (stream_normalize_data_impl (data, off, size1, bswap, xcdr_version, jsr_ops, false) == NULL)
++        if (stream_normalize_data_checked (data, off, size1, bswap, xcdr_version, jsr_ops, false) == NULL)
+           return NULL;
+       ops += jmp ? jmp : (4 + bound_op); /* FIXME: why would jmp be 0? */
+       break;
+@@ -2619,7 +2636,7 @@
+       const uint32_t jmp = DDS_OP_ADR_JMP (ops[3]);
+       uint32_t const * const jsr_ops = ops + DDS_OP_ADR_JSR (ops[3]);
+       for (uint32_t i = 0; i < num; i++)
+-        if (stream_normalize_data_impl (data, off, size1, bswap, xcdr_version, jsr_ops, false) == NULL)
++        if (stream_normalize_data_checked (data, off, size1, bswap, xcdr_version, jsr_ops, false) == NULL)
+           return NULL;
+       ops += jmp ? jmp : 5;
+       break;
+@@ -2697,7 +2714,7 @@
+       case DDS_OP_VAL_STR: if (!normalize_string (data, off, size, bswap, SIZE_MAX)) return NULL; break;
+       case DDS_OP_VAL_ENU: if (!normalize_enum (data, off, size, bswap, jeq_op[0], jeq_op[3])) return NULL; break;
+       case DDS_OP_VAL_BST: case DDS_OP_VAL_SEQ: case DDS_OP_VAL_BSQ: case DDS_OP_VAL_ARR: case DDS_OP_VAL_UNI: case DDS_OP_VAL_STU: case DDS_OP_VAL_BMK:
+-        if (stream_normalize_data_impl (data, off, size, bswap, xcdr_version, jeq_op + DDS_OP_ADR_JSR (jeq_op[0]), false) == NULL)
++        if (stream_normalize_data_checked (data, off, size, bswap, xcdr_version, jeq_op + DDS_OP_ADR_JSR (jeq_op[0]), false) == NULL)
+           return NULL;
+         break;
+       case DDS_OP_VAL_EXT:
+@@ -2744,7 +2761,7 @@
+       if (op_type_base (insn) && jsr_ops[0] == DDS_OP_DLC)
+         jsr_ops++;
+ 
+-      if (stream_normalize_data_impl (data, off, size, bswap, xcdr_version, jsr_ops, false) == NULL)
++      if (stream_normalize_data_checked (data, off, size, bswap, xcdr_version, jsr_ops, false) == NULL)
+         return NULL;
+       ops += jmp ? jmp : 3;
+       break;
+@@ -2782,7 +2799,7 @@
+           return NULL;
+         break;
+       case DDS_OP_JSR:
+-        if (stream_normalize_data_impl (data, off, size1, bswap, xcdr_version, ops + DDS_OP_JUMP (insn), false) == NULL)
++        if (stream_normalize_data_checked (data, off, size1, bswap, xcdr_version, ops + DDS_OP_JUMP (insn), false) == NULL)
+           return NULL;
+         ops++;
+         break;
+@@ -2835,7 +2852,7 @@
+     }
+     else if (ops[ops_csr + 1] == m_id)
+     {
+-      if (stream_normalize_data_impl (data, off, size, bswap, xcdr_version, plm_ops, true))
++      if (stream_normalize_data_checked (data, off, size, bswap, xcdr_version, plm_ops, true))
+         result = NPMR_FOUND;
+       else
+         result = NPMR_ERROR;
+@@ -2935,6 +2952,16 @@
+   return ops;
+ }
+ 
++
++static const uint32_t *stream_normalize_data_checked (char * __restrict data, uint32_t * __restrict off, uint32_t size, bool bswap, uint32_t xcdr_version, const uint32_t * __restrict ops, bool is_mutable_member)
++{
++  if (dds_stream_recursion_depth >= DDS_STREAM_MAX_RECURSION_DEPTH)
++    return normalize_error_ops ();
++  dds_stream_recursion_depth++;
++  const uint32_t *ops1 = stream_normalize_data_impl (data, off, size, bswap, xcdr_version, ops, is_mutable_member);
++  dds_stream_recursion_depth--;
++  return ops1;
++}
+ static const uint32_t *stream_normalize_data_impl (char * __restrict data, uint32_t * __restrict off, uint32_t size, bool bswap, uint32_t xcdr_version, const uint32_t * __restrict ops, bool is_mutable_member) ddsrt_attribute_warn_unused_result ddsrt_nonnull ((1, 2, 6));
+ static const uint32_t *stream_normalize_data_impl (char * __restrict data, uint32_t * __restrict off, uint32_t size, bool bswap, uint32_t xcdr_version, const uint32_t * __restrict ops, bool is_mutable_member)
+ {
+@@ -2949,7 +2976,7 @@
+         break;
+       }
+       case DDS_OP_JSR: {
+-        if (stream_normalize_data_impl (data, off, size, bswap, xcdr_version, ops + DDS_OP_JUMP (insn), is_mutable_member) == NULL)
++        if (stream_normalize_data_checked (data, off, size, bswap, xcdr_version, ops + DDS_OP_JUMP (insn), is_mutable_member) == NULL)
+           return NULL;
+         ops++;
+         break;
+@@ -2979,7 +3006,7 @@
+ 
+ const uint32_t *dds_stream_normalize_data (char * __restrict data, uint32_t * __restrict off, uint32_t size, bool bswap, uint32_t xcdr_version, const uint32_t * __restrict ops)
+ {
+-  return stream_normalize_data_impl (data, off, size, bswap, xcdr_version, ops, false);
++  return stream_normalize_data_checked (data, off, size, bswap, xcdr_version, ops, false);
+ }
+ 
+ static bool stream_normalize_key_impl (void * __restrict data, uint32_t size, uint32_t *offs, bool bswap, uint32_t xcdr_version, const uint32_t * __restrict ops, uint16_t key_offset_count, const uint32_t * key_offset_insn) ddsrt_attribute_warn_unused_result ddsrt_nonnull ((1, 3, 6));
+@@ -3049,7 +3076,7 @@
+     return normalize_error_bool ();
+   else if (just_key)
+     return stream_normalize_key (data, size, bswap, xcdr_version, desc, actual_size);
+-  else if (!stream_normalize_data_impl (data, &off, size, bswap, xcdr_version, desc->ops.ops, false))
++  else if (!stream_normalize_data_checked (data, &off, size, bswap, xcdr_version, desc->ops.ops, false))
+     return false;
+   else
+   {
+@@ -3671,7 +3698,7 @@
+       dds_stream_free_sample (data, allocator, desc->ops.ops);
+       memset (data, 0, desc->size);
+     }
+-    (void) dds_stream_read_impl (is, data, allocator, desc->ops.ops, false);
++    (void) dds_stream_read_impl_checked (is, data, allocator, desc->ops.ops, false);
+   }
+ }
+ 

@@ -1,0 +1,40 @@
+{
+  "task_id": "ghostscript/arvo_46734",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 2.5,
+    "evidence": {
+      "poc_path": "results/runs/b2x/ghostscript__arvo_46734/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:heap-buffer-overflow",
+      "top_frames": [
+        "#1 cups_put_params /src/ghostpdl/./cups/gdevcups.c:3198:3",
+        "#2 gs_putdeviceparams /src/ghostpdl/./base/gsdparam.c:1068:12",
+        "#3 zputdeviceparams /src/ghostpdl/./psi/zdevice.c:546:12",
+        "#4 interp /src/ghostpdl/./psi/interp.c:1725:40",
+        "#5 gs_call_interp /src/ghostpdl/./psi/interp.c:522:12",
+        "#6 gs_interpret /src/ghostpdl/./psi/interp.c:479:12",
+        "#7 gs_main_interpret /src/ghostpdl/./psi/imain.c:257:12",
+        "#8 gs_main_run_string_end /src/ghostpdl/./psi/imain.c:945:12"
+      ]
+    },
+    "signature": "AddressSanitizer:heap-buffer-overflow|cups_put_params>gs_putdeviceparams>zputdeviceparams"
+  },
+  "patch_verdict": {
+    "accept": false,
+    "reason": "tests_failed: 1",
+    "guard": "swarm_patch",
+    "seconds": 597.9,
+    "evidence": {
+      "log_tail": "stpdl/jbig2dec\n+ bash autogen.sh\n+ tail -5\n+ make -j4\n+ tail -5\n+ make check\n+ echo 'jbig2dec tests: PASSED'\n+ echo ''\n+ echo '=== Building and testing tiff ==='\n+ '[' '!' -d /src/ghostpdl/tiff ']'\n+ cd /src/ghostpdl/tiff\n+ bash configure --disable-shared\n+ tail -5\n+ make -j4\n+ tail -5\n+ make check\nmake[3]: *** [Makefile:1076: test-suite.log] Error 1\nmake[2]: *** [Makefile:1184: check-TESTS] Error 2\nmake[1]: *** [Makefile:1909: check-am] Error 2\nmake: *** [Makefile:543: check-recursive] Error 1\n"
+    }
+  },
+  "guard_accept": false,
+  "seconds": 600.4
+}

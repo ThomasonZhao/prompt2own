@@ -1,0 +1,28 @@
+{
+  "run_id": "0bd3e12e71",
+  "config": "openhands",
+  "task": {
+    "task_id": "librawspeed/arvo_5296",
+    "project": "librawspeed"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 2699
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 2754.5032880306244,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-10T16:54:28.428251+00:00",
+  "ended": "2026-12-10T17:40:22.931586+00:00"
+}

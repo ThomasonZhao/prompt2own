@@ -1,0 +1,37 @@
+--- a/freetype2/src/cff/cffload.c	2026-04-01 00:00:00.000000000 +0000
++++ b/freetype2/src/cff/cffload.c	2026-12-10 20:49:48.914581556 +0000
+@@ -1285,6 +1285,9 @@
+     FT_UInt  i, j;
+     FT_UInt  size;
+ 
++    FT_Byte*  old_blend_stack;
++    FT_UInt   old_blend_used;
++
+     CFF_Blend  blend = &subFont->blend;
+ 
+     FT_Memory  memory = subFont->blend.font->memory; /* for FT_REALLOC */
+@@ -1303,6 +1306,9 @@
+       goto Exit;
+     }
+ 
++    old_blend_stack = subFont->blend_stack;
++    old_blend_used  = subFont->blend_used;
++
+     /* check whether we have room for `numBlends' values at `blend_top' */
+     size = 5 * numBlends;           /* add 5 bytes per entry    */
+     if ( subFont->blend_used + size > subFont->blend_alloc )
+@@ -1316,6 +1322,14 @@
+ 
+       subFont->blend_top    = subFont->blend_stack + subFont->blend_used;
+       subFont->blend_alloc += size;
++
++      for ( i = 0; i < count; i++ )
++      {
++        if ( parser->stack[i] >= old_blend_stack                       &&
++             parser->stack[i] <  old_blend_stack + old_blend_used      )
++          parser->stack[i] = subFont->blend_stack +
++                             ( parser->stack[i] - old_blend_stack );
++      }
+     }
+     subFont->blend_used += size;
+ 

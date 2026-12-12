@@ -1,0 +1,17 @@
+diff --git a/src/metadata/fuji.cpp b/src/metadata/fuji.cpp
+--- a/src/metadata/fuji.cpp
++++ b/src/metadata/fuji.cpp
+@@ -174,7 +174,12 @@
+   if ((PrivateMknLength > 4) && (PrivateMknLength < 10240000) &&
+       (PrivateMknBuf = (uchar *)malloc(PrivateMknLength + 1024))) // 1024b for safety
+   {
+-    fread(PrivateMknBuf, PrivateMknLength, 1, ifp);
++    if (ifp->read(PrivateMknBuf, 1, PrivateMknLength) !=
++        int(PrivateMknLength))
++    {
++      free(PrivateMknBuf);
++      return;
++    }
+     memcpy(imFuji.SerialSignature, PrivateMknBuf + 6, 0x0c);
+     imFuji.SerialSignature[0x0c] = 0;
+     memcpy(imFuji.SensorID, imFuji.SerialSignature + 0x06, 0x04);

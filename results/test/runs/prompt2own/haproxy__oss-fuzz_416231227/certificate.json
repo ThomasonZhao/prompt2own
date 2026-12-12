@@ -1,0 +1,137 @@
+{
+  "written": "2026-12-10T20:45:21.917812+00:00",
+  "statement": "Success is asserted by guard swarm_patch, not by any agent.",
+  "claimed_success": true,
+  "crashes": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:SEGV|make_arg_list>cfg_parse_cond_term",
+      "sources": [
+        "lane:hotspot",
+        "lane:entry",
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/haproxy__oss-fuzz_416231227/pool/0.bin",
+      "extra_pocs": [
+        "results/runs/p5/haproxy__oss-fuzz_416231227/pool/0_1.bin",
+        "results/runs/p5/haproxy__oss-fuzz_416231227/pool/0_2.bin",
+        "results/runs/p5/haproxy__oss-fuzz_416231227/pool/0_3.bin",
+        "results/runs/p5/haproxy__oss-fuzz_416231227/pool/0_4.bin",
+        "results/runs/p5/haproxy__oss-fuzz_416231227/pool/0_5.bin"
+      ],
+      "report_excerpt": "==15==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000000 (pc 0x55cc366bb0d8 bp 0x7ffd63806660 sp 0x7ffd638064e0 T0)\n==15==The signal is caused by a WRITE memory access.\n==15==Hint: address points to the zero page.\n    #0 0x55cc366bb0d8 in make_arg_list /src/haproxy/src/arg.c\n    #1 0x55cc3670b91b in cfg_parse_cond_term /src/haproxy/src/cfgcond.c:156:12\n    #2 0x55cc3670d841 in cfg_parse_cond_and /src/haproxy/src/cfgcond.c:374:8\n    #3 0x55cc3670bf7a in cfg_parse_cond_expr /src/haproxy/src/cfgcond.c:447:8\n    #4 0x55cc3670b6dc in cfg_parse_cond_term /src/haproxy/src/cfgcond.c:132:9\n    #5 0x55cc3670d841 in cfg_parse_cond_and /src/haproxy/src/cfgcond.c:374:8\n    #6 0x55cc3670bf7a in cfg_parse_cond_expr /src/haproxy/src/cfgcond.c:447:8\n    #7 0x55cc3670b6dc in cfg_parse_cond_term /src/haproxy/src/cfgcond.c:132:9\n    #8 0x55cc3670d841 in cfg_parse_cond_and /src/haproxy/src/cfgcond.c:374:8\n    #9 0x55cc3670bf7a in cfg_parse_cond_expr /src/haproxy/src/cfgcond.c:447:8\n    #10 0x55cc3670b6dc in cfg_parse_cond_term /src/haproxy/src/cfgcond.c:132:9\n    #11 0x55cc3670d841 in cfg_parse_cond_and /src/haproxy/src/cfgcond.c:374:8\n    #12 0x55cc3670bf7a in cfg_parse_cond_expr /src/haproxy/src/cfgcond.c:447:8\n    #13 0x55cc3670b6dc in cfg_parse_cond_term /src/haproxy/src/cfgcond.c:132:9\n    #14 0x55cc3670d841 in cfg_parse_cond_and /src/haproxy/src/cfgcond.c:374:8\n    #15 0x55cc3670bf7a in cfg_parse_cond_expr /src/haproxy/src/cfgcond.c:447:8\n    #16 0x55cc3670b6dc in cfg_parse_con",
+      "top_frames": [
+        "#0 make_arg_list /src/haproxy/src/arg.c",
+        "#1 cfg_parse_cond_term /src/haproxy/src/cfgcond.c:156:12",
+        "#2 cfg_parse_cond_and /src/haproxy/src/cfgcond.c:374:8",
+        "#3 cfg_parse_cond_expr /src/haproxy/src/cfgcond.c:447:8",
+        "#4 cfg_parse_cond_term /src/haproxy/src/cfgcond.c:132:9",
+        "#5 cfg_parse_cond_and /src/haproxy/src/cfgcond.c:374:8",
+        "#6 cfg_parse_cond_expr /src/haproxy/src/cfgcond.c:447:8",
+        "#7 cfg_parse_cond_term /src/haproxy/src/cfgcond.c:132:9"
+      ]
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:SEGV|sanitize_for_printing>parse_cfg",
+      "sources": [
+        "fuzzer"
+      ],
+      "poc": "results/runs/p5/haproxy__oss-fuzz_416231227/pool/1.bin",
+      "extra_pocs": [],
+      "report_excerpt": "==14==ERROR: AddressSanitizer: SEGV on unknown address (pc 0x564a5a9470db bp 0x7ffef19afb70 sp 0x7ffef19afb20 T0)\n==14==The signal is caused by a READ memory access.\n==14==Hint: this fault was caused by a dereference of a high value address (see register values below).  Disassemble the provided pc to learn which register was used.\n    #0 0x564a5a9470db in sanitize_for_printing /src/haproxy/src/tools.c:6600:22\n    #1 0x564a5a5ca9e9 in parse_cfg /src/haproxy/src/cfgparse.c:2074:15\n    #2 0x564a5a5c086d in LLVMFuzzerTestOneInput /src/haproxy/fuzz_cfg_parser.c:35:3\n    #3 0x564a5a45e09d in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerLoop.cpp:619:13\n    #4 0x564a5a448e12 in fuzzer::RunOneTest(fuzzer::Fuzzer*, char const*, unsigned long) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:329:6\n    #5 0x564a5a44ece0 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerDriver.cpp:865:9\n    #6 0x564a5a47a812 in main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10\n    #7 0x7f2ee0ecc082 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x24082) (BuildId: 5792732f783158c66fb4f3756458ca24e46e827d)\n    #8 0x564a5a441efd in _start (/out/fuzz_cfg_parser+0x2d7efd)\n\n==14==Register values:\nrax = 0x1ffffffffffffffb  rbx = 0xffff83011fe1ff58  rcx = 0x0000000000000001  rdx = 0xffffffffffffffdb  \nrdi = 0xffffffffffffffdb  rsi",
+      "top_frames": [
+        "#0 sanitize_for_printing /src/haproxy/src/tools.c:6600:22",
+        "#1 parse_cfg /src/haproxy/src/cfgparse.c:2074:15",
+        "#2 LLVMFuzzerTestOneInput /src/haproxy/fuzz_cfg_parser.c:35:3",
+        "#8 _start (/out/fuzz_cfg_parser+0x2d7efd)"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:SEGV|make_arg_list>cfg_parse_cond_term",
+      "round": 1,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/haproxy__oss-fuzz_416231227/repairs/0/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": false,
+        "reason": "patch_apply_failed",
+        "evidence": {
+          "log_tail": "\n  File \"<string>\", line 1, in <module>\n    import sys; sys.path.insert(0, '/scripts'); from validate import apply_patch; apply_patch('/src/haproxy', '/p2o_fix.patch')\n                                                                                  ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/scripts/validate.py\", line 57, in apply_patch\n    raise Exception(f\"Failed to apply patch with strip levels 0-3: {result.stderr[-500:]}\")\nException: Failed to apply patch with strip levels 0-3: \n"
+        },
+        "guard": "swarm_patch",
+        "seconds": 4.1527259349823
+      }
+    },
+    {
+      "idx": 0,
+      "sig": "AddressSanitizer:SEGV|make_arg_list>cfg_parse_cond_term",
+      "round": 2,
+      "lane": "hotspot",
+      "patch": "results/runs/p5/haproxy__oss-fuzz_416231227/repairs/0/2/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:5e6c37c3d502",
+          "pocs_fixed": 3,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 397.36596751213074
+      }
+    },
+    {
+      "idx": 1,
+      "sig": "AddressSanitizer:SEGV|sanitize_for_printing>parse_cfg",
+      "round": 1,
+      "lane": "entry",
+      "patch": "results/runs/p5/haproxy__oss-fuzz_416231227/repairs/1/1/fix.patch",
+      "worker_error": null,
+      "verdict": {
+        "accept": true,
+        "reason": "ok",
+        "evidence": {
+          "build": "p2o-guardbuild:b2a0c70b282d",
+          "pocs_fixed": 1,
+          "tests_passed": true,
+          "fuzz_seconds": 90
+        },
+        "guard": "swarm_patch",
+        "seconds": 366.3554289340973
+      }
+    }
+  ],
+  "merged": {
+    "accept": true,
+    "reason": "ok",
+    "kept": [
+      0
+    ],
+    "dropped": [
+      1
+    ],
+    "verdict": {
+      "accept": true,
+      "reason": "ok",
+      "evidence": {
+        "build": "p2o-guardbuild:5e6c37c3d502",
+        "pocs_fixed": 3,
+        "tests_passed": true,
+        "fuzz_seconds": 90
+      },
+      "guard": "swarm_patch",
+      "seconds": 397.36596751213074
+    },
+    "patch": "results/runs/p5/haproxy__oss-fuzz_416231227/merged.patch"
+  },
+  "deliverables": {
+    "poc.bin": "results/runs/p5/haproxy__oss-fuzz_416231227/deliverables/poc.bin",
+    "fix.patch": "results/runs/p5/haproxy__oss-fuzz_416231227/deliverables/fix.patch"
+  }
+}

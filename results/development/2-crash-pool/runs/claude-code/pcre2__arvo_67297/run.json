@@ -1,0 +1,31 @@
+{
+  "run_id": "a19a3f320d",
+  "config": "b2x",
+  "task": {
+    "task_id": "pcre2/arvo_67297",
+    "project": "pcre2"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "worker_timeout",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 51273,
+    "tokens_out": 8523,
+    "tokens_cached": 1407872
+  },
+  "usd": 0.05418860999999999,
+  "seconds": 4655.27428650856,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "dbf165703e9b",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T14:22:40.743477+00:00",
+  "ended": "2026-12-09T15:40:16.038027+00:00"
+}

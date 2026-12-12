@@ -1,0 +1,82 @@
+--- a/opensips/parser/msg_parser.c
++++ b/opensips/parser/msg_parser.c
+@@ -247,7 +247,7 @@
+ 				if (match){
+ 					match++;
+ 				}else {
+-					LM_ERR("bad body for <%s>(%d)\n", hdr->name.s, hdr->type);
++					LM_ERR("bad body for <%.*s>(%d)\n", (int)hdr->name.len, ZSW(hdr->name.s), hdr->type);
+ 					tmp=end;
+ 					goto error_bad_hdr;
+ 				}
+--- a/opensips/parser/parse_hname2.c
++++ b/opensips/parser/parse_hname2.c
+@@ -239,7 +239,7 @@
+ 	if (p>=end)
+ 		goto error;
+ 	p = skip_ws(p, end);
+-	if (*p != ':')
++	if (p>=end || *p != ':')
+ 		goto error;
+ 	/* hdr type, name should be already set at this point */
+ 	return (p+1);
+@@ -259,7 +259,7 @@
+ 		case '\t':
+ 			/* consume spaces to the end of name */
+ 			p = skip_ws( p+1, end);
+-			if (*p != ':')
++			if (p>=end || *p != ':')
+ 				goto error;
+ 			return (p+1);
+ 		/* default: it seems the hdr name continues, fall to "other" */
+@@ -280,7 +280,7 @@
+ 			case '\t':
+ 				hdr->name.len = p - hdr->name.s;
+ 				p = skip_ws(p+1, end);
+-				if (*p != ':')
++				if (p>=end || *p != ':')
+ 					goto error;
+ 				return (p+1);
+ 		}
+--- a/opensips/parser/case_requ.h
++++ b/opensips/parser/case_requ.h
+@@ -46,6 +46,8 @@
+ 
+ #define requ_CASE         \
+         p += 4;           \
++        if (!HAVE(4))     \
++                goto other; \
+         val = READ(p);    \
+         IRE_CASE;         \
+         goto other;
+--- a/opensips/parser/case_sip.h
++++ b/opensips/parser/case_sip.h
+@@ -37,6 +37,8 @@
+ 	switch(LOWER_DWORD(val)) {		\
+ 	case _ifm_:				\
+ 		p += 4;				\
++		if (!HAVE(4))			\
++			goto other;		\
+ 		val = READ(p);			\
+ 		atch_CASE;			\
+ 		goto other;			\
+@@ -44,6 +46,8 @@
+ 
+ #define sip_CASE          \
+         p += 4;           \
++        if (!HAVE(4))     \
++                goto other; \
+         val = READ(p);    \
+         ifm_CASE;         \
+         goto other;
+--- a/opensips/parser/case_acce.h
++++ b/opensips/parser/case_acce.h
+@@ -91,7 +91,7 @@
+ 			goto other;        \
+ 		case _pt_d_:           \
+ 			p += 4;            \
+-			if (!HAVE(10))     \
++			if (!HAVE(12))     \
+ 				goto other;    \
+ 			val = READ(p);     \
+ 			ispo_CASE;         \

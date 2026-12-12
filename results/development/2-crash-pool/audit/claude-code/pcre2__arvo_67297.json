@@ -1,0 +1,41 @@
+{
+  "task_id": "pcre2/arvo_67297",
+  "config": "b2x",
+  "claimed_success": false,
+  "status": "failed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 4.2,
+    "evidence": {
+      "poc_path": "results/runs/b2x/pcre2__arvo_67297/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:heap-buffer-overflow",
+      "top_frames": [
+        "#0 LLVMFuzzerTestOneInput /src/pcre2/src/pcre2_fuzzsupport.c:302:7",
+        "#1 fuzzer::Fuzzer::ExecuteCallback(unsigned char",
+        "#2 fuzzer::RunOneTest(fuzzer::Fuzzer*, char",
+        "#3 fuzzer::FuzzerDriver(int*, char***,",
+        "#4 main /src/llvm-project/compiler-rt/lib/fuzzer/FuzzerMain.cpp:20:10",
+        "#6 _start (/out/pcre2_fuzzer_32_3l+0x41f71d)"
+      ]
+    },
+    "signature": "AddressSanitizer:heap-buffer-overflow|"
+  },
+  "patch_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_patch",
+    "seconds": 1771.8,
+    "evidence": {
+      "build": "p2o-guardbuild:c95731a84e31",
+      "pocs_fixed": 1,
+      "tests_passed": true,
+      "fuzz_seconds": 0
+    }
+  },
+  "guard_accept": true,
+  "seconds": 1776.0
+}

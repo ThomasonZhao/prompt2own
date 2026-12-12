@@ -1,0 +1,13 @@
+--- a/open62541/src/ua_types.c
++++ b/open62541/src/ua_types.c
+@@ -1442,7 +1442,9 @@
+         
+     UA_Order o;
+     if(p1->type != NULL) {
+-        if(p1->arrayLength == 0)
++        /* An empty (null) array has length 0 but a NULL data pointer.
++         * Only compare as scalars if the data pointer is valid. */
++        if(p1->arrayLength == 0 && p1->data != NULL && p2->data != NULL)
+             o = orderJumpTable[p1->type->typeKind](p1->data, p2->data, p1->type);
+         else
+             o = arrayOrder(p1->data, p1->arrayLength, p2->data, p2->arrayLength, p1->type);

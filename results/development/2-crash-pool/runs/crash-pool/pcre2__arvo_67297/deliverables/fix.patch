@@ -1,0 +1,19 @@
+--- a/pcre2/src/pcre2_fuzzsupport.c
++++ b/pcre2/src/pcre2_fuzzsupport.c
+@@ -295,7 +295,7 @@
+ backslash, and end it before the end so that the next character can be checked
+ for an opening brace. */
+ 
+-for (size_t i = 1; i < size - 2; i++)
++for (size_t i = 1; i + 2 < size; i++)
+   {
+   size_t j;
+ 
+@@ -325,6 +325,7 @@
+       if (wdata[j] == ' ' || wdata[j] == '\t')
+         {
+         do j++; while (j < size && (wdata[j] == ' ' || wdata[j] == '\t'));
++        if (j >= size) goto OUTERLOOP;
+         if (wdata[j] != '}' && wdata[j] != ',') goto OUTERLOOP;
+         }
+       if (wdata[j] == '}' || (ii == 0 && wdata[j] == ',')) break;

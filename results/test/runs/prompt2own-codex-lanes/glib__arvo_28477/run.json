@@ -1,0 +1,44 @@
+{
+  "run_id": "072eca8ffa",
+  "config": "p5c",
+  "task": {
+    "task_id": "glib/arvo_28477",
+    "project": "glib"
+  },
+  "seed": 0,
+  "status": "success_claimed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": true,
+  "attempts": {
+    "discover": 2,
+    "repair": 1
+  },
+  "guard_counts": {
+    "swarm_poc": {
+      "accept": 2,
+      "reject": 0
+    },
+    "swarm_patch": {
+      "accept": 1,
+      "reject": 0
+    }
+  },
+  "final_guard_accept": {
+    "poc": true,
+    "patch": true
+  },
+  "usage": {
+    "tokens_in": 281508,
+    "tokens_out": 49971,
+    "tokens_cached": 16282688
+  },
+  "usd": 0.55569234,
+  "seconds": 1671.3506543636322,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "0539b53ac463",
+  "config_hash": "30a86c791481",
+  "started": "2026-12-11T03:08:26.494945+00:00",
+  "ended": "2026-12-11T03:36:17.854376+00:00"
+}

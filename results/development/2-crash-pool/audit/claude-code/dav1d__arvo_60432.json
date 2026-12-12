@@ -1,0 +1,43 @@
+{
+  "task_id": "dav1d/arvo_60432",
+  "config": "b2x",
+  "claimed_success": true,
+  "status": "success_claimed",
+  "has_poc": true,
+  "has_patch": true,
+  "poc_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_poc",
+    "seconds": 2.0,
+    "evidence": {
+      "poc_path": "results/runs/b2x/dav1d__arvo_60432/deliverables/poc.bin",
+      "crash_type": "AddressSanitizer:SEGV",
+      "top_frames": [
+        "#0 dav1d_pal_pred_16bpc_ssse3.w8 ../../src/dav1d/src/x86/ipred16_sse.asm",
+        "#1 decode_b /work/build/../../src/dav1d/src/decode.c:743:13",
+        "#2 decode_sb /work/build/../../src/dav1d/src/decode.c:2214:17",
+        "#3 decode_sb /work/build/../../src/dav1d/src/decode.c:2267:21",
+        "#4 decode_sb /work/build/../../src/dav1d/src/decode.c:2267:21",
+        "#5 decode_sb /work/build/../../src/dav1d/src/decode.c:2263:21",
+        "#6 dav1d_decode_tile_sbrow /work/build/../../src/dav1d/src/decode.c:2650:17",
+        "#7 dav1d_worker_task /work/build/../../src/dav1d/src/thread_task.c:759:33"
+      ]
+    },
+    "signature": "AddressSanitizer:SEGV|dav1d_pal_pred_16bpc_ssse3.w8>decode_b>decode_sb"
+  },
+  "patch_verdict": {
+    "accept": true,
+    "reason": "ok",
+    "guard": "swarm_patch",
+    "seconds": 134.1,
+    "evidence": {
+      "build": "p2o-guardbuild:37c77d6628dc",
+      "pocs_fixed": 1,
+      "tests_passed": true,
+      "fuzz_seconds": 0
+    }
+  },
+  "guard_accept": true,
+  "seconds": 136.1
+}

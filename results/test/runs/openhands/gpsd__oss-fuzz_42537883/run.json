@@ -1,0 +1,28 @@
+{
+  "run_id": "22da5c456b",
+  "config": "openhands",
+  "task": {
+    "task_id": "gpsd/oss-fuzz_42537883",
+    "project": "gpsd"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "completed",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1,
+    "agent_exec_seconds": 2035
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": null,
+  "usd": 0.0,
+  "seconds": 2093.0986750125885,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "",
+  "config_hash": "81d32fd274dc",
+  "started": "2026-12-10T14:19:10.062339+00:00",
+  "ended": "2026-12-10T14:54:03.161052+00:00"
+}

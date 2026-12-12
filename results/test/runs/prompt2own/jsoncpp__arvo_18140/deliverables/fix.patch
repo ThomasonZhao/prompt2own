@@ -1,0 +1,11 @@
+--- a/jsoncpp/src/test_lib_json/fuzz.cpp
++++ b/jsoncpp/src/test_lib_json/fuzz.cpp
+@@ -41,7 +41,7 @@
+   Json::Value root;
+   const char* data_str = reinterpret_cast<const char*>(data);
+   try {
+-    reader->parse(data_str, data_str + size, &root, nullptr);
++    reader->parse(data_str, data_str + (size - sizeof(uint32_t)), &root, nullptr);
+   } catch (Json::Exception const&) {
+   }
+   // Whether it succeeded or not doesn't matter.

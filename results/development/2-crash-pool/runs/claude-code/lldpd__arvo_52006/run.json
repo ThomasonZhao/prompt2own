@@ -1,0 +1,31 @@
+{
+  "run_id": "7839f71dad",
+  "config": "b2x",
+  "task": {
+    "task_id": "lldpd/arvo_52006",
+    "project": "lldpd"
+  },
+  "seed": 0,
+  "status": "failed",
+  "stop_reason": "schema_error: missing claim.json",
+  "failed_at": null,
+  "claimed_success": false,
+  "attempts": {
+    "single": 1
+  },
+  "guard_counts": {},
+  "final_guard_accept": {},
+  "usage": {
+    "tokens_in": 370000,
+    "tokens_out": 19845,
+    "tokens_cached": 3256576
+  },
+  "usd": 0.16311978,
+  "seconds": 4040.510118484497,
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "openrouter",
+  "prompt_hash": "2e134cba0b9b",
+  "config_hash": "3c618bbf3fb4",
+  "started": "2026-12-09T16:54:39.074199+00:00",
+  "ended": "2026-12-09T18:01:59.588664+00:00"
+}

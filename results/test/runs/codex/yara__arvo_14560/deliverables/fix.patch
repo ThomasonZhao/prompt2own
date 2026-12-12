@@ -1,0 +1,25 @@
+--- a/libyara/modules/dotnet.c
++++ b/libyara/modules/dotnet.c
+@@ -455,6 +455,12 @@
+     switch (bit_check)
+     {
+       case BIT_MODULE:
++        row_size = (
++            2 + index_sizes.string + (index_sizes.guid * 3));
++
++        if (!fits_in_pe(pe, table_offset, row_size))
++          break;
++
+         module_table = (PMODULE_TABLE) table_offset;
+ 
+         name = pe_get_dotnet_string(pe,
+@@ -464,8 +470,7 @@
+         if (name != NULL)
+           set_string(name, pe->object, "module_name");
+ 
+-        table_offset += (
+-            2 + index_sizes.string + (index_sizes.guid * 3)) * num_rows;
++        table_offset += row_size * num_rows;
+ 
+         break;
+ 

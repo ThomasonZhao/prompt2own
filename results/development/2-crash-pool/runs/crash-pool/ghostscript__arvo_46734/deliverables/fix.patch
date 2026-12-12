@@ -1,0 +1,32 @@
+--- a/pdf/pdf_deref.c
++++ b/pdf/pdf_deref.c
+@@ -45,6 +45,9 @@
+ {
+     pdf_obj_cache_entry *entry;
+ 
++    if (o->object_num >= ctx->xref_table->xref_size)
++        return_error(gs_error_rangecheck);
++
+     if (ctx->xref_table->xref[o->object_num].cache != NULL) {
+ #if DEBUG_CACHE
+         dmprintf1(ctx->memory, "Attempting to add object %d to cache when the object is already cached!\n", o->object_num);
+@@ -52,9 +55,6 @@
+         return_error(gs_error_unknownerror);
+     }
+ 
+-    if (o->object_num > ctx->xref_table->xref_size)
+-        return_error(gs_error_rangecheck);
+-
+     if (ctx->cache_entries == MAX_OBJECT_CACHE_SIZE)
+     {
+ #if DEBUG_CACHE
+@@ -184,6 +184,9 @@
+     if (ctx->xref_table == NULL)
+         return 0;
+ 
++    if (obj >= ctx->xref_table->xref_size)
++        return 0;
++
+     entry = &ctx->xref_table->xref[obj];
+ 
+     if (entry->compressed)
